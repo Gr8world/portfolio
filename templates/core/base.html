@@ -24,9 +24,21 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
-        * {
-  outline: 1px solid rgba(255, 0, 0, 0.45);
+     html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  position: relative;
 }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+section, header, nav {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 
         * {
             font-family: 'Inter', sans-serif;
