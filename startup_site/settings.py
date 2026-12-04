@@ -1,12 +1,14 @@
+
 """
 Django settings for startup_site project.
 
-Production-ready configuration with support for PostgreSQL,
-environment variables, and static/media files.
+Production-ready configuration with support for PostgreSQL (Neon.tech),
+Zoho Mail SMTP, environment variables, and static/media files.
 """
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
@@ -16,13 +18,11 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# Use environment variable or generate a default for development
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-change-in-production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
-# ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 ALLOWED_HOSTS = ["www.arbeox.in", "arbeox.in", "localhost", "127.0.0.1"]
 
 # Application definition
@@ -75,33 +75,43 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "startup_site.wsgi.application"
 
-# Database Configuration
-# For PostgreSQL in production, use environment variables:
-# DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
-# Or set DATABASE_URL with: postgresql://user:password@localhost:5432/dbname
+# ==============================================================================
+# DATABASE CONFIGURATION (Neon.tech PostgreSQL - arbeox_db)
+# ==============================================================================
 
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-DB_ENGINE = os.getenv("DB_ENGINE", "django.db.backends.sqlite3")
-
-if DB_ENGINE == "django.db.backends.postgresql":
+if DATABASE_URL:
+    tmpPostgres = urlparse(DATABASE_URL)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME"),
-            "USER": os.getenv("DB_USER"),
-            "PASSWORD": os.getenv("DB_PASSWORD"),
-            "HOST": os.getenv("DB_HOST", "localhost"),
-            "PORT": os.getenv("DB_PORT", "5432"),
+            "NAME": tmpPostgres.path.lstrip("/"),
+            "USER": tmpPostgres.username,
+            "PASSWORD": tmpPostgres.password,
+            "HOST": tmpPostgres.hostname,
+            "PORT": tmpPostgres.port or "5432",
+            "OPTIONS": {
+                "sslmode": "require",
+            },
         }
     }
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "arbeox_db"),
+            "USER": os.getenv("DB_USER"),
+            "PASSWORD": os.getenv("DB_PASSWORD"),
+            "HOST": os.getenv("DB_HOST"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+            "OPTIONS": {
+                "sslmode": "require",
+            },
         }
     }
 
+# ==============================================================================
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -138,15 +148,18 @@ LOGIN_URL = "/dashboard/login/"
 LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/dashboard/login/"
 
-# # Email configuration (SMTP Gmail)
+# ==============================================================================
+# EMAIL CONFIGURATION (Zoho Mail Official SMTP)
+# ==============================================================================
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
+EMAIL_HOST = "smtp.zoho.in"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
-SERVER_EMAIL = os.getenv("EMAIL_HOST_USER", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "shoaib@arbeox.in")
+SERVER_EMAIL = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
+
 # CSRF Cookie settings
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
