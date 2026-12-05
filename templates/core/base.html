@@ -357,6 +357,40 @@ section, header, nav {
             }
         }
 
+    
+
+        /* ABOUT PAGE — REMOVE THE OLD BLUE/PURPLE TEMPLATE COLORS */
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-br,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-r,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-l {
+            background: linear-gradient(145deg,#30291f,#171513) !important;
+            border: 1px solid rgba(198,161,91,.38) !important;
+            color: #fff !important;
+            box-shadow: 0 16px 38px rgba(23,21,19,.14) !important;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-br *,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-r *,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero):not(.hero-gradient) .bg-gradient-to-l * {
+            color: inherit;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-blue-100,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-purple-100 {
+            background: rgba(198,161,91,.13) !important;
+            border: 1px solid rgba(198,161,91,.22);
+        }
+
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .text-blue-600,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .text-purple-600 {
+            color: #C6A15B !important;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-gradient-to-br .text-white,
+        body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-gradient-to-br .text-white\/80 {
+            color: #fff !important;
+        }
+
     </style>
     {% block extra_css %}{% endblock %}
 </head>
