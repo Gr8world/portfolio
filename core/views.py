@@ -59,21 +59,29 @@ def about(request):
 
 
 def portfolio(request):
+    # Only projects with an uploaded image are displayed publicly.
+    projects = (
+        Project.objects.filter(is_active=True)
+        .exclude(image="")
+        .select_related("category")
+        .order_by("order")
+    )
     categories = (
-        ProjectCategory.objects.filter(is_active=True, projects__is_active=True)
+        ProjectCategory.objects.filter(
+            is_active=True,
+            projects__is_active=True,
+            projects__image__gt="",
+        )
         .distinct()
         .order_by("order", "name")
     )
     context = {
         "portfolio_page": PortfolioPageContent.load(),
         "portfolio_profile": PortfolioProfile.load(),
-        "projects": Project.objects.filter(is_active=True)
-        .select_related("category")
-        .order_by("order"),
+        "projects": projects,
         "categories": categories,
     }
     return render(request, "core/portfolio.html", context)
-
 
 def contact(request):
     contact_page = ContactPageContent.load()
