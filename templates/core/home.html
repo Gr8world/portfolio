@@ -339,6 +339,60 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     min-height: 260px;
 }
 
+/* ---------------- TESTIMONIAL FORM TOGGLE ---------------- */
+#testimonial-form-wrapper[hidden] {
+    display: none !important;
+}
+.arb-review-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    padding: .85rem 1.35rem;
+    border: 1px solid rgba(198,161,91,.35);
+    border-radius: 999px;
+    background: rgba(255,255,255,.82);
+    color: #29231b;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(37,29,18,.06);
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.arb-review-toggle:hover {
+    transform: translateY(-2px);
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(37,29,18,.10);
+}
+.arb-review-toggle > i:first-child {
+    color: #9A7132;
+}
+.arb-review-toggle .fa-chevron-down {
+    transition: transform .25s ease;
+}
+.arb-review-toggle[aria-expanded="true"] .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* ---------------- RESPONSIVE, AUTO-CENTERED PRICING ---------------- */
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 340px));
+    justify-content: center;
+    align-items: stretch;
+    gap: 2rem;
+    width: 100%;
+    max-width: 1100px;
+    margin-inline: auto;
+}
+.pricing-grid > .pricing-plan-card {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+}
+.pricing-grid > .pricing-empty-state {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
 /* ---------------- ANIMATIONS ---------------- */
 .service-card, .project-card, .testimonial-card {
     transition: all .35s ease !important;
@@ -397,8 +451,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 /* ARBEOX Hero Final Polish */
 #home.hero-gradient {
     min-height: 100vh;
-    padding-top: 100px;
-    padding-bottom: 90px;
+    padding-top: 100px;    padding-bottom: 90px;
 
     background-image:
         linear-gradient(
@@ -797,8 +850,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             {{ message }}
         </div>
         {% endif %}
-        {% endfor %}
-        {% endif %}
+        {% endfor %}        {% endif %}
 
             <div id="testimonials-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6" data-aos="fade-up">
             <div class="inline-flex min-w-full justify-center gap-8">
@@ -851,7 +903,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
     </button>
 
-    <div id="testimonial-form-wrapper" class="max-w-4xl mx-auto mt-8">
+    <div id="testimonial-form-wrapper" class="max-w-4xl mx-auto mt-8" {% if not testimonial_form.errors %}hidden{% endif %}>
 
         <div class="rounded-3xl overflow-hidden border border-amber-200 shadow-xl bg-white">
 
@@ -948,9 +1000,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.pricing_description }}</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <div class="pricing-grid">
             {% for plan in pricing_plans %}
-            <div class="bg-white rounded-2xl p-8 shadow-lg {% if plan.is_featured %}pricing-card featured relative{% else %}card-hover{% endif %}" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="pricing-plan-card bg-white rounded-2xl p-8 shadow-lg {% if plan.is_featured %}pricing-card featured relative{% else %}card-hover{% endif %}" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
                 {% if plan.is_featured %}
                 <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <span class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-1 rounded-full text-sm font-medium">{{ home_page.pricing_featured_badge_text }}</span>
@@ -975,7 +1027,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                 </a>
             </div>
             {% empty %}
-            <div class="md:col-span-3 bg-white rounded-2xl p-8 shadow-lg text-center text-gray-500">
+            <div class="pricing-empty-state bg-white rounded-2xl p-8 shadow-lg text-center text-gray-500">
                 Add pricing plans from the admin panel to populate this section.
             </div>
             {% endfor %}
@@ -1168,5 +1220,27 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         nextId: 'testimonials-next',
         slideSelector: '.testimonial-slide'
     });
+
+    // Keep the review form closed until the visitor requests it.
+    const reviewToggle = document.getElementById('testimonial-toggle');
+    const reviewFormWrapper = document.getElementById('testimonial-form-wrapper');
+
+    if (reviewToggle && reviewFormWrapper) {
+        const initiallyOpen = !reviewFormWrapper.hasAttribute('hidden');
+        reviewToggle.setAttribute('aria-expanded', initiallyOpen ? 'true' : 'false');
+
+        reviewToggle.addEventListener('click', () => {
+            const shouldOpen = reviewFormWrapper.hasAttribute('hidden');
+
+            if (shouldOpen) {
+                reviewFormWrapper.removeAttribute('hidden');
+                reviewToggle.setAttribute('aria-expanded', 'true');
+                reviewFormWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                reviewFormWrapper.setAttribute('hidden', '');
+                reviewToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
 </script>
 {% endblock %}
