@@ -12,6 +12,7 @@
     </div>
 </section>
 
+{% if projects %}
 <section class="py-8 bg-white border-b">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-wrap justify-center gap-4" data-aos="fade-up">
@@ -22,23 +23,20 @@
         </div>
     </div>
 </section>
+{% endif %}
 
 {% if portfolio_profile.is_visible %}
 <section class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[320px_minmax(0,1fr)] items-center">
+            {% if portfolio_profile.photo %}
             <div class="relative" data-aos="fade-right">
                 <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/20 via-cyan-400/20 to-purple-500/20 blur-2xl"></div>
                 <div class="portfolio-profile-photo shadow-2xl">
-                    {% if portfolio_profile.photo %}
-                    <img src="{{ portfolio_profile.photo.url }}" alt="{{ portfolio_profile.name|default:site_config.author_name }}" loading="eager" fetchpriority="high" decoding="async" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    {% else %}
-                    <div class="hidden h-full min-h-[380px] items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-cyan-700">
-                        <i class="fas fa-user-tie text-7xl text-white/70"></i>
-                    </div>
-                    {% endif %}
+                    <img src="{{ portfolio_profile.photo.url }}" alt="{{ portfolio_profile.name|default:site_config.author_name }}" loading="eager" fetchpriority="high" decoding="async" class="h-full w-full object-cover" onerror="this.closest('.portfolio-profile-photo').style.display='none';">
                 </div>
             </div>
+            {% endif %}
 
             <div data-aos="fade-left">
                 <span class="inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
@@ -117,46 +115,40 @@
 </section>
 {% endif %}
 
+{% if projects %}
 <section class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {% for project in projects %}
-            <div class="project-card relative group rounded-2xl overflow-hidden shadow-lg" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00" data-category="{% if project.category %}{{ project.category.slug }}{% else %}uncategorized{% endif %}">
-                {% if project.image %}
+            <article class="project-card relative group rounded-2xl overflow-hidden shadow-lg bg-white" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00" data-category="{% if project.category %}{{ project.category.slug }}{% else %}uncategorized{% endif %}">
                 <div class="project-image-frame">
-                    <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.closest('.project-image-frame').style.display='none';">
+                    <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.closest('.project-card').style.display='none';">
                 </div>
-                {% else %}
-                <div class="bg-gradient-to-br from-blue-500 to-purple-600 h-64 flex items-center justify-center">
-                    <i class="fas fa-briefcase text-6xl text-white/50"></i>
-                </div>
-                {% endif %}
-                <div class="project-overlay absolute inset-0 bg-gradient-to-t from-blue-600/90 to-purple-600/90 opacity-0 transition-opacity duration-300 flex items-center justify-center">
-                    <div class="text-center p-6">
-                        <h3 class="text-xl font-bold text-white mb-2">{{ project.title }}</h3>
-                        <p class="text-white/80 text-sm mb-2">{{ project.client_name }}</p>
-                        <p class="text-white/80 text-sm mb-4">{{ project.description|truncatewords:20 }}</p>
-                        <div class="flex flex-wrap justify-center gap-2 mb-4">
-                            {% for tech in project.technologies_list %}
-                            <span class="bg-white/20 text-white text-xs px-3 py-1 rounded-full">{{ tech }}</span>
-                            {% endfor %}
-                        </div>
-                        {% if project.live_url %}
-                        <a href="{{ project.live_url }}" target="_blank" rel="noreferrer" class="inline-block bg-white text-blue-600 px-6 py-2 rounded-full font-medium hover:bg-gray-100 transition-colors">
-                            View Project
-                        </a>
-                        {% endif %}
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">{{ project.title }}</h3>
+                    {% if project.client_name %}
+                    <p class="text-sm text-slate-500 mb-2">{{ project.client_name }}</p>
+                    {% endif %}
+                    <p class="text-slate-600 text-sm mb-4">{{ project.description|truncatewords:24 }}</p>
+                    {% if project.technologies_list %}
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% for tech in project.technologies_list %}
+                        <span class="bg-slate-100 text-slate-700 text-xs px-3 py-1 rounded-full">{{ tech }}</span>
+                        {% endfor %}
                     </div>
+                    {% endif %}
+                    {% if project.live_url %}
+                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800">
+                        View Project <i class="fas fa-arrow-up-right-from-square ml-2"></i>
+                    </a>
+                    {% endif %}
                 </div>
-            </div>
-            {% empty %}
-            <div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl p-8 shadow-lg text-center text-gray-500">
-                Add projects from the admin panel to populate your portfolio.
-            </div>
+            </article>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
 <section class="py-20 hero-gradient">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
