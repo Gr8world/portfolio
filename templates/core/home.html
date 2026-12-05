@@ -736,6 +736,85 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     }
 }
 
+
+
+/* HOME HERO — COMPACT HEIGHT, SHARP BACKGROUND, NO DARK BLUR FADE */
+#home.hero-gradient {
+    min-height: clamp(650px, 88svh, 820px) !important;
+    height: auto !important;
+    padding-top: 100px !important;
+    padding-bottom: 42px !important;
+    background-image:
+        linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)),
+        url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
+    background-size: cover !important;
+    background-position: center 46% !important;
+    background-repeat: no-repeat !important;
+    filter: none !important;
+}
+#home > .absolute.inset-0 {
+    pointer-events: none;
+    filter: none !important;
+    backdrop-filter: none !important;
+}
+#home > .absolute.inset-0[style*="radial-gradient"] {
+    display: none !important;
+}
+#home > .max-w-6xl {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+}
+#home h1 {
+    margin-bottom: 1rem !important;
+    line-height: 1.08 !important;
+}
+#home p {
+    margin-bottom: 1.35rem !important;
+}
+#home .flex.items-center.justify-center.gap-3.mb-8 {
+    margin-bottom: 1rem !important;
+}
+#home .flex.flex-col.sm\:flex-row.items-center.justify-center.gap-4.mb-12 {
+    margin-bottom: 1.5rem !important;
+}
+#home .mt-10.pt-7 {
+    margin-top: 1.5rem !important;
+    padding-top: 1.25rem !important;
+}
+#home .mb-7 {
+    margin-bottom: 1rem !important;
+}
+@media (max-width: 640px) {
+    #home.hero-gradient {
+        min-height: max(640px, calc(100svh - 58px)) !important;
+        padding-top: 86px !important;
+        padding-bottom: 32px !important;
+        background-position: 54% center !important;
+    }
+    #home > .max-w-6xl {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+    #home h1 {
+        font-size: clamp(2rem, 8.2vw, 2.8rem) !important;
+        letter-spacing: -.8px !important;
+        margin-bottom: .8rem !important;
+    }
+    #home .flex.items-center.justify-center.gap-3.mb-8 {
+        margin-bottom: .8rem !important;
+    }
+    #home .flex.flex-col.sm\:flex-row.items-center.justify-center.gap-4.mb-12 {
+        margin-bottom: 1.1rem !important;
+        gap: .65rem !important;
+    }
+    #home .mt-10.pt-7 {
+        margin-top: 1.1rem !important;
+        padding-top: .9rem !important;
+    }
+    #home .mb-7 { margin-bottom: .7rem !important; }
+    #home .absolute.bottom-5 { bottom: 8px !important; }
+}
+
 </style>
 {% endblock %}
 
@@ -749,9 +828,6 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
     <!-- Dark overlay and decorative lighting -->
     <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
-    <div class="absolute inset-0 pointer-events-none"
-         style="background: radial-gradient(circle at center, transparent 10%, rgba(16,15,13,.55) 100%);">
-    </div>
 
     <!-- Main Hero Content -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 w-full text-center">
