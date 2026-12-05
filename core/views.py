@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 import logging
 from django.shortcuts import redirect, render
 
@@ -141,14 +141,14 @@ def contact(request):
         )
 
         try:
-            send_mail(
+            email_message = EmailMessage(
                 subject=mail_subject,
-                message=mail_body,
+                body=mail_body,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=recipients,
-                fail_silently=False,
+                to=recipients,
                 reply_to=[email],
             )
+            email_message.send(fail_silently=False)
         except Exception:
             # Never lose the dashboard record because of an email outage.
             logger.exception(
