@@ -154,15 +154,20 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.zoho.in"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
-CONTACT_NOTIFICATION_EMAILS = os.getenv(
-    "CONTACT_NOTIFICATION_EMAILS",
-    os.getenv("CONTACT_NOTIFICATION_EMAIL", "contact@arbeox.in"),
-)
+EMAIL_USE_SSL = False
 
+# Bound SMTP connection time so a blocked port cannot kill a Gunicorn worker.
+EMAIL_TIMEOUT = 8
+
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "shoaib@arbeox.in")
-SERVER_EMAIL = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
+SERVER_EMAIL = EMAIL_HOST_USER
+
+CONTACT_NOTIFICATION_EMAILS = os.getenv(
+    "CONTACT_NOTIFICATION_EMAILS",
+    "contact@arbeox.in,imam@arbeox.in",
+)
 
 # CSRF Cookie settings
 CSRF_COOKIE_SECURE = not DEBUG
