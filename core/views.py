@@ -1,5 +1,10 @@
 from django.contrib import messages
+from django.conf import settings
+from django.core.mail import send_mail
+import logging
 from django.shortcuts import redirect, render
+
+logger = logging.getLogger(__name__)
 
 from .forms import PublicTestimonialForm
 from .models import (
@@ -90,6 +95,8 @@ def contact(request):
         name = request.POST.get("name", "").strip()
         email = request.POST.get("email", "").strip()
         message_text = request.POST.get("message", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        subject_text = request.POST.get("subject", "").strip()
 
         if not name or not email or not message_text:
             messages.error(
@@ -99,13 +106,51 @@ def contact(request):
             )
             return redirect("contact")
 
-        ContactMessage.objects.create(
+        # Save the enquiry first so it remains in the dashboard even if
+        # Zoho SMTP is temporarily unavailable.
+        contact_message = ContactMessage.objects.create(
             name=name,
             email=email,
-            phone=request.POST.get("phone", "").strip(),
-            subject=request.POST.get("subject", "").strip(),
+            phone=phone,
+            subject=subject_text,
             message=message_text,
         )
+
+        # Send notification to the Zoho alias configured by the owner.
+        recipient = getattr(
+            settings, "CONTACT_NOTIFICATION_EMAIL", "contact@arbeox.in"
+        )
+        mail_subject = (
+            f"New website enquiry: {subject_text}"
+            if subject_text
+            else f"New website enquiry from {name}"
+        )
+        mail_body = (
+            "You have received a new enquiry through the ARBEOX website.\n\n"
+            f"Name: {name}\n"
+            f"Email: {email}\n"
+            f"Phone: {phone or 'Not provided'}\n"
+            f"Subject: {subject_text or 'Not provided'}\n"
+            f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}\n\n"
+            "Message:\n"
+            f"{message_text}\n"
+        )
+
+        try:
+            send_mail(
+                subject=mail_subject,
+                message=mail_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[recipient],
+                fail_silently=False,
+                reply_to=[email],
+            )
+        except Exception:
+            # Keep the saved enquiry; SMTP failures must never discard it.
+            logger.exception(
+                "Could not send ARBEOX contact notification to %s",
+                recipient,
+            )
 
         next_url = request.POST.get("next", "").strip()
         messages.success(request, contact_page.success_message, extra_tags="contact")
