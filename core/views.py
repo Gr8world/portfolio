@@ -106,8 +106,7 @@ def contact(request):
             )
             return redirect("contact")
 
-        # Save the enquiry first so it remains in the dashboard even if
-        # Zoho SMTP is temporarily unavailable.
+        # Save first: enquiries remain in the dashboard if SMTP is unavailable.
         contact_message = ContactMessage.objects.create(
             name=name,
             email=email,
@@ -116,7 +115,6 @@ def contact(request):
             message=message_text,
         )
 
-        # Send notification to the Zoho alias configured by the owner.
         recipient = getattr(
             settings, "CONTACT_NOTIFICATION_EMAIL", "contact@arbeox.in"
         )
@@ -126,14 +124,13 @@ def contact(request):
             else f"New website enquiry from {name}"
         )
         mail_body = (
-            "You have received a new enquiry through the ARBEOX website.\n\n"
+            "New enquiry received through the ARBEOX website.\n\n"
             f"Name: {name}\n"
             f"Email: {email}\n"
             f"Phone: {phone or 'Not provided'}\n"
             f"Subject: {subject_text or 'Not provided'}\n"
             f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}\n\n"
-            "Message:\n"
-            f"{message_text}\n"
+            f"Message:\n{message_text}\n"
         )
 
         try:
@@ -146,15 +143,13 @@ def contact(request):
                 reply_to=[email],
             )
         except Exception:
-            # Keep the saved enquiry; SMTP failures must never discard it.
+            # Never lose the dashboard record because of an email outage.
             logger.exception(
-                "Could not send ARBEOX contact notification to %s",
-                recipient,
+                "Failed to send ARBEOX contact notification to %s", recipient
             )
 
         next_url = request.POST.get("next", "").strip()
         messages.success(request, contact_page.success_message, extra_tags="contact")
-
         if next_url.startswith("/"):
             return redirect(next_url)
         return redirect("contact")
