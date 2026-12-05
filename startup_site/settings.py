@@ -148,26 +148,43 @@ LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/dashboard/login/"
 
 # ==============================================================================
-# EMAIL CONFIGURATION (Zoho Mail Official SMTP)
+# EMAIL CONFIGURATION (Zoho Mail API over HTTPS / port 443)
 # ==============================================================================
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.zoho.in"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False
-
-# Bound SMTP connection time so a blocked port cannot kill a Gunicorn worker.
-EMAIL_TIMEOUT = 8
-
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "shoaib@arbeox.in")
-SERVER_EMAIL = EMAIL_HOST_USER
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 CONTACT_NOTIFICATION_EMAILS = os.getenv(
     "CONTACT_NOTIFICATION_EMAILS",
     "contact@arbeox.in,imam@arbeox.in",
 )
+
+# Zoho India OAuth and Mail API endpoints.
+ZOHO_ACCOUNTS_BASE_URL = os.getenv(
+    "ZOHO_ACCOUNTS_BASE_URL",
+    "https://accounts.zoho.in",
+).rstrip("/")
+ZOHO_MAIL_API_BASE_URL = os.getenv(
+    "ZOHO_MAIL_API_BASE_URL",
+    "https://mail.zoho.in/api",
+).rstrip("/")
+
+# Add these values as Render Environment Variables after creating
+# a Zoho OAuth client and generating a refresh token with Mail API scopes.
+ZOHO_MAIL_CLIENT_ID = os.getenv("ZOHO_MAIL_CLIENT_ID", "")
+ZOHO_MAIL_CLIENT_SECRET = os.getenv("ZOHO_MAIL_CLIENT_SECRET", "")
+ZOHO_MAIL_REFRESH_TOKEN = os.getenv("ZOHO_MAIL_REFRESH_TOKEN", "")
+ZOHO_MAIL_ACCOUNT_ID = os.getenv("ZOHO_MAIL_ACCOUNT_ID", "")
+
+# Previous Zoho SMTP configuration retained but disabled.
+# Render Free blocks outbound SMTP ports 25, 465 and 587.
+# EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# EMAIL_HOST = "smtp.zoho.in"
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_USE_SSL = False
+# EMAIL_TIMEOUT = 8
+# EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "shoaib@arbeox.in")
+# EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 
 # CSRF Cookie settings
 CSRF_COOKIE_SECURE = not DEBUG
