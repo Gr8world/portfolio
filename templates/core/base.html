@@ -15,6 +15,7 @@
     <title>{% block title %}{{ site_config.site_name }} - {{ site_config.site_tagline }}{% endblock %}</title>
 
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preload" as="image" href="{% static 'core/images/arbeox-office-hero.png' %}" fetchpriority="high">
     {% leaflet_css %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -389,6 +390,65 @@ section, header, nav {
         body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-gradient-to-br .text-white,
         body:has(.inner-page-hero) main > section:not(.inner-page-hero) .bg-gradient-to-br .text-white\/80 {
             color: #fff !important;
+        }
+
+    
+
+        /* IMAGE LOADING + FIXED PHOTO FRAMES */
+        .team-photo-frame {
+            height: 320px;
+            min-height: 320px;
+            overflow: hidden;
+            background: #211d18 !important;
+        }
+        .team-photo-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            image-rendering: auto;
+        }
+        .portfolio-profile-photo {
+            position: relative;
+            min-height: 380px;
+            height: 380px;
+            overflow: hidden;
+            border-radius: 2rem;
+            background: #211d18;
+            isolation: isolate;
+        }
+        .portfolio-profile-photo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 380px;
+            object-fit: cover;
+            object-position: center 18%;
+        }
+        .project-image-frame {
+            height: 250px;
+            overflow: hidden;
+            background: #211d18;
+        }
+        .project-image-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s ease;
+        }
+        .project-card:hover .project-image-frame img {
+            transform: scale(1.035);
+        }
+        @media (max-width: 640px) {
+            .team-photo-frame { height: 300px; min-height: 300px; }
+            .portfolio-profile-photo,
+            .portfolio-profile-photo img {
+                height: 340px;
+                min-height: 340px;
+            }
+            .project-image-frame { height: 220px; }
         }
 
     </style>
