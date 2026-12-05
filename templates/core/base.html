@@ -163,6 +163,200 @@ section, header, nav {
             border-color: #3b82f6;
             background: #eff6ff;
         }
+    
+
+
+        /* =====================================================
+           ARBEOX INNER PAGES — MATCH THE HOME PAGE BRAND
+           Applied only when an inner page hero is present.
+           Home page and navbar remain untouched.
+        ====================================================== */
+        body:has(.inner-page-hero) {
+            background: #F4EFE5 !important;
+            color: #211d18;
+        }
+
+        body:has(.inner-page-hero) .hero-gradient {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            color: #fff;
+            background:
+                linear-gradient(90deg, rgba(15,12,10,.88), rgba(15,12,10,.58) 52%, rgba(15,12,10,.78)),
+                linear-gradient(0deg, rgba(15,12,10,.55), transparent 65%),
+                url("{% static 'core/images/arbeox-office-hero.png' %}") center/cover no-repeat !important;
+        }
+
+        body:has(.inner-page-hero) .inner-page-hero {
+            min-height: clamp(360px, 48vw, 540px);
+            display: flex;
+            align-items: center;
+            padding-top: 145px !important;
+            padding-bottom: 90px !important;
+            border-bottom: 1px solid rgba(198,161,91,.25);
+        }
+
+        body:has(.inner-page-hero) .inner-page-hero h1 {
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            color: #fff !important;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            letter-spacing: -.045em;
+            line-height: 1.08;
+            text-shadow: 0 5px 28px rgba(0,0,0,.35);
+        }
+
+        body:has(.inner-page-hero) .inner-page-hero p {
+            color: rgba(255,255,255,.86) !important;
+            line-height: 1.8;
+        }
+
+        body:has(.inner-page-hero) .hero-gradient h2 {
+            color: #fff !important;
+        }
+
+        body:has(.inner-page-hero) .hero-gradient a.bg-white,
+        body:has(.inner-page-hero) .hero-gradient a.bg-white.text-blue-600 {
+            background: linear-gradient(135deg,#F4D58A,#C6A15B) !important;
+            color: #171513 !important;
+            border: 1px solid #F4D58A !important;
+            box-shadow: 0 12px 30px rgba(198,161,91,.24);
+        }
+
+        body:has(.inner-page-hero) .hero-gradient a.border-2.border-white {
+            border-color: rgba(244,213,138,.8) !important;
+            color: #fff !important;
+            background: rgba(20,17,14,.32) !important;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) {
+            background: #F4EFE5 !important;
+            color: #211d18;
+            padding-top: clamp(3.5rem, 6vw, 5.5rem);
+            padding-bottom: clamp(3.5rem, 6vw, 5.5rem);
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) h2,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) h3 {
+            color: #211d18;
+            letter-spacing: -.025em;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) p {
+            line-height: 1.8;
+        }
+
+        body:has(.inner-page-hero) .service-card,
+        body:has(.inner-page-hero) .project-card,
+        body:has(.inner-page-hero) .team-card,
+        body:has(.inner-page-hero) .testimonial-card,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) .bg-white.rounded-2xl,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) .bg-white.rounded-xl {
+            background: #fffdfa !important;
+            border: 1px solid rgba(198,161,91,.24) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 38px rgba(37,29,18,.07) !important;
+        }
+
+        body:has(.inner-page-hero) .service-card:hover,
+        body:has(.inner-page-hero) .project-card:hover,
+        body:has(.inner-page-hero) .team-card:hover {
+            border-color: rgba(198,161,91,.75) !important;
+            box-shadow: 0 22px 48px rgba(37,29,18,.13) !important;
+            transform: translateY(-5px);
+        }
+
+        body:has(.inner-page-hero) .service-card h3,
+        body:has(.inner-page-hero) .project-card h3,
+        body:has(.inner-page-hero) .team-card h3 {
+            color: #211d18 !important;
+        }
+
+        body:has(.inner-page-hero) .service-card a,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) .text-blue-600,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) .text-purple-600,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) .text-cyan-600 {
+            color: #9A7132 !important;
+        }
+
+        body:has(.inner-page-hero) .icon-box,
+        body:has(.inner-page-hero) .inner-page-highlight {
+            background: linear-gradient(145deg,#30291f,#171513) !important;
+            border: 1px solid rgba(198,161,91,.42) !important;
+        }
+
+        body:has(.inner-page-hero) .icon-box i {
+            color: #F4D58A !important;
+        }
+
+        body:has(.inner-page-hero) .filter-btn {
+            border: 1px solid rgba(198,161,91,.32) !important;
+            background: #fffdfa !important;
+            color: #6f5126 !important;
+        }
+
+        body:has(.inner-page-hero) .filter-btn.active {
+            background: linear-gradient(135deg,#F4D58A,#C6A15B) !important;
+            color: #171513 !important;
+            border-color: #C6A15B !important;
+        }
+
+        body:has(.inner-page-hero) .project-overlay {
+            background: linear-gradient(145deg,rgba(23,21,19,.94),rgba(65,48,26,.88)) !important;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) a.bg-blue-600,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) button.bg-blue-600,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) button[type="submit"] {
+            background: linear-gradient(135deg,#F4D58A,#C6A15B) !important;
+            color: #171513 !important;
+            border: 0 !important;
+            font-weight: 800;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) input,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) textarea,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) select {
+            border: 1px solid #DED5C7 !important;
+            border-radius: 12px !important;
+            background: #fffdfa !important;
+            color: #211d18 !important;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) input:focus,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) textarea:focus,
+        body:has(.inner-page-hero) main > section:not(.hero-gradient) select:focus {
+            border-color: #C6A15B !important;
+            box-shadow: 0 0 0 3px rgba(198,161,91,.15) !important;
+            outline: none;
+        }
+
+        body:has(.inner-page-hero) .bg-blue-100,
+        body:has(.inner-page-hero) .bg-purple-100,
+        body:has(.inner-page-hero) .bg-sky-100,
+        body:has(.inner-page-hero) .bg-green-100,
+        body:has(.inner-page-hero) .bg-orange-100 {
+            background: #F4EFE5 !important;
+        }
+
+        @media (max-width: 768px) {
+            body:has(.inner-page-hero) .inner-page-hero {
+                min-height: 360px;
+                padding-top: 125px !important;
+                padding-bottom: 65px !important;
+                background-position: 58% center !important;
+            }
+            body:has(.inner-page-hero) .inner-page-hero h1 {
+                font-size: clamp(2.1rem, 8vw, 3.2rem);
+                line-height: 1.12;
+            }
+            body:has(.inner-page-hero) .inner-page-hero p {
+                font-size: 1rem;
+            }
+        }
+
     </style>
     {% block extra_css %}{% endblock %}
 </head>
