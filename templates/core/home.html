@@ -401,78 +401,154 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 
 {% block content %}
-<section id="home" class="min-h-screen flex items-center pt-20 hero-gradient relative overflow-hidden">
-    <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+
+<section id="home" class="min-h-screen flex items-center justify-center pt-24 pb-20 hero-gradient relative overflow-hidden">
+
+    <!-- Dark overlay and decorative lighting -->
+    <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
+    <div class="absolute inset-0 pointer-events-none"
+         style="background: radial-gradient(circle at center, transparent 10%, rgba(16,15,13,.55) 100%);">
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div data-aos="fade-right">
-                <div class="inline-block bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
-                    <span class="text-white text-sm font-medium">{{ home_page.hero_badge }}</span>
-                </div>
-                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                    {{ home_page.hero_title_line_one }}
-                    <span class="block">{{ home_page.hero_title_line_two }}</span>
-                </h1>
-                <p class="text-xl text-white/80 mb-8 max-w-lg">
-                    {{ home_page.hero_description }}
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4">
-                    <a href="{% url 'contact' %}" class="bg-white text-blue-600 px-8 py-4 rounded-full font-semibold text-center hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl">
-                        {{ home_page.hero_primary_cta_text }}
-                    </a>
-                    <a href="{% url 'portfolio' %}" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-center hover:bg-white/10 transition-all">
-                        {{ home_page.hero_secondary_cta_text }}
-                    </a>
-                </div>
+    <!-- Main Hero Content -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 w-full text-center">
 
-                <div class="mt-12 flex flex-wrap items-center gap-8">
-                    <div>
-                        <div class="text-3xl font-bold text-white">{{ home_page.hero_stat_1_value }}</div>
-                        <div class="text-white/60 text-sm">{{ home_page.hero_stat_1_label }}</div>
-                    </div>
-                    <div class="hidden sm:block w-px h-12 bg-white/20"></div>
-                    <div>
-                        <div class="text-3xl font-bold text-white">{{ home_page.hero_stat_2_value }}</div>
-                        <div class="text-white/60 text-sm">{{ home_page.hero_stat_2_label }}</div>
-                    </div>
-                    <div class="hidden sm:block w-px h-12 bg-white/20"></div>
-                    <div>
-                        <div class="text-3xl font-bold text-white">{{ home_page.hero_stat_3_value }}</div>
-                        <div class="text-white/60 text-sm">{{ home_page.hero_stat_3_label }}</div>
-                    </div>
-                </div>
+        <div data-aos="fade-up" class="max-w-4xl mx-auto">
+
+            <!-- Dynamic Company Logo -->
+            {% if site_config.logo %}
+            <div class="flex justify-center mb-5">
+                <img src="{{ site_config.logo.url }}"
+                     alt="{{ site_config.site_name }}"
+                     class="h-24 w-24 sm:h-32 sm:w-32 object-contain rounded-full border-4 border-amber-300 shadow-2xl bg-black/50 p-2">
+            </div>
+            {% endif %}
+
+            <!-- Dynamic Company Name -->
+            <div class="text-3xl sm:text-5xl font-extrabold tracking-[.12em] mb-3"
+                 style="color:var(--arb-gold-light);">
+                {{ site_config.site_name }}
             </div>
 
-            <div data-aos="fade-left" class="hidden lg:block">
-                <div class="relative float-animation">
-                    <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20">
-                        <div class="grid grid-cols-2 gap-4">
-                            {% for service in hero_services %}
-                            <div class="bg-white/20 rounded-2xl p-6 text-center">
-                                <i class="{{ service.icon }} text-4xl text-white mb-3"></i>
-                                <div class="text-white font-semibold">{{ service.title }}</div>
-                            </div>
-                            {% empty %}
-                            <div class="col-span-2 bg-white/20 rounded-2xl p-6 text-center text-white/80">
-                                Add services from admin to show featured capabilities here.
-                            </div>
-                            {% endfor %}
+            <!-- Brand Tagline -->
+            <div class="flex items-center justify-center gap-3 mb-8">
+                <span class="w-10 sm:w-16 h-px bg-amber-300"></span>
+                <span class="text-white text-sm sm:text-lg font-medium tracking-wide">
+                    Custom Web, SaaS & AI Solutions
+                </span>
+                <span class="w-10 sm:w-16 h-px bg-amber-300"></span>
+            </div>
+
+            <!-- Dynamic Badge -->
+            {% if home_page.hero_badge %}
+            <div class="inline-block rounded-full px-5 py-2 mb-6 text-sm font-semibold text-white"
+                 style="background:rgba(198,161,91,.18); border:1px solid rgba(244,213,138,.45); backdrop-filter:blur(10px);">
+                {{ home_page.hero_badge }}
+            </div>
+            {% endif %}
+
+            <!-- Dynamic Heading -->
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-6 leading-tight">
+                {{ home_page.hero_title_line_one }}
+                <span class="block mt-1" style="color:var(--arb-gold-light);">
+                    {{ home_page.hero_title_line_two }}
+                </span>
+            </h1>
+
+            <!-- Dynamic Description -->
+            <p class="text-base sm:text-lg lg:text-xl text-white/90 max-w-3xl mx-auto mb-9 leading-relaxed">
+                {{ home_page.hero_description }}
+            </p>
+
+            <!-- Dynamic CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+
+                <a href="{% url 'contact' %}"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-base transition-all duration-300 hover:-translate-y-1 shadow-xl"
+                   style="background:linear-gradient(135deg,#F4D58A,#C6A15B); color:#171513; box-shadow:0 10px 30px rgba(198,161,91,.30);">
+                    {{ home_page.hero_primary_cta_text }}
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+
+                <a href="{% url 'portfolio' %}"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-semibold text-white border border-amber-200/80 transition-all duration-300 hover:-translate-y-1"
+                   style="background:rgba(20,17,14,.45); backdrop-filter:blur(8px);">
+                    <i class="far fa-play-circle text-lg"></i>
+                    {{ home_page.hero_secondary_cta_text }}
+                </a>
+
+            </div>
+
+            <!-- Dynamic Statistics -->
+            <div class="max-w-3xl mx-auto grid grid-cols-3 gap-3 sm:gap-8 border-t border-amber-200/40 pt-7">
+
+                <div class="px-2">
+                    <div class="text-2xl sm:text-4xl font-extrabold"
+                         style="color:var(--arb-gold-light);">
+                        {{ home_page.hero_stat_1_value }}
+                    </div>
+                    <div class="text-white/80 text-xs sm:text-sm mt-2">
+                        {{ home_page.hero_stat_1_label }}
+                    </div>
+                </div>
+
+                <div class="px-2 border-x border-amber-200/40">
+                    <div class="text-2xl sm:text-4xl font-extrabold"
+                         style="color:var(--arb-gold-light);">
+                        {{ home_page.hero_stat_2_value }}
+                    </div>
+                    <div class="text-white/80 text-xs sm:text-sm mt-2">
+                        {{ home_page.hero_stat_2_label }}
+                    </div>
+                </div>
+
+                <div class="px-2">
+                    <div class="text-2xl sm:text-4xl font-extrabold"
+                         style="color:var(--arb-gold-light);">
+                        {{ home_page.hero_stat_3_value }}
+                    </div>
+                    <div class="text-white/80 text-xs sm:text-sm mt-2">
+                        {{ home_page.hero_stat_3_label }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Dynamic Featured Services -->
+            <div class="mt-10 pt-7 border-t border-amber-200/30">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8">
+
+                    {% for service in hero_services %}
+                    <div class="flex flex-col items-center justify-center gap-3 px-2">
+                        <div class="text-3xl sm:text-4xl"
+                             style="color:var(--arb-gold-light);">
+                            <i class="{{ service.icon }}"></i>
+                        </div>
+                        <div class="text-white text-xs sm:text-sm font-semibold">
+                            {{ service.title }}
                         </div>
                     </div>
+                    {% empty %}
+                    <div class="col-span-2 sm:col-span-4 text-white/70 text-sm">
+                        Add featured services from admin panel.
+                    </div>
+                    {% endfor %}
+
                 </div>
             </div>
+
         </div>
     </div>
 
-    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-        <a href="{% url 'services' %}" class="text-white/60 hover:text-white transition-colors">
+    <!-- Scroll Down -->
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
+        <a href="{% url 'services' %}"
+           class="text-amber-200 hover:text-white transition-colors">
             <i class="fas fa-chevron-down text-2xl animate-bounce"></i>
         </a>
     </div>
+
 </section>
 
 <section id="services" class="py-20 bg-gray-50">
