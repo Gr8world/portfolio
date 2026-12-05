@@ -1,140 +1,203 @@
 
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/70 backdrop-blur-md shadow-sm">
+<nav id="navbar" class="arbeox-navbar fixed top-0 left-0 right-0 z-50">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-5 lg:px-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {% with current=request.resolver_match.url_name %}
 
-        <!-- Main Navbar -->
-        <div class="flex justify-between items-center h-16">
+        <div class="flex justify-between items-center h-20">
 
-            <!-- Logo -->
-            <div class="flex-shrink-0">
-
-                <a href="{% url 'home' %}" class="flex items-center">
-
-                    {% if site_config.logo %}
-
+            <!-- Dynamic Logo -->
+            <a href="{% url 'home' %}" class="flex items-center flex-shrink-0">
+                {% if site_config.logo %}
                     <img src="{{ site_config.logo.url }}"
                          alt="{{ site_config.site_name }}"
-                         class="brand-mark h-14 w-auto max-w-[220px] object-contain">
-
-                    <span class="sr-only">
+                         class="h-14 sm:h-16 w-auto max-w-[210px] object-contain">
+                    <span class="sr-only">{{ site_config.site_name }}</span>
+                {% else %}
+                    <span class="text-2xl font-extrabold arbeox-gold-text">
                         {{ site_config.site_name }}
                     </span>
+                {% endif %}
+            </a>
 
-                    {% else %}
-
-                    <span class="text-2xl font-bold gradient-text">
-                        {{ site_config.site_name }}
-                    </span>
-
-                    {% endif %}
-
-                </a>
-
-            </div>
-
-
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center space-x-6">
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-7">
 
                 <a href="{% url 'home' %}"
-                   class="{% if current == 'home' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
+                   class="arbeox-nav-link {% if current == 'home' %}active{% endif %}">
                     Home
                 </a>
 
                 <a href="{% url 'services' %}"
-                   class="{% if current == 'services' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
+                   class="arbeox-nav-link {% if current == 'services' %}active{% endif %}">
                     Services
                 </a>
 
                 <a href="{% url 'about' %}"
-                   class="{% if current == 'about' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
+                   class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">
                     About
                 </a>
 
                 <a href="{% url 'portfolio' %}"
-                   class="{% if current == 'portfolio' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
+                   class="arbeox-nav-link {% if current == 'portfolio' %}active{% endif %}">
                     Portfolio
                 </a>
 
                 <a href="{% url 'contact' %}"
-                   class="{% if current == 'contact' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
+                   class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">
                     Contact
                 </a>
 
-                <!-- CTA Button -->
-                <a href="{% url 'contact' %}"
-                   class="bg-blue-600 text-white px-4 py-2 rounded-full font-medium hover:bg-blue-700 transition-all">
-
+                <a href="{% url 'contact' %}" class="arbeox-nav-cta">
+                    <i class="far fa-calendar-alt mr-2"></i>
                     {{ site_config.navbar_cta_text }}
-
                 </a>
 
             </div>
 
-
-            <!-- Mobile Button -->
-            <div class="md:hidden flex-shrink-0">
-
-                <button id="mobile-menu-btn"
-                        class="text-gray-700 hover:text-blue-600 focus:outline-none p-2"
-                        aria-label="Toggle navigation">
-
-                    <i class="fas fa-bars text-2xl"></i>
-
-                </button>
-
-            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn"
+                    class="md:hidden arbeox-mobile-toggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
 
         </div>
 
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden arbeox-mobile-menu">
 
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden pb-5">
+            <a href="{% url 'home' %}"
+               class="arbeox-nav-link {% if current == 'home' %}active{% endif %}">
+                Home
+            </a>
 
-            <div class="flex flex-col space-y-4 pt-2">
+            <a href="{% url 'services' %}"
+               class="arbeox-nav-link {% if current == 'services' %}active{% endif %}">
+                Services
+            </a>
 
-                <a href="{% url 'home' %}"
-                   class="{% if current == 'home' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
-                    Home
-                </a>
+            <a href="{% url 'about' %}"
+               class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">
+                About
+            </a>
 
-                <a href="{% url 'services' %}"
-                   class="{% if current == 'services' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
-                    Services
-                </a>
+            <a href="{% url 'portfolio' %}"
+               class="arbeox-nav-link {% if current == 'portfolio' %}active{% endif %}">
+                Portfolio
+            </a>
 
-                <a href="{% url 'about' %}"
-                   class="{% if current == 'about' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
-                    About
-                </a>
+            <a href="{% url 'contact' %}"
+               class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">
+                Contact
+            </a>
 
-                <a href="{% url 'portfolio' %}"
-                   class="{% if current == 'portfolio' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
-                    Portfolio
-                </a>
-
-                <a href="{% url 'contact' %}"
-                   class="{% if current == 'contact' %}text-blue-600 font-semibold{% else %}text-gray-700 hover:text-blue-600 font-medium transition-colors{% endif %}">
-                    Contact
-                </a>
-
-                <!-- Mobile CTA -->
-                <a href="{% url 'contact' %}"
-                   class="bg-blue-600 text-white px-4 py-3 rounded-full font-medium text-center hover:bg-blue-700 transition-all">
-
-                    {{ site_config.navbar_cta_text }}
-
-                </a>
-
-            </div>
+            <a href="{% url 'contact' %}" class="arbeox-nav-cta text-center">
+                {{ site_config.navbar_cta_text }}
+            </a>
 
         </div>
 
         {% endwith %}
 
     </div>
-
 </nav>
+
+<style>
+.arbeox-navbar {
+    background: rgba(20, 17, 14, .76);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(198,161,91,.28);
+    transition: background .3s ease, box-shadow .3s ease;
+}
+
+.arbeox-navbar.navbar-scrolled {
+    background: rgba(16,15,13,.96) !important;
+    box-shadow: 0 8px 30px rgba(0,0,0,.25);
+}
+
+.arbeox-gold-text {
+    color: #F4D58A;
+}
+
+.arbeox-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: rgba(255,255,255,.88) !important;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .25s ease;
+}
+
+.arbeox-nav-link:hover,
+.arbeox-nav-link.active {
+    color: #F4D58A !important;
+}
+
+.arbeox-nav-link.active::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #C6A15B;
+    border-radius: 5px;
+}
+
+.arbeox-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border-radius: 50px;
+    background: linear-gradient(135deg,#F4D58A,#C6A15B);
+    color: #171513 !important;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 8px 25px rgba(198,161,91,.2);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.arbeox-nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(198,161,91,.35);
+}
+
+.arbeox-mobile-toggle {
+    color: #F4D58A;
+    padding: 10px 12px;
+    border: 1px solid rgba(198,161,91,.4);
+    border-radius: 10px;
+}
+
+.arbeox-mobile-menu {
+    padding: 15px 0 22px;
+    border-top: 1px solid rgba(198,161,91,.2);
+}
+
+.arbeox-mobile-menu .arbeox-nav-link {
+    display: flex;
+    padding: 10px 4px;
+}
+
+.arbeox-mobile-menu .arbeox-nav-link.active::after {
+    display: none;
+}
+
+.arbeox-mobile-menu .arbeox-nav-cta {
+    margin-top: 8px;
+}
+
+@media(max-width:767px) {
+    .arbeox-navbar .h-20 {
+        height: 70px;
+    }
+}
+</style>
