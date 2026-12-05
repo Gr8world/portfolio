@@ -29,11 +29,11 @@
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[320px_minmax(0,1fr)] items-center">
             <div class="relative" data-aos="fade-right">
                 <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/20 via-cyan-400/20 to-purple-500/20 blur-2xl"></div>
-                <div class="relative overflow-hidden rounded-[2rem] bg-slate-950 shadow-2xl">
+                <div class="portfolio-profile-photo shadow-2xl">
                     {% if portfolio_profile.photo %}
-                    <img src="{{ portfolio_profile.photo.url }}" alt="{{ portfolio_profile.name|default:site_config.author_name }}" class="h-full w-full object-cover">
+                    <img src="{{ portfolio_profile.photo.url }}" alt="{{ portfolio_profile.name|default:site_config.author_name }}" loading="eager" fetchpriority="high" decoding="async" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     {% else %}
-                    <div class="flex h-[380px] items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-cyan-700">
+                    <div class="hidden h-full min-h-[380px] items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-cyan-700">
                         <i class="fas fa-user-tie text-7xl text-white/70"></i>
                     </div>
                     {% endif %}
@@ -123,7 +123,9 @@
             {% for project in projects %}
             <div class="project-card relative group rounded-2xl overflow-hidden shadow-lg" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00" data-category="{% if project.category %}{{ project.category.slug }}{% else %}uncategorized{% endif %}">
                 {% if project.image %}
-                <img src="{{ project.image.url }}" alt="{{ project.title }}" class="w-full h-64 object-cover">
+                <div class="project-image-frame">
+                    <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.closest('.project-image-frame').style.display='none';">
+                </div>
                 {% else %}
                 <div class="bg-gradient-to-br from-blue-500 to-purple-600 h-64 flex items-center justify-center">
                     <i class="fas fa-briefcase text-6xl text-white/50"></i>
