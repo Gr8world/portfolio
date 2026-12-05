@@ -80,12 +80,22 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {% for member in team_members %}
+            {% comment %}
             <div class="team-card bg-white rounded-2xl overflow-hidden shadow-lg card-hover" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
                 <div class="h-64 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center overflow-hidden">
                     {% if member.photo %}
-                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-full object-cover">
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-full object-contain">
                     {% else %}
                     <i class="fas fa-user text-6xl text-white/50"></i>
+                    {% endif %}
+                </div>
+                {% endcomment %}
+                <div class="team-card bg-white rounded-2xl overflow-hidden shadow-lg card-hover" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="h-64 bg-white flex items-center justify-center overflow-hidden border-b border-gray-100">
+                    {% if member.photo %}
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-full object-contain">
+                    {% else %}
+                    <i class="fas fa-user text-6xl text-gray-300"></i>
                     {% endif %}
                 </div>
                 <div class="p-6">
