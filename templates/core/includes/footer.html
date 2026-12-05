@@ -1,98 +1,311 @@
-<footer class="bg-gray-900 text-white pt-16 pb-8">
+<footer class="arbeox-footer">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-            <div class="col-span-1 md:col-span-2">
-                <div class="mb-4">
+
+        <div class="footer-main">
+            <!-- Brand -->
+            <div class="footer-brand-area">
+                <div class="mb-5">
                     <a href="{% url 'home' %}" class="inline-flex items-center gap-3">
                         {% if site_config.logo %}
-                        <img src="{{ site_config.logo.url }}" alt="{{ site_config.site_name }}" class="brand-mark h-16 w-auto max-w-none object-contain sm:h-20">
+                        <img src="{{ site_config.logo.url }}"
+                             alt="{{ site_config.site_name }}"
+                             class="brand-mark h-16 w-auto max-w-none object-contain sm:h-20">
                         <span class="sr-only">{{ site_config.site_name }}</span>
                         {% else %}
-                        <span class="text-2xl font-bold gradient-text">{{ site_config.site_name }}</span>
+                        <span class="footer-brand-name">{{ site_config.site_name }}</span>
                         {% endif %}
                     </a>
                 </div>
-                <p class="text-gray-400 mb-6 max-w-md">
+
+                <p class="footer-description">
                     {{ site_config.footer_description }}
                 </p>
-                <div class="flex space-x-4">
+
+                <div class="footer-socials">
                     {% if site_config.facebook_url %}
-                    <a href="{{ site_config.facebook_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-blue-500 transition-colors">
-                        <i class="fab fa-facebook-f text-xl"></i>
+                    <a href="{{ site_config.facebook_url }}" target="_blank" rel="noreferrer" aria-label="Facebook">
+                        <i class="fab fa-facebook-f"></i>
                     </a>
                     {% endif %}
+
                     {% if site_config.twitter_url %}
-                    <a href="{{ site_config.twitter_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-blue-400 transition-colors">
-                        <i class="fab fa-twitter text-xl"></i>
+                    <a href="{{ site_config.twitter_url }}" target="_blank" rel="noreferrer" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
                     </a>
                     {% endif %}
+
                     {% if site_config.instagram_url %}
-                    <a href="{{ site_config.instagram_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-pink-500 transition-colors">
-                        <i class="fab fa-instagram text-xl"></i>
+                    <a href="{{ site_config.instagram_url }}" target="_blank" rel="noreferrer" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
                     </a>
                     {% endif %}
+
                     {% if site_config.linkedin_url %}
-                    <a href="{{ site_config.linkedin_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-blue-700 transition-colors">
-                        <i class="fab fa-linkedin-in text-xl"></i>
+                    <a href="{{ site_config.linkedin_url }}" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin-in"></i>
                     </a>
                     {% endif %}
+
                     {% if site_config.github_url %}
-                    <a href="{{ site_config.github_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-gray-200 transition-colors">
-                        <i class="fab fa-github text-xl"></i>
+                    <a href="{{ site_config.github_url }}" target="_blank" rel="noreferrer" aria-label="GitHub">
+                        <i class="fab fa-github"></i>
                     </a>
                     {% endif %}
+
                     {% if site_config.youtube_url %}
-                    <a href="{{ site_config.youtube_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-red-500 transition-colors">
-                        <i class="fab fa-youtube text-xl"></i>
+                    <a href="{{ site_config.youtube_url }}" target="_blank" rel="noreferrer" aria-label="YouTube">
+                        <i class="fab fa-youtube"></i>
                     </a>
                     {% endif %}
                 </div>
             </div>
 
-            <div>
-                <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
-                <ul class="space-y-2">
-                    <li><a href="{% url 'home' %}" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
-                    <li><a href="{% url 'services' %}" class="text-gray-400 hover:text-white transition-colors">Services</a></li>
-                    <li><a href="{% url 'about' %}" class="text-gray-400 hover:text-white transition-colors">About Us</a></li>
-                    <li><a href="{% url 'portfolio' %}" class="text-gray-400 hover:text-white transition-colors">Portfolio</a></li>
-                    <li><a href="{% url 'contact' %}" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+            <!-- Quick Links -->
+            <div class="footer-column">
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'services' %}">Services</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                    <li><a href="{% url 'portfolio' %}">Portfolio</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
                 </ul>
             </div>
 
-            <div>
-                <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
-                <ul class="space-y-3">
-                    <li class="flex items-start">
-                        <i class="fas fa-map-marker-alt mt-1 mr-3 text-blue-500"></i>
-                        <span class="text-gray-400 whitespace-pre-line">{{ site_config.contact_address }}</span>
+            <!-- Contact -->
+            <div class="footer-column footer-contact">
+                <h4>Get In Touch</h4>
+                <ul>
+                    <li>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ site_config.contact_address }}</span>
                     </li>
-                    <li class="flex items-center">
-                        <i class="fas fa-phone mt-1 mr-3 text-blue-500"></i>
-                        <span class="text-gray-400">{{ site_config.contact_phone }}</span>
+                    <li>
+                        <i class="fas fa-phone"></i>
+                        <span>{{ site_config.contact_phone }}</span>
                     </li>
-                    <li class="flex items-center">
-                        <i class="fas fa-envelope mt-1 mr-3 text-blue-500"></i>
-                        <span class="text-gray-400">{{ site_config.contact_email }}</span>
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ site_config.contact_email }}</span>
                     </li>
                 </ul>
             </div>
         </div>
 
-        <div class="border-t border-gray-800 pt-8">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <p class="text-gray-400 text-sm">
-                    &copy; {{ current_year }} {{ site_config.footer_copyright }}
-                </p>
-                <div class="flex space-x-6 mt-4 md:mt-0">
-                    {% if site_config.privacy_policy_url %}
-                    <a href="{{ site_config.privacy_policy_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a>
-                    {% endif %}
-                    {% if site_config.terms_url %}
-                    <a href="{{ site_config.terms_url }}" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a>
-                    {% endif %}
-                </div>
+        <div class="footer-bottom">
+            <p>
+                &copy; {{ current_year }} {{ site_config.footer_copyright }}
+            </p>
+
+            <div class="footer-legal">
+                {% if site_config.privacy_policy_url %}
+                <a href="{{ site_config.privacy_policy_url }}" target="_blank" rel="noreferrer">
+                    Privacy Policy
+                </a>
+                {% endif %}
+
+                {% if site_config.terms_url %}
+                <a href="{{ site_config.terms_url }}" target="_blank" rel="noreferrer">
+                    Terms of Service
+                </a>
+                {% endif %}
             </div>
         </div>
+
     </div>
 </footer>
+
+<style>
+.arbeox-footer {
+    position: relative;
+    overflow: hidden;
+    padding: 75px 0 25px;
+    color: #F4EFE5;
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(198,161,91,.12), transparent 35%),
+        linear-gradient(145deg, #211d17, #100f0d 75%);
+    border-top: 1px solid rgba(198,161,91,.4);
+}
+
+.arbeox-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    width: 84%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #C6A15B, transparent);
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: 1.7fr .8fr 1fr;
+    gap: 65px;
+    padding-bottom: 55px;
+}
+
+.footer-brand-name {
+    color: #F4D58A;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.footer-description {
+    max-width: 430px;
+    margin: 0 0 25px;
+    color: rgba(244,239,229,.65);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.footer-socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: #C6A15B;
+    background: rgba(198,161,91,.08);
+    border: 1px solid rgba(198,161,91,.3);
+    border-radius: 50%;
+    transition: all .3s ease;
+}
+
+.footer-socials a:hover {
+    color: #171513;
+    background: #C6A15B;
+    border-color: #C6A15B;
+    transform: translateY(-4px);
+}
+
+.footer-column h4 {
+    position: relative;
+    margin-bottom: 25px;
+    padding-bottom: 13px;
+    color: #F4D58A;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.footer-column h4::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 38px;
+    height: 2px;
+    background: #C6A15B;
+}
+
+.footer-column ul {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.footer-column li,
+.footer-column a,
+.footer-column span {
+    color: rgba(244,239,229,.67);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer-column a {
+    transition: color .25s ease, padding .25s ease;
+}
+
+.footer-column a:hover {
+    color: #F4D58A;
+    padding-left: 5px;
+}
+
+.footer-contact li {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.footer-contact li i {
+    width: 17px;
+    margin-top: 5px;
+    color: #C6A15B;
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 25px;
+    border-top: 1px solid rgba(198,161,91,.2);
+}
+
+.footer-bottom p {
+    margin: 0;
+    color: rgba(244,239,229,.52);
+    font-size: 12px;
+}
+
+.footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.footer-legal a {
+    color: rgba(244,239,229,.6);
+    font-size: 12px;
+    transition: color .25s ease;
+}
+
+.footer-legal a:hover {
+    color: #F4D58A;
+}
+
+@media(max-width: 768px) {
+    .arbeox-footer {
+        padding: 55px 0 22px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 38px 25px;
+    }
+
+    .footer-brand-area {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media(max-width: 480px) {
+    .footer-main {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .footer-brand-area {
+        grid-column: auto;
+    }
+
+    .footer-legal {
+        gap: 15px;
+    }
+}
+</style>
