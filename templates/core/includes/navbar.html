@@ -1,3 +1,4 @@
+
 <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/70 backdrop-blur-md shadow-sm">
 
     <div class="max-w-7xl mx-auto px-4 sm:px-5 lg:px-6">
@@ -5,7 +6,7 @@
         {% with current=request.resolver_match.url_name %}
 
         <!-- Main Navbar -->
-        <div class="flex justify-between items-center h-24 md:h-20">
+        <div class="flex justify-between items-center h-16">
 
             <!-- Logo -->
             <div class="flex-shrink-0">
@@ -16,7 +17,7 @@
 
                     <img src="{{ site_config.logo.url }}"
                          alt="{{ site_config.site_name }}"
-                         class="h-20 sm:h-20 md:h-16 w-auto max-w-[190px] object-contain">
+                         class="brand-mark h-14 w-auto max-w-[220px] object-contain">
 
                     <span class="sr-only">
                         {{ site_config.site_name }}
@@ -137,4 +138,3 @@
     </div>
 
 </nav>
-
