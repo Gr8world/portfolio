@@ -417,19 +417,19 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         <div data-aos="fade-up" class="max-w-4xl mx-auto">
 
             <!-- Dynamic Company Logo -->
-            {% if site_config.logo %}
-            <div class="flex justify-center mb-5">
-                <img src="{{ site_config.logo.url }}"
-                     alt="{{ site_config.site_name }}"
-                     class="h-24 w-24 sm:h-32 sm:w-32 object-contain rounded-full border-4 border-amber-300 shadow-2xl bg-black/50 p-2">
-            </div>
-            {% endif %}
-
-            <!-- Dynamic Company Name -->
-            <div class="text-3xl sm:text-5xl font-extrabold tracking-[.12em] mb-3"
-                 style="color:var(--arb-gold-light);">
-                {{ site_config.site_name }}
-            </div>
+            
+{% if site_config.logo %}
+<div class="flex justify-center items-center mb-7">
+    <img src="{{ site_config.logo.url }}"
+         alt="{{ site_config.site_name }}"
+         class="w-56 sm:w-72 h-auto max-h-24 sm:max-h-28 object-contain drop-shadow-2xl">
+</div>
+{% else %}
+<div class="text-4xl sm:text-5xl font-extrabold tracking-widest mb-7"
+     style="color:var(--arb-gold-light);">
+    {{ site_config.site_name }}
+</div>
+{% endif %}
 
             <!-- Brand Tagline -->
             <div class="flex items-center justify-center gap-3 mb-8">
