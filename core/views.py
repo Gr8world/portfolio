@@ -115,9 +115,16 @@ def contact(request):
             message=message_text,
         )
 
-        recipient = getattr(
-            settings, "CONTACT_NOTIFICATION_EMAIL", "contact@arbeox.in"
-        )
+        # Support one or multiple comma-separated notification recipients.
+        recipients = [
+            address.strip()
+            for address in getattr(
+                settings,
+                "CONTACT_NOTIFICATION_EMAILS",
+                "contact@arbeox.in",
+            ).split(",")
+            if address.strip()
+        ]
         mail_subject = (
             f"New website enquiry: {subject_text}"
             if subject_text
@@ -138,14 +145,14 @@ def contact(request):
                 subject=mail_subject,
                 message=mail_body,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[recipient],
+                recipient_list=recipients,
                 fail_silently=False,
                 reply_to=[email],
             )
         except Exception:
             # Never lose the dashboard record because of an email outage.
             logger.exception(
-                "Failed to send ARBEOX contact notification to %s", recipient
+                "Failed to send ARBEOX contact notification to %s", recipients
             )
 
         next_url = request.POST.get("next", "").strip()
