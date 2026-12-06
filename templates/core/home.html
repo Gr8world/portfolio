@@ -1503,8 +1503,10 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                 <div class="relative group rounded-2xl overflow-hidden">
 
                     <!-- CLICKABLE OVERLAY -->
-                    <a href="https://www.google.com/maps?q=28.522633,77.080861"
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ site_config.contact_address|urlencode }}"
                     target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open office location in Google Maps"
                     class="absolute inset-0 z-20">
                     </a>
 
