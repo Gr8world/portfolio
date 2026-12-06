@@ -21,6 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
 <style>
      html, body {
   max-width: 100%;
@@ -465,6 +466,12 @@ section, header, nav {
         #home.hero-gradient a { color: #fff; }
         #home.hero-gradient h1 span { color: #F4D58A !important; }
 
+        /* AOS is progressive enhancement: content stays visible if its CDN or JS fails. */
+        html:not(.aos-enabled) [data-aos] {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -478,6 +485,19 @@ section, header, nav {
     {% include 'core/includes/footer.html' %}
 
     {% leaflet_js %}
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS only when the library loaded. If it fails, reveal content normally.
+        if (window.AOS && typeof window.AOS.init === 'function') {
+            window.AOS.init({
+                duration: 700,
+                once: true,
+                offset: 80,
+                disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            });
+            document.documentElement.classList.add('aos-enabled');
+        }
+    </script>
 <script>
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
