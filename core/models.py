@@ -268,6 +268,16 @@ class HomePageContent(SingletonModel):
     why_description = models.TextField(default="A technology partner focused on practical, reliable digital solutions.")
     why_image = models.ImageField(upload_to="homepage/", blank=True, null=True)
     why_is_visible = models.BooleanField(default=True)
+
+    # Homepage section visibility controls (managed from Dashboard > Home Page Content).
+    show_hero = models.BooleanField("Show hero section", default=True)
+    show_services = models.BooleanField("Show services section", default=True)
+    show_about = models.BooleanField("Show about section", default=True)
+    show_portfolio = models.BooleanField("Show portfolio section", default=True)
+    show_testimonials = models.BooleanField("Show testimonials section", default=True)
+    show_pricing = models.BooleanField("Show pricing section", default=True)
+    show_contact = models.BooleanField("Show contact section", default=True)
+    show_latest_insights = models.BooleanField("Show latest insights section", default=True)
     hero_badge = models.CharField(
         max_length=100, default="Transforming Ideas Into Reality"
     )
