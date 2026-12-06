@@ -20,8 +20,10 @@ class Service(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     icon = models.CharField(
-        max_length=100, help_text="Icon class (e.g., 'fas fa-code')"
+        max_length=100, blank=True, help_text="Icon class (e.g., 'fas fa-code')"
     )
+    image = models.ImageField(upload_to="services/", blank=True, null=True)
+    detail = models.TextField(blank=True, help_text="Optional detailed service content.")
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -170,8 +172,9 @@ class CompanyHighlight(models.Model):
     title = models.CharField(max_length=150)
     description = models.CharField(max_length=250)
     icon = models.CharField(
-        max_length=100, help_text="Icon class (e.g., 'fas fa-rocket')"
+        max_length=100, blank=True, help_text="Optional icon class (e.g., 'fas fa-rocket')"
     )
+    image = models.ImageField(upload_to="company-highlights/", blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -261,6 +264,10 @@ class SiteConfiguration(SingletonModel):
 
 
 class HomePageContent(SingletonModel):
+    why_title = models.CharField(max_length=120, default="Why Choose ARBEOX?")
+    why_description = models.TextField(default="A technology partner focused on practical, reliable digital solutions.")
+    why_image = models.ImageField(upload_to="homepage/", blank=True, null=True)
+    why_is_visible = models.BooleanField(default=True)
     hero_badge = models.CharField(
         max_length=100, default="Transforming Ideas Into Reality"
     )
@@ -543,3 +550,81 @@ class ContactPageContent(SingletonModel):
 
     def __str__(self):
         return "Contact Page Content"
+
+
+class BlogPost(models.Model):
+    STATUS_CHOICES = [("draft", "Draft"), ("published", "Published")]
+    title = models.CharField(max_length=220)
+    slug = models.SlugField(max_length=240, unique=True, blank=True)
+    excerpt = models.TextField(blank=True)
+    content = models.TextField(help_text="Blog article content; plain text and line breaks are supported.")
+    featured_image = models.ImageField(upload_to="blogs/", blank=True, null=True)
+    author = models.CharField(max_length=120, default="ARBEOX")
+    category = models.CharField(max_length=100, blank=True)
+    tags = models.CharField(max_length=300, blank=True, help_text="Comma-separated tags")
+    seo_title = models.CharField(max_length=220, blank=True)
+    seo_description = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="draft")
+    is_featured = models.BooleanField(default=False)
+    published_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-published_at", "-created_at"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        if self.status == "published" and not self.published_at:
+            from django.utils import timezone
+            self.published_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
+
+
+class CareerOpening(models.Model):
+    EMPLOYMENT_CHOICES = [("Full-time", "Full-time"), ("Part-time", "Part-time"), ("Internship", "Internship"), ("Contract", "Contract")]
+    title = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True, blank=True)
+    department = models.CharField(max_length=120, blank=True)
+    location = models.CharField(max_length=120, default="Remote / India")
+    employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_CHOICES, default="Full-time")
+    experience = models.CharField(max_length=100, blank=True)
+    salary_range = models.CharField(max_length=100, blank=True)
+    description = models.TextField()
+    requirements = models.TextField(blank=True, help_text="One requirement per line")
+    is_active = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
+    closing_date = models.DateField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_featured", "-created_at"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
+
+
+class CareerApplication(models.Model):
+    opening = models.ForeignKey(CareerOpening, on_delete=models.SET_NULL, related_name="applications", blank=True, null=True)
+    full_name = models.CharField(max_length=160)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30, blank=True)
+    cover_letter = models.TextField(blank=True)
+    resume = models.FileField(upload_to="career-resumes/")
+    is_reviewed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.full_name} - {self.opening or 'General application'}"
