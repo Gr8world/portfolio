@@ -84,6 +84,67 @@ SINGLETON_CONFIGS = {
 }
 
 
+
+HOMEPAGE_EDITOR_SECTIONS = {
+    "hero": {
+        "label": "Hero",
+        "description": "Homepage hero visibility, background image, heading, description, buttons, and stats.",
+        "fields": [
+            "show_hero", "hero_background_image", "hero_badge",
+            "hero_title_line_one", "hero_title_line_two", "hero_description",
+            "hero_primary_cta_text", "hero_secondary_cta_text",
+            "hero_stat_1_value", "hero_stat_1_label",
+            "hero_stat_2_value", "hero_stat_2_label",
+            "hero_stat_3_value", "hero_stat_3_label",
+        ],
+    },
+    "services": {
+        "label": "Services",
+        "description": "Control the homepage services section and its introductory copy. Manage service cards in Collections → Services.",
+        "fields": ["show_services", "services_eyebrow", "services_title", "services_description"],
+    },
+    "about": {
+        "label": "About & Why Choose Us",
+        "description": "Homepage about content, mission, vision, company highlights, and metrics.",
+        "fields": [
+            "show_about", "about_eyebrow", "about_title",
+            "about_description_one", "about_description_two",
+            "about_stat_1_value", "about_stat_1_label",
+            "about_stat_2_value", "about_stat_2_label",
+            "about_stat_3_value", "about_stat_3_label", "about_link_text",
+            "mission_title", "mission_text", "vision_title", "vision_text",
+            "why_is_visible", "why_title", "why_description", "why_image",
+            "metric_1_value", "metric_1_label", "metric_2_value", "metric_2_label",
+        ],
+    },
+    "portfolio": {
+        "label": "Portfolio",
+        "description": "Control the homepage portfolio section and its headings. Manage project cards in Collections → Projects.",
+        "fields": ["show_portfolio", "portfolio_eyebrow", "portfolio_title", "portfolio_description", "portfolio_button_text"],
+    },
+    "testimonials": {
+        "label": "Testimonials",
+        "description": "Control the homepage testimonials section and its introductory copy. Manage testimonials in Collections → Testimonials.",
+        "fields": ["show_testimonials", "testimonials_eyebrow", "testimonials_title", "testimonials_description"],
+    },
+    "pricing": {
+        "label": "Pricing",
+        "description": "Control the homepage pricing section and its headings. Manage pricing cards in Collections → Pricing Plans.",
+        "fields": ["show_pricing", "pricing_eyebrow", "pricing_title", "pricing_description", "pricing_featured_badge_text"],
+    },
+    "contact": {
+        "label": "Contact",
+        "description": "Control the homepage contact section, form labels, and office heading.",
+        "fields": ["show_contact", "contact_eyebrow", "contact_title", "contact_description", "contact_form_title", "contact_info_title", "office_title"],
+    },
+    "insights": {
+        "label": "Latest Insights",
+        "description": "Show or hide the latest blog insights section on the homepage. Manage articles in Collections → Blog Posts.",
+        "fields": ["show_latest_insights"],
+    },
+}
+
+
 COLLECTION_CONFIGS = {
     "services": {
         "label": "Services",
@@ -317,21 +378,46 @@ def singleton_edit(request, key):
         raise Http404("Unknown dashboard section.")
 
     obj = config["model"].load()
-    form = config["form"](request.POST or None, request.FILES or None, instance=obj)
+    homepage_section = None
+    homepage_sections = []
+
+    if key == "home-page":
+        section_key = request.GET.get("section") or request.POST.get("homepage_section") or "hero"
+        homepage_section = HOMEPAGE_EDITOR_SECTIONS.get(section_key)
+        if not homepage_section:
+            raise Http404("Unknown homepage editor section.")
+        homepage_sections = [
+            {
+                "key": section_name,
+                "label": section_data["label"],
+                "url": f"{reverse('dashboard_singleton_edit', kwargs={'key': key})}?section={section_name}",
+                "active": section_name == section_key,
+            }
+            for section_name, section_data in HOMEPAGE_EDITOR_SECTIONS.items()
+        ]
+        form_class = build_styled_modelform(config["model"], fields=homepage_section["fields"])
+    else:
+        form_class = config["form"]
+
+    form = form_class(request.POST or None, request.FILES or None, instance=obj)
 
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, f"{config['label']} updated successfully.")
+        messages.success(request, f"{homepage_section['label'] if homepage_section else config['label']} updated successfully.")
+        if key == "home-page":
+            return redirect(f"{reverse('dashboard_singleton_edit', kwargs={'key': key})}?section={section_key}")
         return redirect("dashboard_singleton_edit", key=key)
 
     context = _dashboard_context(key, f"Edit {config['label']}")
     context.update(
         {
-            "section_label": config["label"],
-            "section_description": config["description"],
+            "section_label": homepage_section["label"] if homepage_section else config["label"],
+            "section_description": homepage_section["description"] if homepage_section else config["description"],
             "form": form,
             "back_url": reverse("dashboard_home"),
             "submit_label": "Save Changes",
+            "homepage_sections": homepage_sections,
+            "active_homepage_section": section_key if key == "home-page" else "",
         }
     )
     return render(request, "dashboard/form.html", context)
