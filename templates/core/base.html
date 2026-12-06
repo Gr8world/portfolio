@@ -448,6 +448,37 @@ section, header, nav {
             .project-image-frame { height: 220px; }
         }
 
+
+        /* GLOBAL PAGE VISIBILITY SAFETY
+           Keep every Django page section visible even if an old animation/style
+           rule or cached stylesheet attempts to hide its content. */
+        html, body { min-height: 100%; }
+        body { background: #fff; }
+        main { display: block !important; min-height: 60vh; }
+        main > section {
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        main > section > *,
+        main > section * {
+            visibility: visible;
+        }
+        /* The homepage hero remains readable if its background image is missing. */
+        #home.hero-gradient {
+            background-color: #171513 !important;
+            background-image:
+                linear-gradient(90deg, rgba(15,12,10,.88), rgba(15,12,10,.62) 55%, rgba(15,12,10,.82)),
+                url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
+            background-size: cover !important;
+            background-position: center !important;
+            color: #fff !important;
+        }
+        #home.hero-gradient h1,
+        #home.hero-gradient p,
+        #home.hero-gradient span,
+        #home.hero-gradient a { color: #fff; }
+        #home.hero-gradient h1 span { color: #F4D58A !important; }
+
     </style>
     {% block extra_css %}{% endblock %}
 </head>
