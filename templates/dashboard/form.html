@@ -15,8 +15,20 @@
         </a>
     </div>
 
-    <form method="post" class="mt-8 space-y-6" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+    {% if homepage_sections %}
+    <nav class="mt-6 -mx-1 flex gap-2 overflow-x-auto px-1 pb-3" aria-label="Homepage content sections">
+        {% for item in homepage_sections %}
+        <a href="{{ item.url }}" class="shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition {% if item.active %}bg-blue-600 text-white shadow-sm{% else %}border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50{% endif %}">
+            {{ item.label }}
+        </a>
+        {% endfor %}
+    </nav>
+    <p class="mt-1 text-xs text-slate-500">Each tab has its own save button. Changes in other tabs remain untouched.</p>
+    {% endif %}
+
+    <form method="post" class="mt-6 space-y-6" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}
+        {% if active_homepage_section %}<input type="hidden" name="homepage_section" value="{{ active_homepage_section }}">{% endif %}
         {% for field in form %}
         <div>
             <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-800">
@@ -29,7 +41,7 @@
             {% if field.field.widget.input_type == 'checkbox' %}
             <label class="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
                 {{ field }}
-                <span>{% if active_key == "home-page" %}Show on homepage{% else %}Enable this option{% endif %}</span>
+                <span>{% if field.name == "why_is_visible" %}Show this section{% elif field.name|slice:":5" == "show_" %}Show on homepage{% else %}Enable this option{% endif %}</span>
             </label>
             {% else %}
             {{ field }}
