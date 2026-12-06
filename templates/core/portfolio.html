@@ -5,7 +5,7 @@
 {% block content %}
 <section class="pt-32 pb-20 hero-gradient inner-page-hero">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
+        <div class="text-center" data-aos="fade-up">
             <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">{{ portfolio_page.hero_title }}</h1>
             <p class="text-xl text-white/80 max-w-2xl mx-auto">{{ portfolio_page.hero_description }}</p>
         </div>
@@ -15,7 +15,7 @@
 {% if projects %}
 <section class="py-8 bg-white border-b">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap justify-center gap-4">
+        <div class="flex flex-wrap justify-center gap-4" data-aos="fade-up">
             <button class="filter-btn active bg-blue-600 text-white px-6 py-2 rounded-full font-medium" data-filter="all">{{ portfolio_page.filter_all_label }}</button>
             {% for category in categories %}
             <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-medium hover:bg-gray-300" data-filter="{{ category.slug }}">{{ category.name }}</button>
@@ -30,7 +30,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[320px_minmax(0,1fr)] items-center">
             {% if portfolio_profile.photo %}
-            <div class="relative">
+            <div class="relative" data-aos="fade-right">
                 <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/20 via-cyan-400/20 to-purple-500/20 blur-2xl"></div>
                 <div class="portfolio-profile-photo shadow-2xl">
                     <img src="{{ portfolio_profile.photo.url }}" alt="{{ portfolio_profile.name|default:site_config.author_name }}" loading="eager" fetchpriority="high" decoding="async" class="h-full w-full object-cover" onerror="this.closest('.portfolio-profile-photo').style.display='none';">
@@ -38,7 +38,7 @@
             </div>
             {% endif %}
 
-            <div>
+            <div data-aos="fade-left">
                 <span class="inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
                     {{ portfolio_profile.section_badge }}
                 </span>
@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {% for project in projects %}
-            <article class="project-card relative group rounded-2xl overflow-hidden shadow-lg bg-white" data-category="{% if project.category %}{{ project.category.slug }}{% else %}uncategorized{% endif %}">
+            <article class="project-card relative group rounded-2xl overflow-hidden shadow-lg bg-white" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00" data-category="{% if project.category %}{{ project.category.slug }}{% else %}uncategorized{% endif %}">
                 <div class="project-image-frame">
                     <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.closest('.project-card').style.display='none';">
                 </div>
@@ -152,9 +152,9 @@
 
 <section class="py-20 hero-gradient">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">{{ portfolio_page.cta_title }}</h2>
-        <p class="text-xl text-white/80 mb-8">{{ portfolio_page.cta_description }}</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6" data-aos="fade-up">{{ portfolio_page.cta_title }}</h2>
+        <p class="text-xl text-white/80 mb-8" data-aos="fade-up" data-aos-delay="100">{{ portfolio_page.cta_description }}</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="200">
             <a href="{% url 'contact' %}" class="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
                 {{ portfolio_page.cta_primary_text }}
             </a>
