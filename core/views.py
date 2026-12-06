@@ -8,7 +8,7 @@ import os
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 logger = logging.getLogger(__name__)
 
