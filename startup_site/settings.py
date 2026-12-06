@@ -152,9 +152,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
+# The project-level static directory is optional; app-level static files
+# (for example core/static/core/...) are still discovered by Django.
+STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").is_dir() else []
 
 # Persistent media storage: configure CLOUDINARY_URL on Render.
 # Local development uses filesystem storage when Cloudinary is not configured.
