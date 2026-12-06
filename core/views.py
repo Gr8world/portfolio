@@ -103,11 +103,16 @@ def portfolio(request):
 
 
 def blogs(request):
+    blog_page = BlogPageContent.load()
+    if not blog_page.is_visible:
+        return redirect("home")
     posts = BlogPost.objects.filter(status="published").order_by("-published_at", "-created_at")
-    return render(request, "core/blogs.html", {"posts": posts, "blog_page": BlogPageContent.load()})
+    return render(request, "core/blogs.html", {"posts": posts, "blog_page": blog_page})
 
 
 def blog_detail(request, slug):
+    if not BlogPageContent.load().is_visible:
+        return redirect("home")
     post = get_object_or_404(BlogPost, slug=slug, status="published")
     return render(request, "core/blog_detail.html", {"post": post})
 
