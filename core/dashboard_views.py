@@ -88,13 +88,14 @@ COLLECTION_CONFIGS = {
     "services": {
         "label": "Services",
         "singular_label": "Service",
-        "description": "The actual services shown across the site.",
+        "description": "The actual services shown across the site. Add images and detailed descriptions.",
         "model": Service,
         "form": build_styled_modelform(Service),
         "icon": "fas fa-layer-group",
         "columns": [
             {"field": "title", "label": "Title"},
             {"field": "icon", "label": "Icon"},
+            {"field": "image", "label": "Image"},
             {"field": "order", "label": "Order"},
             {"field": "is_active", "label": "Active"},
         ],
@@ -145,13 +146,14 @@ COLLECTION_CONFIGS = {
     "highlights": {
         "label": "Company Highlights",
         "singular_label": "Company Highlight",
-        "description": "Strength cards shown on the about page.",
+        "description": "Why ARBEOX strength cards. Upload a picture or use an icon.",
         "model": CompanyHighlight,
         "form": build_styled_modelform(CompanyHighlight),
         "icon": "fas fa-bolt",
         "columns": [
             {"field": "title", "label": "Title"},
             {"field": "icon", "label": "Icon"},
+            {"field": "image", "label": "Image"},
             {"field": "order", "label": "Order"},
             {"field": "is_active", "label": "Active"},
         ],
