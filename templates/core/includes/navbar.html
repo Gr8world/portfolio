@@ -44,6 +44,9 @@
                     Portfolio
                 </a>
 
+                <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+                <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
+
                 <a href="{% url 'contact' %}"
                    class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">
                     Contact
@@ -88,6 +91,9 @@
                class="arbeox-nav-link {% if current == 'portfolio' %}active{% endif %}">
                 Portfolio
             </a>
+
+            <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+            <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
 
             <a href="{% url 'contact' %}"
                class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">
