@@ -12,6 +12,8 @@ from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_mo
 from .models import (
     AboutPageContent,
     BlogPost,
+    BlogPageContent,
+    CareerPageContent,
     CareerOpening,
     CareerApplication,
     CompanyHighlight,
@@ -81,6 +83,20 @@ SINGLETON_CONFIGS = {
         "form": build_styled_modelform(ContactPageContent),
         "icon": "fas fa-envelope-open-text",
     },
+    "blog-page": {
+        "label": "Blog Page Content",
+        "description": "Manage the public insights page heading and empty state.",
+        "model": BlogPageContent,
+        "form": build_styled_modelform(BlogPageContent, fields=["is_visible"]),
+        "icon": "fas fa-newspaper",
+    },
+    "career-page": {
+        "label": "Career Page Content",
+        "description": "Manage careers page headings, application copy, and visitor messages.",
+        "model": CareerPageContent,
+        "form": build_styled_modelform(CareerPageContent),
+        "icon": "fas fa-briefcase",
+    },
 }
 
 
@@ -140,7 +156,7 @@ HOMEPAGE_EDITOR_SECTIONS = {
     "insights": {
         "label": "Latest Insights",
         "description": "Show or hide the latest blog insights section on the homepage. Manage articles in Collections → Blog Posts.",
-        "fields": ["show_latest_insights"],
+        "fields": ["show_latest_insights", "insights_eyebrow", "insights_title", "insights_description", "insights_link_text", "insights_empty_text"],
     },
 }
 

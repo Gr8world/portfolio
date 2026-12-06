@@ -16,12 +16,12 @@
   }
 </style>
 <section class="inner-page-hero hero-gradient py-32">
-  <div class="max-w-7xl mx-auto px-4 text-center"><p class="text-amber-300 uppercase tracking-widest font-bold">ARBEOX Insights</p><h1 class="text-5xl font-extrabold text-white mt-4">Ideas, technology & perspectives</h1><p class="text-white/80 mt-5 max-w-2xl mx-auto">Explore our latest articles, guides and company updates.</p></div>
+  <div class="max-w-7xl mx-auto px-4 text-center"><p class="text-amber-300 uppercase tracking-widest font-bold">{{ blog_page.hero_badge }}</p><h1 class="text-5xl font-extrabold text-white mt-4">{{ blog_page.hero_title }}</h1><p class="text-white/80 mt-5 max-w-2xl mx-auto">{{ blog_page.hero_description }}</p></div>
 </section>
 <section class="py-16 insights-listing"><div class="max-w-7xl mx-auto px-4 insights-grid gap-8">
 {% for post in posts %}<article class="insights-card bg-white rounded-2xl overflow-hidden shadow-lg border border-amber-900/10">
 {% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="insights-card-image" loading="lazy">{% endif %}
-<div class="p-6">{% if post.category %}<p class="text-sm font-bold text-amber-700">{{ post.category }}</p>{% endif %}<h2 class="text-2xl font-bold mt-2">{{ post.title }}</h2><p class="text-gray-600 mt-3">{{ post.excerpt|default:post.content|truncatewords:28 }}</p><a class="inline-flex mt-5 font-bold text-amber-800" href="{% url 'blog_detail' post.slug %}">Read article →</a></div></article>
-{% empty %}<div class="col-span-full text-center bg-white rounded-2xl p-12"><h2 class="text-2xl font-bold">Insights are coming soon</h2><p class="text-gray-600 mt-2">Please check back for our latest updates.</p></div>{% endfor %}
+<div class="p-6">{% if post.category %}<p class="text-sm font-bold text-amber-700">{{ post.category }}</p>{% endif %}<h2 class="text-2xl font-bold mt-2">{{ post.title }}</h2><p class="text-gray-600 mt-3">{{ post.excerpt|default:post.content|truncatewords:28 }}</p><a class="inline-flex mt-5 font-bold text-amber-800" href="{% url 'blog_detail' post.slug %}">{{ blog_page.read_article_text }} →</a></div></article>
+{% empty %}<div class="col-span-full text-center bg-white rounded-2xl p-12"><h2 class="text-2xl font-bold">{{ blog_page.empty_title }}</h2><p class="text-gray-600 mt-2">{{ blog_page.empty_description }}</p></div>{% endfor %}
 </div></section>
 {% endblock %}

@@ -16,6 +16,8 @@ from .forms import PublicTestimonialForm
 from .models import (
     AboutPageContent,
     BlogPost,
+    BlogPageContent,
+    CareerPageContent,
     CareerOpening,
     CareerApplication,
     CompanyHighlight,
@@ -101,18 +103,23 @@ def portfolio(request):
 
 
 def blogs(request):
+    blog_page = BlogPageContent.load()
+    if not blog_page.is_visible:
+        return redirect("home")
     posts = BlogPost.objects.filter(status="published").order_by("-published_at", "-created_at")
-    return render(request, "core/blogs.html", {"posts": posts})
+    return render(request, "core/blogs.html", {"posts": posts, "blog_page": blog_page})
 
 
 def blog_detail(request, slug):
+    if not BlogPageContent.load().is_visible:
+        return redirect("home")
     post = get_object_or_404(BlogPost, slug=slug, status="published")
     return render(request, "core/blog_detail.html", {"post": post})
 
 
 def careers(request):
     openings = CareerOpening.objects.filter(is_active=True)
-    return render(request, "core/careers.html", {"openings": openings})
+    return render(request, "core/careers.html", {"openings": openings, "career_page": CareerPageContent.load()})
 
 
 def career_apply(request):
@@ -126,16 +133,16 @@ def career_apply(request):
     cover_letter = request.POST.get("cover_letter", "").strip()
     resume = request.FILES.get("resume")
     if not full_name or not email or not resume:
-        messages.error(request, "Name, email and resume are required.")
+        messages.error(request, CareerPageContent.load().required_error)
         return redirect("careers")
     if resume.size > 5 * 1024 * 1024 or not resume.name.lower().endswith((".pdf", ".doc", ".docx")):
-        messages.error(request, "Resume must be PDF, DOC or DOCX and no larger than 5 MB.")
+        messages.error(request, CareerPageContent.load().resume_error)
         return redirect("careers")
     CareerApplication.objects.create(
         opening=opening, full_name=full_name, email=email, phone=phone,
         cover_letter=cover_letter, resume=resume,
     )
-    messages.success(request, "Your application has been submitted successfully.")
+    messages.success(request, CareerPageContent.load().success_message)
     return redirect("careers")
 
 
