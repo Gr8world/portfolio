@@ -449,23 +449,6 @@ section, header, nav {
         }
 
 
-        /* GLOBAL PAGE VISIBILITY SAFETY
-           Keep every Django page section visible even if an old animation/style
-           rule or cached stylesheet attempts to hide its content. */
-        html, body { min-height: 100%; }
-        body { background: #fff; }
-        main { display: block !important; min-height: 60vh; }
-        main > section {
-            display: block;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-        /* Ensure inner-page content cannot remain hidden by stale reveal/animation styles. */
-        main > section,
-        main > section * {
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
         /* The homepage hero remains readable if its background image is missing. */
         #home.hero-gradient {
             background-color: #171513 !important;
