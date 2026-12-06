@@ -575,6 +575,11 @@ class ContactPageContent(SingletonModel):
 
 
 class BlogPageContent(SingletonModel):
+    is_visible = models.BooleanField(
+        "Show Insights page",
+        default=True,
+        help_text="Turn off to hide the Insights page from visitors and navigation.",
+    )
     hero_badge = models.CharField(max_length=100, default="ARBEOX Insights")
     hero_title = models.CharField(max_length=160, default="Ideas, technology & perspectives")
     hero_description = models.TextField(default="Explore our latest articles, guides and company updates.")
