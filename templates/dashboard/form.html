@@ -29,7 +29,7 @@
             {% if field.field.widget.input_type == 'checkbox' %}
             <label class="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
                 {{ field }}
-                <span>Enable this option</span>
+                <span>{% if active_key == "home-page" %}Show on homepage{% else %}Enable this option{% endif %}</span>
             </label>
             {% else %}
             {{ field }}
