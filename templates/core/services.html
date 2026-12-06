@@ -5,7 +5,7 @@
 {% block content %}
 <section class="pt-32 pb-20 hero-gradient inner-page-hero">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
+        <div class="text-center" data-aos="fade-up">
             <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">{{ services_page.hero_title }}</h1>
             <p class="text-xl text-white/80 max-w-2xl mx-auto">{{ services_page.hero_description }}</p>
         </div>
@@ -16,7 +16,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {% for service in services %}
-            <div class="service-card bg-white rounded-2xl p-8 shadow-lg card-hover">
+            <div class="service-card bg-white rounded-2xl p-8 shadow-lg card-hover" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
                 {% if service.image %}<img src="{{ service.image.url }}" alt="{{ service.title }}" loading="lazy" class="w-full h-48 object-cover rounded-xl mb-6">{% else %}<div class="icon-box w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mb-6 transition-transform"><i class="{{ service.icon }} text-2xl text-white"></i></div>{% endif %}
                 <h3 class="text-xl font-bold text-gray-800 mb-4">{{ service.title }}</h3>
                 <p class="text-gray-600 mb-4">{{ service.description }}</p>
@@ -36,9 +36,9 @@
 
 <section class="py-20 hero-gradient">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">{{ services_page.cta_title }}</h2>
-        <p class="text-xl text-white/80 mb-8">{{ services_page.cta_description }}</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6" data-aos="fade-up">{{ services_page.cta_title }}</h2>
+        <p class="text-xl text-white/80 mb-8" data-aos="fade-up" data-aos-delay="100">{{ services_page.cta_description }}</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="200">
             <a href="{% url 'contact' %}" class="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
                 {{ services_page.cta_primary_text }}
             </a>
