@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ post.seo_title|default:post.title }} | {{ site_config.site_name }}{% endblock %}
+{% block content %}
+<section class="inner-page-hero hero-gradient py-32"><div class="max-w-4xl mx-auto px-4 text-center"><p class="text-amber-300 font-bold">{{ post.category|default:"ARBEOX Insights" }}</p><h1 class="text-4xl md:text-5xl font-extrabold text-white mt-4">{{ post.title }}</h1><p class="text-white/70 mt-5">{{ post.author }}{% if post.published_at %} · {{ post.published_at|date:"d M Y" }}{% endif %}</p></div></section>
+<article class="max-w-4xl mx-auto px-4 py-14">
+{% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full max-h-[480px] object-cover rounded-2xl mb-10">{% endif %}
+{% if post.excerpt %}<p class="text-xl text-gray-600 mb-8">{{ post.excerpt }}</p>{% endif %}
+<div class="prose prose-lg max-w-none whitespace-pre-line text-gray-800 leading-8">{{ post.content }}</div>
+<a href="{% url 'blogs' %}" class="inline-flex mt-10 font-bold text-amber-800">← All insights</a></article>
+{% endblock %}
