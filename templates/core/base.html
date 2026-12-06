@@ -456,12 +456,19 @@ section, header, nav {
         body { background: #fff; }
         main { display: block !important; min-height: 60vh; }
         main > section {
+            display: block;
             visibility: visible !important;
             opacity: 1 !important;
         }
-        main > section > *,
-        main > section * {
-            visibility: visible;
+        /* Do not let a nested animation/reveal class leave page content transparent. */
+        main > section :not(.opacity-0):not([data-keep-opacity]) {
+            visibility: visible !important;
+        }
+        main > section > div,
+        main > section > div > div,
+        main > section > div > div > div {
+            opacity: 1 !important;
+            visibility: visible !important;
         }
         /* The homepage hero remains readable if its background image is missing. */
         #home.hero-gradient {
