@@ -397,8 +397,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 .service-card, .project-card, .testimonial-card {
     transition: all .35s ease !important;
 }
-[data-aos] {    will-change: transform, opacity;
-}
+
 
 /* ---------------- MOBILE ---------------- */
 @media (max-width: 768px) {
@@ -832,7 +831,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     <!-- Main Hero Content -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 w-full text-center">
 
-        <div data-aos="fade-up" class="max-w-4xl mx-auto">
+        <div class="max-w-4xl mx-auto">
 
             <!-- Dynamic Company Logo -->
             
@@ -971,13 +970,13 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 <section id="services" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-16">
             <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.services_eyebrow }}</span>
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{{ home_page.services_title }}</h2>
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.services_description }}</p>
         </div>
 
-        <div class="mb-8 flex items-center justify-center gap-4" data-aos="fade-up">
+        <div class="mb-8 flex items-center justify-center gap-4">
             <button type="button" id="services-prev" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-600">
                 <span class="text-xl" aria-hidden="true">&larr;</span>
                 <span class="sr-only">Previous services</span>
@@ -988,10 +987,10 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             </button>
         </div>
 
-            <div id="services-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6" data-aos="fade-up">
+            <div id="services-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6">
             <div class="inline-flex min-w-full justify-center gap-8">
             {% for service in services %}
-            <div class="service-slide w-[320px] md:w-[360px] shrink-0 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-2xl hover:border-blue-200 hover:-translate-y-2 transition-all duration-300 service-card group" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="service-slide w-[320px] md:w-[360px] shrink-0 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-2xl hover:border-blue-200 hover:-translate-y-2 transition-all duration-300 service-card group">
                 {% if service.image %}
                 <div class="w-16 h-16 rounded-2xl overflow-hidden mb-6 border border-amber-200 shadow-sm">
                     <img src="{{ service.image.url }}" alt="{{ service.title }}" class="w-full h-full object-cover" loading="lazy">
@@ -1025,7 +1024,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 <section id="about" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div data-aos="fade-right">
+            <div>
                 <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.about_eyebrow }}</span>
                 <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-6">{{ home_page.about_title }}</h2>
                 <p class="text-gray-600 mb-6">{{ home_page.about_description_one }}</p>
@@ -1051,7 +1050,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                 </a>
             </div>
 
-            <div data-aos="fade-left" class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-4">
                     <div class="bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-6 text-white">
                         <i class="fas fa-bullseye text-3xl mb-3"></i>
@@ -1083,7 +1082,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 <section id="why-arbeox" class="py-20" style="background:#F4EFE5">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
   <div class="grid lg:grid-cols-2 gap-12 items-center">
-   <div data-aos="fade-right">
+   <div>
     <span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">The ARBEOX Difference</span>
     <h2 class="text-3xl md:text-4xl font-extrabold mt-3">{{ home_page.why_title }}</h2>
     <p class="mt-5 text-gray-600 leading-8">{{ home_page.why_description }}</p>
@@ -1096,7 +1095,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
      {% empty %}<p class="text-gray-500">Add Why ARBEOX highlights from the dashboard.</p>{% endfor %}
     </div>
    </div>
-   <div data-aos="fade-left">
+   <div>
     {% if home_page.why_image %}<img src="{{ home_page.why_image.url }}" alt="Why choose ARBEOX" class="w-full rounded-3xl object-cover shadow-xl max-h-[520px]">{% else %}<div class="rounded-3xl p-12 text-white min-h-80 flex items-center justify-center" style="background:linear-gradient(145deg,#30291f,#171513)"><span class="text-3xl font-extrabold">ARBEOX</span></div>{% endif %}
    </div>
   </div>
@@ -1106,13 +1105,13 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 <section id="portfolio" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-16">
             <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.portfolio_eyebrow }}</span>
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{{ home_page.portfolio_title }}</h2>
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.portfolio_description }}</p>
         </div>
 
-        <div class="mb-8 flex items-center justify-center gap-4" data-aos="fade-up">
+        <div class="mb-8 flex items-center justify-center gap-4">
             <button type="button" id="portfolio-prev" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-600">
                 <span class="text-xl" aria-hidden="true">&larr;</span>
                 <span class="sr-only">Previous projects</span>
@@ -1123,10 +1122,10 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             </button>
         </div>
 
-        <div id="portfolio-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6" data-aos="fade-up">
+        <div id="portfolio-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6">
             <div class="inline-flex min-w-full justify-center gap-8">
             {% for project in projects %}
-            <div class="project-slide project-card group w-[320px] md:w-[380px] shrink-0 overflow-hidden rounded-2xl bg-white shadow-lg border border-gray-100 hover:shadow-2xl hover:border-blue-200 transition-all duration-300" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="project-slide project-card group w-[320px] md:w-[380px] shrink-0 overflow-hidden rounded-2xl bg-white shadow-lg border border-gray-100 hover:shadow-2xl hover:border-blue-200 transition-all duration-300">
                 <div class="relative overflow-hidden">
                     {% if project.image %}
                     <img src="{{ project.image.url }}" alt="{{ project.title }}" class="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-110">
@@ -1177,13 +1176,13 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 <section id="testimonials" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-16">
             <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.testimonials_eyebrow }}</span>
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{{ home_page.testimonials_title }}</h2>
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.testimonials_description }}</p>
         </div>
 
-        <div class="mb-8 flex items-center justify-center gap-4" data-aos="fade-up">
+        <div class="mb-8 flex items-center justify-center gap-4">
             <button type="button" id="testimonials-prev" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-600">
                 <span class="text-xl" aria-hidden="true">&larr;</span>
                 <span class="sr-only">Previous testimonials</span>
@@ -1197,16 +1196,16 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         {% if messages %}
         {% for message in messages %}
         {% if 'testimonial' in message.tags %}
-        <div class="{% if 'success' in message.tags %}bg-green-100 border-green-300 text-green-700{% else %}bg-red-100 border-red-300 text-red-700{% endif %} border px-4 py-3 rounded-2xl mb-6" data-aos="fade-up">
+        <div class="{% if 'success' in message.tags %}bg-green-100 border-green-300 text-green-700{% else %}bg-red-100 border-red-300 text-red-700{% endif %} border px-4 py-3 rounded-2xl mb-6">
             {{ message }}
         </div>
         {% endif %}
         {% endfor %}        {% endif %}
 
-            <div id="testimonials-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6" data-aos="fade-up">
+            <div id="testimonials-slider" class="slider-scrollbar-hidden overflow-x-auto scroll-smooth pb-6">
             <div class="inline-flex min-w-full justify-center gap-8">
             {% for testimonial in testimonials %}
-            <div class="testimonial-card testimonial-slide w-[320px] md:w-[380px] shrink-0 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl hover:border-blue-100 transition-all duration-300" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="testimonial-card testimonial-slide w-[320px] md:w-[380px] shrink-0 bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl hover:border-blue-100 transition-all duration-300">
                 <div class="flex items-center gap-1 mb-5">
                     {% for i in "12345"|make_list %}
                     <i class="fas fa-star text-sm {% if forloop.counter <= testimonial.rating %}text-yellow-400{% else %}text-gray-200{% endif %}"></i>
@@ -1239,7 +1238,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             {% endfor %}
             </div>
         </div>
-                    <div class="mt-12 text-center" data-aos="fade-up">
+                    <div class="mt-12 text-center">
 
     <button
         type="button"
@@ -1345,7 +1344,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 <section class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-16">
             <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.pricing_eyebrow }}</span>
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{{ home_page.pricing_title }}</h2>
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.pricing_description }}</p>
@@ -1353,7 +1352,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
         <div class="pricing-grid">
             {% for plan in pricing_plans %}
-            <div class="pricing-plan-card bg-white rounded-2xl p-8 shadow-lg {% if plan.is_featured %}pricing-card featured relative{% else %}card-hover{% endif %}" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="pricing-plan-card bg-white rounded-2xl p-8 shadow-lg {% if plan.is_featured %}pricing-card featured relative{% else %}card-hover{% endif %}">
                 {% if plan.is_featured %}
                 <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <span class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-1 rounded-full text-sm font-medium">{{ home_page.pricing_featured_badge_text }}</span>
@@ -1388,14 +1387,14 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 <section id="contact" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-16">
             <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.contact_eyebrow }}</span>
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{{ home_page.contact_title }}</h2>
             <p class="text-gray-600 mt-4 max-w-2xl mx-auto">{{ home_page.contact_description }}</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div data-aos="fade-right">
+            <div>
                 <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
                     <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ home_page.contact_form_title }}</h3>
 
@@ -1443,7 +1442,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                 </div>
             </div>
 
-            <div data-aos="fade-left" class="space-y-8">
+            <div class="space-y-8">
                 <div class="bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-8 text-white">
                     <h3 class="text-xl font-bold mb-6">{{ home_page.contact_info_title }}</h3>
                     <div class="space-y-4">
