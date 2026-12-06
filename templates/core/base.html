@@ -460,13 +460,9 @@ section, header, nav {
             visibility: visible !important;
             opacity: 1 !important;
         }
-        /* Do not let a nested animation/reveal class leave page content transparent. */
-        main > section :not(.opacity-0):not([data-keep-opacity]) {
-            visibility: visible !important;
-        }
-        main > section > div,
-        main > section > div > div,
-        main > section > div > div > div {
+        /* Ensure inner-page content cannot remain hidden by stale reveal/animation styles. */
+        main > section,
+        main > section * {
             opacity: 1 !important;
             visibility: visible !important;
         }
