@@ -22,7 +22,7 @@
             </a>
 
             <!-- Desktop Navigation -->
-            <div class="hidden md:flex items-center gap-7">
+            <div class="hidden md:flex items-center gap-7 md:ml-10 lg:ml-14">
 
                 <a href="{% url 'home' %}"
                    class="arbeox-nav-link {% if current == 'home' %}active{% endif %}">
@@ -38,13 +38,7 @@
                    class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">
                     About
                 </a>
-
-                <a href="{% url 'portfolio' %}"
-                   class="arbeox-nav-link {% if current == 'portfolio' %}active{% endif %}">
-                    Portfolio
-                </a>
-
-                <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+<a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
                 <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
 
                 <a href="{% url 'contact' %}"
@@ -86,13 +80,7 @@
                class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">
                 About
             </a>
-
-            <a href="{% url 'portfolio' %}"
-               class="arbeox-nav-link {% if current == 'portfolio' %}active{% endif %}">
-                Portfolio
-            </a>
-
-            <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+<a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
             <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
 
             <a href="{% url 'contact' %}"
