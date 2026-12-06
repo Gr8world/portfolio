@@ -66,6 +66,10 @@ urlpatterns = [
     path("services/", views.services, name="services"),
     path("about/", views.about, name="about"),
     path("portfolio/", views.portfolio, name="portfolio"),
+    path("blogs/", views.blogs, name="blogs"),
+    path("blogs/<slug:slug>/", views.blog_detail, name="blog_detail"),
+    path("careers/", views.careers, name="careers"),
+    path("careers/apply/", views.career_apply, name="career_apply"),
     path("contact/", views.contact, name="contact"),
     path("testimonials/submit/", views.submit_testimonial, name="submit_testimonial"),
 ]
