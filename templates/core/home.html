@@ -822,6 +822,12 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)),
         url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
 }
+
+/* Safe hero fallback if the background image is unavailable. */
+#home.hero-gradient {
+    background-color: #171513 !important;
+    background-image: linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)), url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
+}
 </style>
 {% endblock %}
 
@@ -831,6 +837,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 {% block content %}
 
 
+{% if home_page.show_hero %}
 {% if home_page.show_hero %}
 <section id="home" class="min-h-screen flex items-center justify-center pt-24 pb-20 hero-gradient relative overflow-hidden">
 
@@ -977,7 +984,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 </section>
 {% endif %}
+{% endif %}
 
+{% if home_page.show_services %}
 {% if home_page.show_services %}
 <section id="services" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1032,7 +1041,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
 
+{% if home_page.show_about %}
 {% if home_page.show_about %}
 <section id="about" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1091,6 +1102,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
 
 {% if home_page.why_is_visible %}
 <section id="why-arbeox" class="py-20" style="background:#F4EFE5">
@@ -1117,6 +1129,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 </section>
 {% endif %}
 
+{% if home_page.show_portfolio %}
 {% if home_page.show_portfolio %}
 <section id="portfolio" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1189,7 +1202,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
 
+{% if home_page.show_testimonials %}
 {% if home_page.show_testimonials %}
 <section id="testimonials" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1359,7 +1374,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
 
+{% if home_page.show_pricing %}
 {% if home_page.show_pricing %}
 <section class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1404,7 +1421,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
 
+{% if home_page.show_contact %}
 {% if home_page.show_contact %}
 <section id="contact" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1535,6 +1554,8 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 {% endif %}
+{% endif %}
+{% if home_page.show_latest_insights %}
 {% if home_page.show_latest_insights %}
 <section id="latest-insights" class="py-20" style="background:#F4EFE5">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1555,6 +1576,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
   </div>
  </div>
 </section>
+{% endif %}
 {% endif %}
 
 {% endblock %}
