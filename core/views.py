@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 from .forms import PublicTestimonialForm
 from .models import (
     AboutPageContent,
+    BlogPost,
+    CareerOpening,
+    CareerApplication,
     CompanyHighlight,
     ContactMessage,
     ContactPageContent,
@@ -47,6 +50,8 @@ def home(request):
         "testimonials": testimonials,
         "testimonial_form": PublicTestimonialForm(),
         "pricing_plans": pricing_plans,
+        "why_highlights": CompanyHighlight.objects.filter(is_active=True).order_by("order"),
+        "latest_blogs": BlogPost.objects.filter(status="published")[:3],
     }
     return render(request, "core/home.html", context)
 
@@ -93,6 +98,45 @@ def portfolio(request):
         "categories": categories,
     }
     return render(request, "core/portfolio.html", context)
+
+
+def blogs(request):
+    posts = BlogPost.objects.filter(status="published").order_by("-published_at", "-created_at")
+    return render(request, "core/blogs.html", {"posts": posts})
+
+
+def blog_detail(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug, status="published")
+    return render(request, "core/blog_detail.html", {"post": post})
+
+
+def careers(request):
+    openings = CareerOpening.objects.filter(is_active=True)
+    return render(request, "core/careers.html", {"openings": openings})
+
+
+def career_apply(request):
+    if request.method != "POST":
+        return redirect("careers")
+    opening_id = request.POST.get("opening")
+    opening = CareerOpening.objects.filter(pk=opening_id, is_active=True).first() if opening_id else None
+    full_name = request.POST.get("full_name", "").strip()
+    email = request.POST.get("email", "").strip()
+    phone = request.POST.get("phone", "").strip()
+    cover_letter = request.POST.get("cover_letter", "").strip()
+    resume = request.FILES.get("resume")
+    if not full_name or not email or not resume:
+        messages.error(request, "Name, email and resume are required.")
+        return redirect("careers")
+    if resume.size > 5 * 1024 * 1024 or not resume.name.lower().endswith((".pdf", ".doc", ".docx")):
+        messages.error(request, "Resume must be PDF, DOC or DOCX and no larger than 5 MB.")
+        return redirect("careers")
+    CareerApplication.objects.create(
+        opening=opening, full_name=full_name, email=email, phone=phone,
+        cover_letter=cover_letter, resume=resume,
+    )
+    messages.success(request, "Your application has been submitted successfully.")
+    return redirect("careers")
 
 
 def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
