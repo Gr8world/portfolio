@@ -14,7 +14,7 @@
                 <a href="{% url 'home' %}" class="arbeox-nav-link {% if current == 'home' %}active{% endif %}">Home</a>
                 <a href="{% url 'services' %}" class="arbeox-nav-link {% if current == 'services' %}active{% endif %}">Services</a>
                 <a href="{% url 'about' %}" class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">About</a>
-                <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+                {% if insights_page_visible %}<a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>{% endif %}
                 <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
                 <a href="{% url 'contact' %}" class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">Contact</a>
                 <a href="{% url 'contact' %}" class="arbeox-nav-cta"><i class="far fa-calendar-alt mr-2"></i>{{ site_config.navbar_cta_text }}</a>
@@ -27,7 +27,7 @@
             <a href="{% url 'home' %}" class="arbeox-nav-link {% if current == 'home' %}active{% endif %}">Home</a>
             <a href="{% url 'services' %}" class="arbeox-nav-link {% if current == 'services' %}active{% endif %}">Services</a>
             <a href="{% url 'about' %}" class="arbeox-nav-link {% if current == 'about' %}active{% endif %}">About</a>
-            <a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>
+            {% if insights_page_visible %}<a href="{% url 'blogs' %}" class="arbeox-nav-link {% if current == 'blogs' or current == 'blog_detail' %}active{% endif %}">Insights</a>{% endif %}
             <a href="{% url 'careers' %}" class="arbeox-nav-link {% if current == 'careers' %}active{% endif %}">Careers</a>
             <a href="{% url 'contact' %}" class="arbeox-nav-link {% if current == 'contact' %}active{% endif %}">Contact</a>
             <a href="{% url 'contact' %}" class="arbeox-nav-cta text-center">{{ site_config.navbar_cta_text }}</a>
