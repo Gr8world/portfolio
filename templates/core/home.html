@@ -1073,6 +1073,31 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 </section>
 
+{% if home_page.why_is_visible %}
+<section id="why-arbeox" class="py-20" style="background:#F4EFE5">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="grid lg:grid-cols-2 gap-12 items-center">
+   <div data-aos="fade-right">
+    <span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">The ARBEOX Difference</span>
+    <h2 class="text-3xl md:text-4xl font-extrabold mt-3">{{ home_page.why_title }}</h2>
+    <p class="mt-5 text-gray-600 leading-8">{{ home_page.why_description }}</p>
+    <div class="grid sm:grid-cols-2 gap-4 mt-8">
+     {% for item in why_highlights %}
+     <div class="rounded-2xl p-5 bg-white border border-amber-900/10 shadow-sm">
+      {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-12 h-12 rounded-xl object-cover mb-4">{% elif item.icon %}<i class="{{ item.icon }} text-2xl mb-4" style="color:#9A7132"></i>{% endif %}
+      <h3 class="font-bold text-lg">{{ item.title }}</h3><p class="text-sm text-gray-600 mt-2">{{ item.description }}</p>
+     </div>
+     {% empty %}<p class="text-gray-500">Add Why ARBEOX highlights from the dashboard.</p>{% endfor %}
+    </div>
+   </div>
+   <div data-aos="fade-left">
+    {% if home_page.why_image %}<img src="{{ home_page.why_image.url }}" alt="Why choose ARBEOX" class="w-full rounded-3xl object-cover shadow-xl max-h-[520px]">{% else %}<div class="rounded-3xl p-12 text-white min-h-80 flex items-center justify-center" style="background:linear-gradient(145deg,#30291f,#171513)"><span class="text-3xl font-extrabold">ARBEOX</span></div>{% endif %}
+   </div>
+  </div>
+ </div>
+</section>
+{% endif %}
+
 <section id="portfolio" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16" data-aos="fade-up">
