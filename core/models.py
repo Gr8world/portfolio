@@ -285,6 +285,11 @@ class HomePageContent(SingletonModel):
     show_pricing = models.BooleanField("Show pricing section", default=True)
     show_contact = models.BooleanField("Show contact section", default=True)
     show_latest_insights = models.BooleanField("Show latest insights section", default=True)
+    insights_eyebrow = models.CharField(max_length=80, default="From our journal")
+    insights_title = models.CharField(max_length=120, default="Latest Insights")
+    insights_description = models.TextField(default="Ideas, updates and practical technology insights from ARBEOX.")
+    insights_link_text = models.CharField(max_length=60, default="View all articles")
+    insights_empty_text = models.CharField(max_length=180, default="New ARBEOX articles will appear here soon.")
     hero_badge = models.CharField(
         max_length=100, default="Transforming Ideas Into Reality"
     )
@@ -567,6 +572,44 @@ class ContactPageContent(SingletonModel):
 
     def __str__(self):
         return "Contact Page Content"
+
+
+class BlogPageContent(SingletonModel):
+    hero_badge = models.CharField(max_length=100, default="ARBEOX Insights")
+    hero_title = models.CharField(max_length=160, default="Ideas, technology & perspectives")
+    hero_description = models.TextField(default="Explore our latest articles, guides and company updates.")
+    empty_title = models.CharField(max_length=120, default="Insights are coming soon")
+    empty_description = models.CharField(max_length=180, default="Please check back for our latest updates.")
+    read_article_text = models.CharField(max_length=60, default="Read article")
+
+    class Meta:
+        verbose_name = "Blog Page Content"
+        verbose_name_plural = "Blog Page Content"
+
+    def __str__(self):
+        return "Blog Page Content"
+
+
+class CareerPageContent(SingletonModel):
+    hero_badge = models.CharField(max_length=100, default="Careers at ARBEOX")
+    hero_title = models.CharField(max_length=160, default="Build what's next with us")
+    hero_description = models.TextField(default="Explore opportunities to learn, create and grow with our team.")
+    empty_title = models.CharField(max_length=140, default="No open positions right now")
+    empty_description = models.TextField(default="You can still send us your profile for future opportunities.")
+    apply_button_text = models.CharField(max_length=60, default="Apply for this role")
+    application_title = models.CharField(max_length=120, default="Submit your application")
+    application_description = models.CharField(max_length=200, default="Upload your resume (PDF, DOC or DOCX, up to 5 MB).")
+    submit_button_text = models.CharField(max_length=60, default="Submit application")
+    success_message = models.CharField(max_length=200, default="Your application has been submitted successfully.")
+    required_error = models.CharField(max_length=200, default="Name, email and resume are required.")
+    resume_error = models.CharField(max_length=220, default="Resume must be PDF, DOC or DOCX and no larger than 5 MB.")
+
+    class Meta:
+        verbose_name = "Career Page Content"
+        verbose_name_plural = "Career Page Content"
+
+    def __str__(self):
+        return "Career Page Content"
 
 
 class BlogPost(models.Model):
