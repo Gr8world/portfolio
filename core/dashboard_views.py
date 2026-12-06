@@ -11,6 +11,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
 from .models import (
     AboutPageContent,
+    BlogPost,
+    CareerOpening,
+    CareerApplication,
     CompanyHighlight,
     ContactMessage,
     ContactPageContent,
@@ -183,6 +186,38 @@ COLLECTION_CONFIGS = {
             {"field": "order", "label": "Order"},
             {"field": "is_active", "label": "Active"},
         ],
+    },
+    "blogs": {
+        "label": "Blog Posts", "singular_label": "Blog Post",
+        "description": "Create, edit, publish and manage articles and SEO details.",
+        "model": BlogPost, "form": build_styled_modelform(BlogPost),
+        "icon": "fas fa-newspaper",
+        "columns": [
+            {"field": "title", "label": "Title"}, {"field": "category", "label": "Category"},
+            {"field": "status", "label": "Status"}, {"field": "is_featured", "label": "Featured"},
+        ],
+    },
+    "career-openings": {
+        "label": "Career Openings", "singular_label": "Career Opening",
+        "description": "Publish vacancies, internships and hiring details.",
+        "model": CareerOpening, "form": build_styled_modelform(CareerOpening),
+        "icon": "fas fa-briefcase",
+        "columns": [
+            {"field": "title", "label": "Position"}, {"field": "employment_type", "label": "Type"},
+            {"field": "location", "label": "Location"}, {"field": "is_active", "label": "Active"},
+        ],
+    },
+    "career-applications": {
+        "label": "Career Applications", "singular_label": "Career Application",
+        "description": "Review candidate details and download submitted resumes.",
+        "model": CareerApplication, "form": build_styled_modelform(CareerApplication),
+        "icon": "fas fa-file-lines",
+        "columns": [
+            {"field": "full_name", "label": "Candidate"}, {"field": "email", "label": "Email"},
+            {"field": "opening", "label": "Position"}, {"field": "is_reviewed", "label": "Reviewed"},
+            {"field": "created_at", "label": "Applied"},
+        ],
+        "allow_create": False,
     },
     "contact-messages": {
         "label": "Contact Messages",
