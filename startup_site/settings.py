@@ -26,7 +26,13 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("SECRET_KEY must be configured in the environment.")
 
-ALLOWED_HOSTS = ["www.arbeox.in", "arbeox.in", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [
+    "www.arbeox.in",
+    "arbeox.in",
+    "aaizy.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
