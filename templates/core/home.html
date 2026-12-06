@@ -2,27 +2,7 @@
 {% load leaflet_tags %}
 {% load static %}
 
-{% block title %}{{ site_config.site_name }} - {{ home_page.hero_title_line_one }} {{ home_page.hero_title_line_two }}<section id="latest-insights" class="py-20" style="background:#F4EFE5">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
-   <div><span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">From our journal</span><h2 class="text-3xl md:text-4xl font-extrabold mt-2">Latest Insights</h2><p class="text-gray-600 mt-3">Ideas, updates and practical technology insights from ARBEOX.</p></div>
-   <a href="{% url 'blogs' %}" class="font-bold" style="color:#8C682F">View all articles →</a>
-  </div>
-  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-   {% for post in latest_blogs %}
-   <article class="bg-white rounded-2xl overflow-hidden border border-amber-900/10 shadow-sm">
-    {% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy" class="w-full h-52 object-cover">{% endif %}
-    <div class="p-6">{% if post.category %}<p class="text-xs font-bold uppercase tracking-widest" style="color:#9A7132">{{ post.category }}</p>{% endif %}
-     <h3 class="text-xl font-extrabold mt-2">{{ post.title }}</h3><p class="text-gray-600 mt-3">{{ post.excerpt|default:post.content|truncatewords:22 }}</p>
-     <a href="{% url 'blog_detail' post.slug %}" class="inline-flex mt-5 font-bold" style="color:#8C682F">Read article →</a>
-    </div>
-   </article>
-   {% empty %}<div class="md:col-span-2 lg:col-span-3 text-center bg-white rounded-2xl p-8 text-gray-500">New ARBEOX articles will appear here soon.</div>{% endfor %}
-  </div>
- </div>
-</section>
-
-{% endblock %}
+{% block title %}{{ site_config.site_name }} - {{ home_page.hero_title_line_one }} {{ home_page.hero_title_line_two }}{% endblock %}
 
 
 {% block extra_css %}
@@ -1528,6 +1508,26 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+<section id="latest-insights" class="py-20" style="background:#F4EFE5">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+   <div><span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">From our journal</span><h2 class="text-3xl md:text-4xl font-extrabold mt-2">Latest Insights</h2><p class="text-gray-600 mt-3">Ideas, updates and practical technology insights from ARBEOX.</p></div>
+   <a href="{% url 'blogs' %}" class="font-bold" style="color:#8C682F">View all articles →</a>
+  </div>
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+   {% for post in latest_blogs %}
+   <article class="bg-white rounded-2xl overflow-hidden border border-amber-900/10 shadow-sm">
+    {% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy" class="w-full h-52 object-cover">{% endif %}
+    <div class="p-6">{% if post.category %}<p class="text-xs font-bold uppercase tracking-widest" style="color:#9A7132">{{ post.category }}</p>{% endif %}
+     <h3 class="text-xl font-extrabold mt-2">{{ post.title }}</h3><p class="text-gray-600 mt-3">{{ post.excerpt|default:post.content|truncatewords:22 }}</p>
+     <a href="{% url 'blog_detail' post.slug %}" class="inline-flex mt-5 font-bold" style="color:#8C682F">Read article →</a>
+    </div>
+   </article>
+   {% empty %}<div class="md:col-span-2 lg:col-span-3 text-center bg-white rounded-2xl p-8 text-gray-500">New ARBEOX articles will appear here soon.</div>{% endfor %}
+  </div>
+ </div>
+</section>
+
 {% endblock %}
 
 {% block extra_js %}
