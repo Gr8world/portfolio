@@ -49,12 +49,30 @@
 .arbeox-mobile-menu .arbeox-nav-link{display:flex;padding:10px 4px}
 .arbeox-mobile-menu .arbeox-nav-link.active::after{display:none}
 .arbeox-mobile-menu .arbeox-nav-cta{margin-top:8px}
-/* Android Chrome Desktop-site can report a desktop viewport; keep the menu usable on tablets/narrow screens. */
-@media(max-width:1024px){
+/* Keep full navigation visible in Android Chrome's Desktop-site mode.
+   Use the collapsed menu only below the actual mobile breakpoint. */
+@media (min-width:768px) and (max-width:1024px){
+ .arbeox-navbar .arbeox-desktop-nav{
+   display:flex!important;
+   gap:12px!important;
+   margin-left:14px!important;
+   white-space:nowrap;
+ }
+ .arbeox-navbar #mobile-menu-btn{display:none!important}
+ .arbeox-navbar .arbeox-desktop-nav .arbeox-nav-link{font-size:12px}
+ .arbeox-navbar .arbeox-desktop-nav .arbeox-nav-cta{
+   padding:9px 12px;
+   font-size:11px;
+   white-space:nowrap;
+ }
+ .arbeox-navbar .arbeox-desktop-nav .arbeox-nav-cta i{margin-right:5px}
+ .arbeox-navbar .h-20{height:70px}
+ .arbeox-navbar a.flex-shrink-0 img{max-width:145px;height:48px}
+}
+@media(max-width:767px){
  .arbeox-navbar .arbeox-desktop-nav{display:none!important}
  .arbeox-navbar #mobile-menu-btn{display:inline-flex!important;align-items:center;justify-content:center}
- .arbeox-navbar .h-20{height:70px}
+ .arbeox-navbar .h-20{height:64px}
  .arbeox-navbar #mobile-menu:not(.hidden){display:flex!important;flex-direction:column}
  .arbeox-navbar .arbeox-mobile-menu .arbeox-nav-link{width:100%}
 }
-</style>
