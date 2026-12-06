@@ -87,7 +87,7 @@ SINGLETON_CONFIGS = {
         "label": "Blog Page Content",
         "description": "Manage the public insights page heading and empty state.",
         "model": BlogPageContent,
-        "form": build_styled_modelform(BlogPageContent),
+        "form": build_styled_modelform(BlogPageContent, fields=["is_visible"]),
         "icon": "fas fa-newspaper",
     },
     "career-page": {
