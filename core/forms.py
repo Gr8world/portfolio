@@ -62,13 +62,13 @@ class PublicTestimonialForm(forms.ModelForm):
         _apply_form_styles(self)
 
 
-def build_styled_modelform(model):
+def build_styled_modelform(model, fields="__all__"):
     class BaseStyledModelForm(forms.ModelForm):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             _apply_form_styles(self)
 
-    meta = type("Meta", (), {"model": model, "fields": "__all__"})
+    meta = type("Meta", (), {"model": model, "fields": fields})
     return type(
         f"{model.__name__}DashboardForm", (BaseStyledModelForm,), {"Meta": meta}
     )
