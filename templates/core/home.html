@@ -37,7 +37,7 @@ body {
     background:
         linear-gradient(90deg, rgba(15,12,10,.88), rgba(15,12,10,.60) 52%, rgba(15,12,10,.78)),
         linear-gradient(0deg, rgba(15,12,10,.55), transparent 55%),
-        url("{% static 'core/images/arbeox-office-hero.png' %}") center/cover no-repeat !important;
+        var(--hero-background-image) center/cover no-repeat !important;
     color: #fff;
     position: relative;
     isolation: isolate;
@@ -458,7 +458,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             rgba(15, 12, 10, 0.48) 55%,
             rgba(15, 12, 10, 0.78) 100%
         ),
-        url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
+        var(--hero-background-image) !important;
 
     background-size: cover !important;
     background-position: center center !important;
@@ -745,7 +745,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     padding-bottom: 42px !important;
     background-image:
         linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)),
-        url("{% static 'core/images/arbeox-office-hero.png' %}") !important;
+        var(--hero-background-image) !important;
     background-size: cover !important;
     background-position: center 46% !important;
     background-repeat: no-repeat !important;
@@ -814,6 +814,20 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     #home .absolute.bottom-5 { bottom: 8px !important; }
 }
 
+
+/* Safe hero fallback: keep readable content visible if the background asset fails. */
+#home.hero-gradient {
+    background-color: #171513 !important;
+    background-image:
+        linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)),
+        var(--hero-background-image) !important;
+}
+
+/* Safe hero fallback if the background image is unavailable. */
+#home.hero-gradient {
+    background-color: #171513 !important;
+    background-image: linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)), var(--hero-background-image) !important;
+}
 </style>
 {% endblock %}
 
@@ -823,7 +837,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 {% block content %}
 
 
-<section id="home" class="min-h-screen flex items-center justify-center pt-24 pb-20 hero-gradient relative overflow-hidden">
+{% if home_page.show_hero %}
+<section id="home" class="min-h-screen flex items-center justify-center pt-24 pb-20 hero-gradient relative overflow-hidden"
+         style="{% if home_page.hero_background_image %}--hero-background-image: url('{{ home_page.hero_background_image.url }}');{% else %}--hero-background-image: url('{% static 'core/images/arbeox-office-hero.png' %}');{% endif %}">
 
     <!-- Dark overlay and decorative lighting -->
     <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
@@ -967,7 +983,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     </div>
 
 </section>
+{% endif %}
 
+{% if home_page.show_services %}
 <section id="services" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
@@ -1020,7 +1038,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if home_page.show_about %}
 <section id="about" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -1077,6 +1097,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
 
 {% if home_page.why_is_visible %}
 <section id="why-arbeox" class="py-20" style="background:#F4EFE5">
@@ -1103,6 +1124,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 </section>
 {% endif %}
 
+{% if home_page.show_portfolio %}
 <section id="portfolio" class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
@@ -1173,7 +1195,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if home_page.show_testimonials %}
 <section id="testimonials" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
@@ -1341,7 +1365,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if home_page.show_pricing %}
 <section class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
@@ -1384,7 +1410,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if home_page.show_contact %}
 <section id="contact" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
@@ -1513,6 +1541,8 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
         </div>
     </div>
 </section>
+{% endif %}
+{% if home_page.show_latest_insights %}
 <section id="latest-insights" class="py-20" style="background:#F4EFE5">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
   <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -1532,6 +1562,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
   </div>
  </div>
 </section>
+{% endif %}
 
 {% endblock %}
 
