@@ -3,13 +3,24 @@
 {% block content %}
 <style>
   .insights-listing { min-height: 42vh; }
+  .insights-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+  .insights-card { min-width:0; width:100%; }
+  .insights-card-image { display:block; width:100%; aspect-ratio:16/9; height:auto; object-fit:cover; object-position:center; }
+  .insights-card h2 { line-height:1.3; overflow-wrap:anywhere; }
+  @media (max-width:1024px) {
+    .insights-grid { grid-template-columns:minmax(0,1fr) !important; gap:1.25rem; }
+    .insights-card { width:100%; max-width:none; }
+    .insights-card .p-6 { padding:1.15rem; }
+    .insights-card h2 { font-size:1.25rem; }
+    .insights-listing { padding-top:2rem !important; padding-bottom:3rem !important; }
+  }
 </style>
 <section class="inner-page-hero hero-gradient py-32">
   <div class="max-w-7xl mx-auto px-4 text-center"><p class="text-amber-300 uppercase tracking-widest font-bold">ARBEOX Insights</p><h1 class="text-5xl font-extrabold text-white mt-4">Ideas, technology & perspectives</h1><p class="text-white/80 mt-5 max-w-2xl mx-auto">Explore our latest articles, guides and company updates.</p></div>
 </section>
-<section class="py-16 insights-listing"><div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-{% for post in posts %}<article class="bg-white rounded-2xl overflow-hidden shadow-lg border border-amber-900/10">
-{% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full h-56 object-cover" loading="lazy">{% endif %}
+<section class="py-16 insights-listing"><div class="max-w-7xl mx-auto px-4 insights-grid gap-8">
+{% for post in posts %}<article class="insights-card bg-white rounded-2xl overflow-hidden shadow-lg border border-amber-900/10">
+{% if post.featured_image %}<img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="insights-card-image" loading="lazy">{% endif %}
 <div class="p-6">{% if post.category %}<p class="text-sm font-bold text-amber-700">{{ post.category }}</p>{% endif %}<h2 class="text-2xl font-bold mt-2">{{ post.title }}</h2><p class="text-gray-600 mt-3">{{ post.excerpt|default:post.content|truncatewords:28 }}</p><a class="inline-flex mt-5 font-bold text-amber-800" href="{% url 'blog_detail' post.slug %}">Read article →</a></div></article>
 {% empty %}<div class="col-span-full text-center bg-white rounded-2xl p-12"><h2 class="text-2xl font-bold">Insights are coming soon</h2><p class="text-gray-600 mt-2">Please check back for our latest updates.</p></div>{% endfor %}
 </div></section>
