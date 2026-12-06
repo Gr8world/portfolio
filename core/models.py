@@ -271,6 +271,13 @@ class HomePageContent(SingletonModel):
 
     # Homepage section visibility controls (managed from Dashboard > Home Page Content).
     show_hero = models.BooleanField("Show hero section", default=True)
+    hero_background_image = models.ImageField(
+        "Hero background image",
+        upload_to="homepage/hero/",
+        blank=True,
+        null=True,
+        help_text="Upload the homepage hero background. Stored in Cloudinary when CLOUDINARY_URL is configured.",
+    )
     show_services = models.BooleanField("Show services section", default=True)
     show_about = models.BooleanField("Show about section", default=True)
     show_portfolio = models.BooleanField("Show portfolio section", default=True)
