@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ service.title }} - {{ site_config.site_name }}{% endblock %}
+
+{% block content %}
+<section class="pt-32 pb-16 hero-gradient inner-page-hero">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'services' %}" class="inline-flex items-center gap-2 text-white/80 hover:text-white mb-8">
+            <i class="fas fa-arrow-left"></i> All Services
+        </a>
+        <div class="max-w-4xl">
+            <span class="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 mb-5">Our Services</span>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">{{ service.title }}</h1>
+            <p class="text-lg md:text-xl leading-relaxed text-white/80">{{ service.description }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 md:py-20" style="background:var(--arb-cream, #f4f0e6);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start">
+            <div class="lg:col-span-3">
+                {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.title }}" class="w-full max-h-[440px] object-cover rounded-3xl shadow-xl mb-8" loading="lazy">
+                {% endif %}
+                <article class="rounded-3xl bg-white p-6 md:p-10 shadow-lg border border-amber-900/10">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-5" style="color:var(--arb-ink, #211d18);">About this service</h2>
+                    {% if service.detail %}
+                    <div class="text-base md:text-lg leading-8 whitespace-pre-line" style="color:var(--arb-text, #6f685f);">{{ service.detail }}</div>
+                    {% else %}
+                    <p class="text-base md:text-lg leading-8" style="color:var(--arb-text, #6f685f);">{{ service.description }}</p>
+                    {% endif %}
+                </article>
+            </div>
+            <aside class="lg:col-span-2 rounded-3xl p-7 md:p-8 shadow-xl" style="background:linear-gradient(145deg,#29231b,#171513);border:1px solid rgba(198,161,91,.35);">
+                <span class="text-sm font-semibold uppercase tracking-widest" style="color:#e3c27c;">Let's build together</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-white mt-3 mb-4">Have a project in mind?</h2>
+                <p class="text-white/75 leading-relaxed mb-7">Talk to our team about {{ service.title|lower }} and let's plan the right solution for your business.</p>
+                <a href="{% url 'contact' %}" class="block text-center rounded-xl px-6 py-4 font-bold" style="background:linear-gradient(135deg,#F4D58A,#C6A15B);color:#171513;">Get a Quote <i class="fas fa-arrow-right ml-2"></i></a>
+                <a href="{% url 'services' %}" class="block text-center mt-4 py-3 font-semibold text-white/80 hover:text-white">Explore all services</a>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
