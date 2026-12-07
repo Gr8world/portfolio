@@ -166,7 +166,7 @@ COLLECTION_CONFIGS = {
     "legal-pages": {
         "label": "Legal Pages",
         "singular_label": "Legal Page",
-        "description": "Manage draft and published legal pages. New pages are hidden from visitors until published.",
+        "description": "Manage premium legal pages with rich text content, optional banner images, SEO metadata and publication controls. New pages stay hidden until published.",
         "model": LegalPage,
         "form": build_styled_modelform(LegalPage),
         "icon": "fas fa-scale-balanced",
