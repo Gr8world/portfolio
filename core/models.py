@@ -602,6 +602,8 @@ class CareerPageContent(SingletonModel):
     empty_title = models.CharField(max_length=140, default="No open positions right now")
     empty_description = models.TextField(default="You can still send us your profile for future opportunities.")
     apply_button_text = models.CharField(max_length=60, default="Apply for this role")
+    application_intro_title = models.CharField(max_length=120, default="Interested in joining our team?")
+    application_intro_description = models.TextField(default="Send us your profile and we'll keep you in mind for future opportunities.")
     application_title = models.CharField(max_length=120, default="Submit your application")
     application_description = models.CharField(max_length=200, default="Upload your resume (PDF, DOC or DOCX, up to 5 MB).")
     submit_button_text = models.CharField(max_length=60, default="Submit application")
