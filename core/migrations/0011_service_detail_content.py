@@ -4,7 +4,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("core", "0010_careerpagecontent_application_intro_description_and_more"),
+        ("core", "0009_blog_page_visibility"),
     ]
 
     operations = [
