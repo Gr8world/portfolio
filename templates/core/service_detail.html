@@ -17,7 +17,7 @@
 </section>
 
 <section class="py-16 md:py-20" style="background:var(--arb-cream, #f4f0e6);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 md:space-y-14">
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start">
             <div class="lg:col-span-3">
                 {% if service.image %}
@@ -40,6 +40,96 @@
                 <a href="{% url 'services' %}" class="block text-center mt-4 py-3 font-semibold text-white/80 hover:text-white">Explore all services</a>
             </aside>
         </div>
+
+        {% if service.features_list %}
+        <section class="rounded-3xl bg-white p-7 md:p-10 shadow-lg border border-amber-900/10">
+            <div class="max-w-3xl mb-7">
+                <span class="text-sm font-semibold uppercase tracking-widest" style="color:#a17b3f;">What we offer</span>
+                <h2 class="text-2xl md:text-3xl font-bold mt-2" style="color:var(--arb-ink, #211d18);">What's included</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for feature in service.features_list %}
+                <div class="rounded-2xl p-5 flex gap-3 items-start" style="background:#f8f5ee;">
+                    <i class="fas fa-check-circle mt-1" style="color:#b18b4d;"></i>
+                    <p class="leading-relaxed" style="color:var(--arb-text, #6f685f);">{{ feature }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if service.benefits_list %}
+        <section class="py-2">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="text-sm font-semibold uppercase tracking-widest" style="color:#a17b3f;">Why Arbeox</span>
+                <h2 class="text-2xl md:text-3xl font-bold mt-2" style="color:var(--arb-ink, #211d18);">Built around your business goals</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for benefit in service.benefits_list %}
+                <div class="rounded-2xl bg-white p-6 shadow-md border border-amber-900/10">
+                    <i class="fas fa-star mb-4 text-xl" style="color:#b18b4d;"></i>
+                    <p class="font-semibold leading-relaxed" style="color:var(--arb-ink, #211d18);">{{ benefit }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if service.process_steps_list %}
+        <section class="rounded-3xl p-7 md:p-10" style="background:#211d18;">
+            <div class="text-center max-w-3xl mx-auto mb-9">
+                <span class="text-sm font-semibold uppercase tracking-widest" style="color:#e3c27c;">How we work</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-white mt-2">Our delivery process</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {% for step in service.process_steps_list %}
+                <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.07);border:1px solid rgba(227,194,124,.2);">
+                    <span class="text-2xl font-bold" style="color:#e3c27c;">0{{ forloop.counter }}</span>
+                    <p class="text-white/90 mt-3 leading-relaxed">{{ step }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if service.technologies_list %}
+        <section class="text-center rounded-3xl bg-white p-7 md:p-10 shadow-lg border border-amber-900/10">
+            <span class="text-sm font-semibold uppercase tracking-widest" style="color:#a17b3f;">Our tech stack</span>
+            <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-7" style="color:var(--arb-ink, #211d18);">Technologies we work with</h2>
+            <div class="flex flex-wrap justify-center gap-3">
+                {% for technology in service.technologies_list %}
+                <span class="rounded-full px-5 py-2.5 font-semibold text-sm" style="background:#f6f0e3;color:#6e542d;border:1px solid #e8d9b9;">{{ technology }}</span>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if service.faq_items %}
+        <section class="max-w-4xl mx-auto w-full">
+            <div class="text-center mb-8">
+                <span class="text-sm font-semibold uppercase tracking-widest" style="color:#a17b3f;">FAQs</span>
+                <h2 class="text-2xl md:text-3xl font-bold mt-2" style="color:var(--arb-ink, #211d18);">Frequently asked questions</h2>
+            </div>
+            <div class="space-y-4">
+                {% for faq in service.faq_items %}
+                <details class="group rounded-2xl bg-white p-5 md:p-6 shadow-sm border border-amber-900/10">
+                    <summary class="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold" style="color:var(--arb-ink, #211d18);">
+                        {{ faq.question }}
+                        <i class="fas fa-plus transition-transform group-open:rotate-45" style="color:#a17b3f;"></i>
+                    </summary>
+                    <p class="pt-4 leading-relaxed" style="color:var(--arb-text, #6f685f);">{{ faq.answer }}</p>
+                </details>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="rounded-3xl p-8 md:p-12 text-center shadow-xl" style="background:linear-gradient(135deg,#29231b,#171513);border:1px solid rgba(198,161,91,.35);">
+            <span class="text-sm font-semibold uppercase tracking-widest" style="color:#e3c27c;">Let's build together</span>
+            <h2 class="text-2xl md:text-4xl font-bold text-white mt-3 mb-4">Ready to discuss your project?</h2>
+            <p class="text-white/75 max-w-2xl mx-auto mb-8 leading-relaxed">Tell us what you're planning. We'll help you map out the right solution for your business.</p>
+            <a href="{% url 'contact' %}" class="inline-flex items-center justify-center rounded-xl px-8 py-4 font-bold" style="background:linear-gradient(135deg,#F4D58A,#C6A15B);color:#171513;">Get a Quote <i class="fas fa-arrow-right ml-2"></i></a>
+        </section>
     </div>
 </section>
 {% endblock %}
