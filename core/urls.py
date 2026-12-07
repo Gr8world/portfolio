@@ -64,6 +64,7 @@ urlpatterns = [
     ),
     path("", views.home, name="home"),
     path("services/", views.services, name="services"),
+    path("services/<int:pk>/", views.service_detail, name="service_detail"),
     path("about/", views.about, name="about"),
     path("portfolio/", views.portfolio, name="portfolio"),
     path("blogs/", views.blogs, name="blogs"),

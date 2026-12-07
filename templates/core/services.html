@@ -21,7 +21,7 @@
                 <h3 class="text-xl font-bold text-gray-800 mb-4">{{ service.title }}</h3>
                 <p class="text-gray-600 mb-4">{{ service.description }}</p>
                 {% if service.detail %}<p class="text-gray-600 text-sm mb-6 whitespace-pre-line">{{ service.detail|truncatewords:35 }}</p>{% endif %}
-                <a href="{% url 'contact' %}" class="text-blue-600 font-medium hover:text-blue-700 flex items-center gap-2">
+                <a href="{% url 'service_detail' service.pk %}" class="text-blue-600 font-medium hover:text-blue-700 flex items-center gap-2">
                     Learn More <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
