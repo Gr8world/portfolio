@@ -20,6 +20,7 @@ from .models import (
     ContactMessage,
     ContactPageContent,
     HomePageContent,
+    LegalPage,
     PortfolioPageContent,
     PortfolioProfile,
     PricingPlan,
@@ -162,6 +163,20 @@ HOMEPAGE_EDITOR_SECTIONS = {
 
 
 COLLECTION_CONFIGS = {
+    "legal-pages": {
+        "label": "Legal Pages",
+        "singular_label": "Legal Page",
+        "description": "Manage draft and published legal pages. New pages are hidden from visitors until published.",
+        "model": LegalPage,
+        "form": build_styled_modelform(LegalPage),
+        "icon": "fas fa-scale-balanced",
+        "columns": [
+            {"field": "title", "label": "Title"},
+            {"field": "page_type", "label": "Page Type"},
+            {"field": "is_published", "label": "Published"},
+            {"field": "show_in_footer", "label": "Footer"},
+        ],
+    },
     "services": {
         "label": "Services",
         "singular_label": "Service",
