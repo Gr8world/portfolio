@@ -12,7 +12,8 @@
 {% if job.salary_range %}<p class="mt-4 text-sm text-gray-500">Compensation: {{ job.salary_range }}</p>{% endif %}
 <button type="button" onclick="document.getElementById('apply-form').querySelector('[name=opening]').value='{{ job.pk }}';document.getElementById('apply-form').scrollIntoView({behavior:'smooth'});" class="mt-6 rounded-full px-6 py-3 font-bold bg-amber-600 text-white">{{ career_page.apply_button_text }}</button>
 </article>{% empty %}<div class="bg-white rounded-2xl p-10 text-center"><h2 class="text-2xl font-bold">{{ career_page.empty_title }}</h2><p class="text-gray-600 mt-2">{{ career_page.empty_description }}</p></div>{% endfor %}</div>
-<div id="apply-form" class="mt-12 bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-amber-900/10"><h2 class="text-2xl font-extrabold">{{ career_page.application_title }}</h2><p class="text-gray-600 mt-2">{{ career_page.application_description }}</p>
+<div class="mt-12 mb-5 text-center"><h2 class="text-2xl font-extrabold">{{ career_page.application_intro_title }}</h2><p class="text-gray-600 mt-2">{{ career_page.application_intro_description }}</p></div>
+<div id="apply-form" class="mt-0 bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-amber-900/10"><h2 class="text-2xl font-extrabold">{{ career_page.application_title }}</h2><p class="text-gray-600 mt-2">{{ career_page.application_description }}</p>
 <form method="post" action="{% url 'career_apply' %}" enctype="multipart/form-data" class="mt-6 grid md:grid-cols-2 gap-5">{% csrf_token %}
 <input type="hidden" name="opening" value="">
 <label class="text-sm font-semibold">Full name *<input required name="full_name" type="text" class="mt-2"></label>
