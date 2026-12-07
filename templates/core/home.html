@@ -1041,7 +1041,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                 <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">{{ service.title }}</h3>
                 <p class="text-gray-600 leading-relaxed">{{ service.description }}</p>
                 <div class="mt-6 pt-4 border-t border-gray-100">
-                    <a href="{% url 'services' %}" class="inline-flex items-center text-blue-600 font-semibold text-sm group-hover:text-blue-700">
+                    <a href="{% url 'service_detail' service.pk %}" class="inline-flex items-center text-blue-600 font-semibold text-sm group-hover:text-blue-700">
                         Learn more
                         <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
