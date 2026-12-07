@@ -472,6 +472,72 @@ section, header, nav {
             transform: none !important;
         }
 
+    
+        /* =====================================================
+           SITE-WIDE SPACING RHYTHM
+           Spacing only: preserve typography, colors, content and behavior.
+        ====================================================== */
+        :root {
+            --arb-section-space: clamp(3.75rem, 5.2vw, 5rem);
+            --arb-section-heading-gap: clamp(2rem, 4vw, 3rem);
+            --arb-content-gap: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        main > section.py-20:not(.hero-gradient):not(.inner-page-hero),
+        main > section.py-16:not(.hero-gradient):not(.inner-page-hero) {
+            padding-top: var(--arb-section-space) !important;
+            padding-bottom: var(--arb-section-space) !important;
+        }
+
+        main > section:not(.inner-page-hero):not(.hero-gradient) > div > .text-center.mb-16,
+        main > section:not(.inner-page-hero):not(.hero-gradient) > div > .text-center.mb-12 {
+            margin-bottom: var(--arb-section-heading-gap) !important;
+        }
+
+        main > section:not(.inner-page-hero):not(.hero-gradient) .grid.gap-12 {
+            gap: var(--arb-content-gap) !important;
+        }
+
+        body:has(.inner-page-hero) .inner-page-hero {
+            min-height: clamp(350px, 43vw, 500px);
+            padding-top: clamp(7.5rem, 10vw, 8.75rem) !important;
+            padding-bottom: clamp(3.75rem, 5.5vw, 5rem) !important;
+        }
+
+        body:has(.inner-page-hero) .inner-page-hero > div {
+            width: 100%;
+        }
+
+        body:has(.inner-page-hero) main > section:not(.hero-gradient):not(.inner-page-hero) {
+            padding-top: var(--arb-section-space);
+            padding-bottom: var(--arb-section-space);
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --arb-section-space: 3.5rem;
+                --arb-section-heading-gap: 2rem;
+                --arb-content-gap: 1.5rem;
+            }
+
+            body:has(.inner-page-hero) .inner-page-hero {
+                min-height: 340px;
+                padding-top: 7.25rem !important;
+                padding-bottom: 3.5rem !important;
+            }
+
+            main > section:not(.inner-page-hero):not(.hero-gradient) .grid.gap-12 {
+                gap: 1.5rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --arb-section-space: 3rem;
+                --arb-section-heading-gap: 1.75rem;
+            }
+        }
+
     </style>
     {% block extra_css %}{% endblock %}
 </head>
