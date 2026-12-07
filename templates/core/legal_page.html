@@ -18,8 +18,11 @@
     .legal-print{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .8rem;border:1px solid rgba(120,91,45,.18);border-radius:999px;background:rgba(255,255,255,.72);color:#655b4e;font-size:.75rem;font-weight:650;transition:.2s}
     .legal-print:hover{background:#fff;color:#211d18;border-color:#c6a15b}
     .legal-paper{border:1px solid rgba(120,91,45,.10);border-radius:24px;background:#fff;padding:clamp(1.25rem,4vw,3.5rem);box-shadow:0 18px 55px rgba(45,34,18,.07)}
+    .legal-brand{display:flex;justify-content:center;align-items:center;margin:0 auto 2rem;padding:0 0 1.5rem;border-bottom:1px solid #eee9e0}
+    .legal-brand img{display:block;width:auto;max-width:min(190px,58vw);max-height:64px;object-fit:contain}
+    .legal-brand-fallback{font-size:1.25rem;font-weight:850;letter-spacing:.12em;color:#9a7134;text-transform:uppercase}
     .legal-prose{color:#514b43;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
-    .legal-prose h2{font-size:clamp(1.18rem,2.5vw,1.45rem);font-weight:800;line-height:1.35;color:#211d18;text-align:center;margin:2.6rem 0 .8rem;padding-top:.35rem;scroll-margin-top:100px}
+    .legal-prose h2{font-size:clamp(1.18rem,2.5vw,1.45rem);font-weight:800;line-height:1.35;color:#211d18;text-align:center;margin:2.6rem 0 .8rem;padding-top:.35rem;scroll-margin-top:100px}\n    .legal-prose h2::after{content:"";display:block;width:54px;height:2px;margin:.85rem auto 0;border-radius:99px;background:linear-gradient(90deg,rgba(198,161,91,.25),#c6a15b,rgba(198,161,91,.25))}\n    .legal-paper{position:relative}\n    .legal-brand,.legal-toc,.legal-prose,.legal-paper-footer{position:relative;z-index:1}
     .legal-prose h3{font-size:1.08rem;font-weight:750;color:#30271c;text-align:center;margin:1.8rem 0 .6rem;scroll-margin-top:100px}
     .legal-prose p{margin:.8rem 0;text-align:left}
     .legal-prose ul,.legal-prose ol{padding-left:1.5rem;margin:1rem 0}
@@ -44,7 +47,7 @@
         .legal-hero{padding:1rem 0!important;border:0!important}
         .legal-hero h1,.legal-eyebrow,.legal-hero-summary,.legal-meta{color:#111!important}
         .legal-content-wrap{max-width:none!important}
-        .legal-paper{box-shadow:none!important;border:0!important;padding:0!important}
+        .legal-paper{box-shadow:none!important;border:0!important;padding:0!important;position:relative}\n        .legal-paper::before{content:"";position:fixed;top:34%;left:18%;width:64%;height:32%;background:url("{{ site_config.logo.url }}") center center/contain no-repeat;opacity:.045;pointer-events:none;z-index:0}\n        .legal-brand,.legal-toc,.legal-prose,.legal-paper-footer{position:relative;z-index:1}
         .legal-prose{color:#111!important}
         .legal-toc{display:none!important}
     }
