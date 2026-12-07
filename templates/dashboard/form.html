@@ -18,7 +18,7 @@
     {% if homepage_sections %}
     <nav class="mt-6 -mx-1 flex gap-2 overflow-x-auto px-1 pb-3" aria-label="Homepage content sections">
         {% for item in homepage_sections %}
-        <a href="{{ item.url }}" class="shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition {% if item.active %}bg-blue-600 text-white shadow-sm{% else %}border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50{% endif %}">
+        <a href="{{ item.url }}" data-preserve-dashboard-scroll class="shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition {% if item.active %}bg-blue-600 text-white shadow-sm{% else %}border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50{% endif %}">
             {{ item.label }}
         </a>
         {% endfor %}
