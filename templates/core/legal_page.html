@@ -5,67 +5,96 @@
 {% block extra_css %}
 <style>
     .legal-page-shell{background:#F4EFE5;color:#211d18}
-    .legal-hero{background:radial-gradient(circle at 85% 15%,rgba(198,161,91,.18),transparent 32%),linear-gradient(135deg,#211d17,#100f0d);border-bottom:1px solid rgba(198,161,91,.35)}
-    .legal-prose{color:#514b43;font-size:15px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-line}
-    .legal-prose h2{font-size:clamp(1.25rem,2vw,1.65rem);font-weight:800;line-height:1.3;color:#211d18;margin:2.6rem 0 .85rem;padding-top:.4rem;scroll-margin-top:100px}
-    .legal-prose h3{font-size:1.12rem;font-weight:750;color:#30271c;margin:1.8rem 0 .6rem;scroll-margin-top:100px}
-    .legal-prose p{margin:.8rem 0}
+    .legal-hero{background:radial-gradient(circle at 50% 0%,rgba(198,161,91,.19),transparent 38%),linear-gradient(135deg,#211d17,#100f0d);border-bottom:1px solid rgba(198,161,91,.35)}
+    .legal-hero-inner{max-width:980px;margin:0 auto;text-align:center}
+    .legal-back-link{display:inline-flex;align-items:center;gap:.5rem;color:#e3c27c;font-size:.85rem;font-weight:650;margin-bottom:2rem}
+    .legal-eyebrow{color:#E3C27C;font-size:.72rem;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
+    .legal-hero h1{margin:1rem auto 0;max-width:900px;font-size:clamp(2rem,5vw,3.5rem);font-weight:850;line-height:1.12;letter-spacing:-.035em;color:#fff}
+    .legal-hero-summary{max-width:720px;margin:1.25rem auto 0;color:rgba(255,255,255,.74);font-size:clamp(.95rem,2vw,1.08rem);line-height:1.8}
+    .legal-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;color:rgba(255,255,255,.62);font-size:.78rem}
+    .legal-content-wrap{max-width:920px;margin:0 auto}
+    .legal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+    .legal-toolbar-label{color:#a17b3f;font-size:.68rem;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+    .legal-print{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .8rem;border:1px solid rgba(120,91,45,.18);border-radius:999px;background:rgba(255,255,255,.72);color:#655b4e;font-size:.75rem;font-weight:650;transition:.2s}
+    .legal-print:hover{background:#fff;color:#211d18;border-color:#c6a15b}
+    .legal-paper{border:1px solid rgba(120,91,45,.10);border-radius:24px;background:#fff;padding:clamp(1.25rem,4vw,3.5rem);box-shadow:0 18px 55px rgba(45,34,18,.07)}
+    .legal-prose{color:#514b43;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+    .legal-prose h2{font-size:clamp(1.18rem,2.5vw,1.45rem);font-weight:800;line-height:1.35;color:#211d18;text-align:center;margin:2.6rem 0 .8rem;padding-top:.35rem;scroll-margin-top:100px}
+    .legal-prose h3{font-size:1.08rem;font-weight:750;color:#30271c;text-align:center;margin:1.8rem 0 .6rem;scroll-margin-top:100px}
+    .legal-prose p{margin:.8rem 0;text-align:left}
     .legal-prose ul,.legal-prose ol{padding-left:1.5rem;margin:1rem 0}
     .legal-prose ul{list-style:disc}.legal-prose ol{list-style:decimal}
     .legal-prose li{padding:.2rem 0}
     .legal-prose a{color:#9a7134;text-decoration:underline;text-underline-offset:3px}
     .legal-prose blockquote{border-left:3px solid #c6a15b;padding:.8rem 1rem;margin:1.2rem 0;background:#faf7f0;color:#665b4d;border-radius:0 .8rem .8rem 0}
     .legal-prose hr{border:0;border-top:1px solid #e9e1d4;margin:2rem 0}
-    .legal-toc a{display:block;border-left:2px solid #e8dfd0;padding:.45rem .8rem;color:#655b4e;font-size:.88rem}
-    .legal-toc a:hover{color:#9a7134;border-color:#c6a15b}
-    .legal-toc a.level-3{padding-left:1.5rem;font-size:.82rem}
-    @media print{header,footer,nav,.legal-actions,.legal-hero-image{display:none!important}.legal-page-shell{background:white!important}.legal-paper{box-shadow:none!important;border:0!important;padding:0!important}.legal-prose{color:#111}.legal-toc{display:none!important}}
+    .legal-draft-note{margin:0 0 1.5rem;padding:.8rem 1rem;border:1px solid #ead8b5;border-radius:12px;background:#fbf6eb;color:#87642e;font-size:.72rem;font-weight:850;letter-spacing:.07em;text-align:center}
+    .legal-placeholder{padding:.65rem .8rem;border:1px dashed #dfbd80;border-radius:10px;background:#fffaf0;color:#936b2d;font-size:.9rem}
+    .legal-toc{margin-bottom:2rem;padding:1.1rem 1.2rem;border:1px solid #eee5d7;border-radius:16px;background:#fcfaf6}
+    .legal-toc-title{margin-bottom:.7rem;color:#8b6b37;font-size:.66rem;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+    .legal-toc-links{display:flex;flex-wrap:wrap;gap:.45rem}
+    .legal-toc-links a{display:inline-flex;padding:.42rem .68rem;border:1px solid #e9dfcf;border-radius:999px;background:#fff;color:#655b4e;font-size:.72rem;line-height:1.35}
+    .legal-toc-links a:hover{border-color:#c6a15b;color:#8b672e}
+    .legal-paper-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem;padding-top:1.1rem;border-top:1px solid #eee9e0;color:#92897d;font-size:.68rem}
+    @media(max-width:640px){.legal-toolbar{align-items:center}.legal-paper{border-radius:18px}.legal-prose{font-size:14px}.legal-back-link{margin-bottom:1.5rem}}
+    @media print{
+        body{background:#fff!important}
+        header,footer,nav,.legal-toolbar,.legal-back-link,.legal-hero-image{display:none!important}
+        .legal-page-shell,.legal-hero{background:#fff!important;color:#111!important}
+        .legal-hero{padding:1rem 0!important;border:0!important}
+        .legal-hero h1,.legal-eyebrow,.legal-hero-summary,.legal-meta{color:#111!important}
+        .legal-content-wrap{max-width:none!important}
+        .legal-paper{box-shadow:none!important;border:0!important;padding:0!important}
+        .legal-prose{color:#111!important}
+        .legal-toc{display:none!important}
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="legal-page-shell min-h-screen">
-    <section class="legal-hero relative overflow-hidden py-14 md:py-20">
+    <section class="legal-hero relative overflow-hidden py-12 md:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold mb-8" style="color:#e3c27c;"><i class="fas fa-arrow-left"></i> Back to ARBEOX</a>
-            <p class="text-xs md:text-sm font-bold uppercase tracking-[.25em] mb-4" style="color:#E3C27C;">ARBEOX <span class="mx-2 opacity-50">/</span> LEGAL & POLICIES</p>
-            <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white max-w-4xl leading-tight">{{ legal_page.title }}</h1>
-            {% if legal_page.summary %}<p class="mt-5 max-w-3xl text-base md:text-lg leading-8" style="color:rgba(255,255,255,.76);">{{ legal_page.summary }}</p>{% endif %}
-            <div class="mt-7 flex flex-wrap items-center gap-3 text-xs md:text-sm" style="color:rgba(255,255,255,.62);">
-                {% if legal_page.effective_date %}<span><i class="far fa-calendar-alt mr-2" style="color:#e3c27c;"></i>Effective {{ legal_page.effective_date|date:"d M Y" }}</span>{% endif %}
-                <span><i class="far fa-clock mr-2" style="color:#e3c27c;"></i>Updated {{ legal_page.updated_at|date:"d M Y" }}</span>
+            <div class="legal-hero-inner">
+                <a href="/" class="legal-back-link"><i class="fas fa-arrow-left"></i> Back to ARBEOX</a>
+                <p class="legal-eyebrow">ARBEOX <span class="mx-2 opacity-50">/</span> LEGAL & POLICIES</p>
+                <h1>{{ legal_page.title }}</h1>
+                {% if legal_page.summary %}<p class="legal-hero-summary">{{ legal_page.summary }}</p>{% endif %}
+                <div class="legal-meta">
+                    {% if legal_page.effective_date %}<span><i class="far fa-calendar-alt mr-2" style="color:#e3c27c;"></i>Effective {{ legal_page.effective_date|date:"d M Y" }}</span>{% endif %}
+                    <span><i class="far fa-clock mr-2" style="color:#e3c27c;"></i>Updated {{ legal_page.updated_at|date:"d M Y" }}</span>
+                </div>
             </div>
         </div>
     </section>
 
     {% if legal_page.banner_image %}
-    <div class="legal-hero-image max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-5 relative z-20">
-        <img src="{{ legal_page.banner_image.url }}" alt="{{ legal_page.banner_image_alt }}" class="w-full max-h-[360px] object-cover rounded-3xl shadow-2xl" loading="lazy">
+    <div class="legal-hero-image legal-content-wrap px-4 -mt-5 relative z-20">
+        <img src="{{ legal_page.banner_image.url }}" alt="{{ legal_page.banner_image_alt }}" class="w-full max-h-[300px] object-cover rounded-3xl shadow-xl" loading="lazy">
     </div>
     {% endif %}
 
-    <section class="py-10 md:py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 legal-actions">
+    <section class="py-9 md:py-14">
+        <div class="legal-content-wrap px-4 sm:px-6">
+            <div class="legal-toolbar">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[.2em]" style="color:#a17b3f;">OFFICIAL INFORMATION</p>
-                    <p class="text-sm text-stone-500 mt-1">Please read this page carefully.</p>
+                    <p class="legal-toolbar-label">Official information</p>
+                    <p class="mt-1 text-xs text-stone-500">Please read this page carefully.</p>
                 </div>
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl border border-amber-900/20 bg-white px-4 py-3 text-sm font-bold text-stone-700 hover:bg-amber-50"><i class="fas fa-print"></i> Print / Save PDF</button>
+                <button type="button" onclick="window.print()" class="legal-print"><i class="fas fa-print"></i> Print / Save PDF</button>
             </div>
-            <div class="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-6 lg:gap-9 items-start">
-                <aside id="legal-toc-panel" class="legal-toc lg:sticky lg:top-24 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-amber-900/10">
-                    <p class="font-extrabold text-stone-900 mb-3"><i class="fas fa-list-ul mr-2" style="color:#b28b4b;"></i>On this page</p>
-                    <nav id="legal-toc" aria-label="Table of contents"><p class="text-xs text-stone-400">Contents will appear here.</p></nav>
-                </aside>
-                <article class="legal-paper min-w-0 rounded-3xl bg-white p-6 md:p-10 lg:p-14 shadow-[0_18px_55px_rgba(45,34,18,.08)] ring-1 ring-amber-900/10">
-                    <div id="legal-policy-content" class="legal-prose">{{ legal_page.content|safe }}</div>
-                    <div class="mt-12 pt-6 border-t border-stone-200 flex flex-wrap justify-between gap-3 text-xs text-stone-500">
-                        <span>ARBEOX · Legal & Policies</span>
-                        <span>Last updated: {{ legal_page.updated_at|date:"d M Y" }}</span>
-                    </div>
-                </article>
-            </div>
+
+            <article class="legal-paper">
+                <nav id="legal-toc-panel" class="legal-toc" aria-label="Policy contents" hidden>
+                    <p class="legal-toc-title">On this page</p>
+                    <div id="legal-toc" class="legal-toc-links"></div>
+                </nav>
+                <div id="legal-policy-content" class="legal-prose">{{ legal_page.content|safe }}</div>
+                <div class="legal-paper-footer">
+                    <span>ARBEOX · Legal & Policies</span>
+                    <span>Last updated: {{ legal_page.updated_at|date:"d M Y" }}</span>
+                </div>
+            </article>
         </div>
     </section>
 </div>
@@ -76,22 +105,54 @@
 document.addEventListener("DOMContentLoaded", function () {
     const content = document.getElementById("legal-policy-content");
     const toc = document.getElementById("legal-toc");
-    const panel = document.getElementById("legal-toc-panel");
-    if (!content || !toc) return;
-    const headings = content.querySelectorAll("h2, h3");
-    if (!headings.length) {
-        if (panel) panel.classList.add("hidden");
-        return;
+    const tocPanel = document.getElementById("legal-toc-panel");
+    if (!content || !toc || !tocPanel) return;
+
+    // Older starter policies were saved as plain text. Convert their numbered
+    // section labels into semantic headings without changing the stored copy.
+    const containsRichMarkup = content.querySelector("h2,h3,p,ul,ol,blockquote");
+    if (!containsRichMarkup) {
+        const lines = content.textContent.replace(/\r/g, "").split("\n");
+        const fragment = document.createDocumentFragment();
+        lines.forEach(function (rawLine) {
+            const line = rawLine.trim();
+            if (!line) return;
+
+            if (/^DRAFT\s*[—-]/i.test(line)) {
+                const note = document.createElement("div");
+                note.className = "legal-draft-note";
+                note.textContent = line;
+                fragment.appendChild(note);
+                return;
+            }
+
+            if (/^\d{1,2}\.\s+.{2,100}$/.test(line)) {
+                const heading = document.createElement("h2");
+                heading.textContent = line.replace(/^\d{1,2}\.\s+/, "");
+                fragment.appendChild(heading);
+                return;
+            }
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = line;
+            if (/^\[.*\]$/.test(line)) paragraph.className = "legal-placeholder";
+            fragment.appendChild(paragraph);
+        });
+        content.replaceChildren(fragment);
     }
+
+    const headings = content.querySelectorAll("h2, h3");
+    if (!headings.length) return;
+
     toc.innerHTML = "";
-    headings.forEach((heading, index) => {
-        if (!heading.id) heading.id = "legal-section-" + (index + 1);
+    headings.forEach(function (heading, index) {
+        if (!heading.id) heading.id = "policy-section-" + (index + 1);
         const link = document.createElement("a");
         link.href = "#" + heading.id;
         link.textContent = heading.textContent;
-        if (heading.tagName === "H3") link.classList.add("level-3");
         toc.appendChild(link);
     });
+    tocPanel.hidden = false;
 });
 </script>
 {% endblock %}
