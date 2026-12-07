@@ -1138,10 +1138,10 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-                <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.about_eyebrow }}</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-6">{{ home_page.about_title }}</h2>
-                <p class="text-gray-600 mb-6">{{ home_page.about_description_one }}</p>
-                <p class="text-gray-600 mb-8">{{ home_page.about_description_two }}</p>
+                <span class="block text-center text-blue-600 font-semibold text-sm uppercase tracking-wider">{{ home_page.about_eyebrow }}</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-6 text-center">{{ home_page.about_title }}</h2>
+                <p class="text-gray-600 mb-6 text-center">{{ home_page.about_description_one }}</p>
+                <p class="text-gray-600 mb-8 text-center">{{ home_page.about_description_two }}</p>
 
                 <div class="grid grid-cols-3 gap-6 mb-8">
                     <div class="text-center">
@@ -1197,9 +1197,9 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
   <div class="grid lg:grid-cols-2 gap-12 items-center">
    <div>
-    <span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">The ARBEOX Difference</span>
-    <h2 class="text-3xl md:text-4xl font-extrabold mt-3">{{ home_page.why_title }}</h2>
-    <p class="mt-5 text-gray-600 leading-8">{{ home_page.why_description }}</p>
+    <span class="block text-center text-sm font-bold uppercase tracking-widest" style="color:#9A7132">The ARBEOX Difference</span>
+    <h2 class="text-3xl md:text-4xl font-extrabold mt-3 text-center">{{ home_page.why_title }}</h2>
+    <p class="mt-5 text-gray-600 leading-8 text-center">{{ home_page.why_description }}</p>
     <div class="grid sm:grid-cols-2 gap-4 mt-8">
      {% for item in why_highlights %}
      <div class="rounded-2xl p-5 bg-white border border-amber-900/10 shadow-sm">
@@ -1265,9 +1265,15 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 {% if home_page.show_latest_insights %}
 <section id="latest-insights" class="py-20" style="background:#F4EFE5">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
-   <div><span class="text-sm font-bold uppercase tracking-widest" style="color:#9A7132">{{ home_page.insights_eyebrow }}</span><h2 class="text-3xl md:text-4xl font-extrabold mt-2">{{ home_page.insights_title }}</h2><p class="text-gray-600 mt-3">{{ home_page.insights_description }}</p></div>
-   <a href="{% url 'blogs' %}" class="font-bold" style="color:#8C682F">{{ home_page.insights_link_text }} →</a>
+  <div class="mb-10">
+   <div class="text-center">
+    <span class="block text-sm font-bold uppercase tracking-widest" style="color:#9A7132">{{ home_page.insights_eyebrow }}</span>
+    <h2 class="text-3xl md:text-4xl font-extrabold mt-2">{{ home_page.insights_title }}</h2>
+   </div>
+   <div class="flex flex-wrap items-end justify-between gap-4 mt-5">
+    <p class="text-gray-600">{{ home_page.insights_description }}</p>
+    <a href="{% url 'blogs' %}" class="font-bold" style="color:#8C682F">{{ home_page.insights_link_text }} →</a>
+   </div>
   </div>
   <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
    {% for post in latest_blogs %}
