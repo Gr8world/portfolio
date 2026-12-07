@@ -341,7 +341,7 @@ class LegalPage(models.Model):
             "u", "ul", "ol", "li", "a", "blockquote", "hr",
         ]
         allowed_attributes = {
-            "a": ["href", "title", "target", "rel"],
+            "a": ["href", "title"],
         }
         self.content = bleach.clean(
             self.content or "",
