@@ -100,19 +100,12 @@
             </p>
 
             <div class="footer-legal">
-                {% if site_config.privacy_policy_url %}
-                <a href="{{ site_config.privacy_policy_url }}" target="_blank" rel="noreferrer">
-                    Privacy Policy
+                {% for legal_page in footer_legal_pages %}
+                <a href="{% url 'legal_page' slug=legal_page.slug %}">
+                    {{ legal_page.title }}
                 </a>
-                {% endif %}
-
-                {% if site_config.terms_url %}
-                <a href="{{ site_config.terms_url }}" target="_blank" rel="noreferrer">
-                    Terms of Service
-                </a>
-                {% endif %}
-            </div>
-        </div>
+                {% endfor %}
+            </div>        </div>
 
     </div>
 </footer>
