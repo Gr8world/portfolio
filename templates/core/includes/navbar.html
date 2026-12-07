@@ -70,8 +70,8 @@
  .arbeox-navbar a.flex-shrink-0 img{max-width:145px;height:48px}
 }
 @media(max-width:767px){
- /* On phones, let the navbar move away with the document instead of staying pinned. */
- .arbeox-navbar{position:absolute!important;top:0;left:0;right:0;width:100%}
+ /* Keep the mobile brand bar pinned and visible while the page scrolls. */
+ .arbeox-navbar{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:9999}
  .arbeox-navbar .arbeox-desktop-nav{display:none!important}
  .arbeox-navbar #mobile-menu-btn{display:inline-flex!important;align-items:center;justify-content:center}
  .arbeox-navbar .h-20{height:64px}
