@@ -27,6 +27,11 @@ class Service(models.Model):
     features = models.TextField(blank=True, help_text="One feature per line. Shown on the service detail page.")
     benefits = models.TextField(blank=True, help_text="One customer benefit per line.")
     process_steps = models.TextField(blank=True, help_text="One delivery step per line.")
+    technologies = models.TextField(blank=True, help_text="Comma-separated technologies.")
+    faqs = models.TextField(blank=True, help_text="One FAQ per line, formatted as Question | Answer.")
+    features = models.TextField(blank=True, help_text="One feature per line. Shown on the service detail page.")
+    benefits = models.TextField(blank=True, help_text="One customer benefit per line.")
+    process_steps = models.TextField(blank=True, help_text="One delivery step per line.")
     technologies = models.TextField(blank=True, help_text="Technologies separated by commas.")
     faqs = models.TextField(blank=True, help_text="One FAQ per line, formatted as Question | Answer.")
     order = models.PositiveIntegerField(default=0)
@@ -54,6 +59,32 @@ class Service(models.Model):
     @property
     def technologies_list(self):
         return [item.strip() for item in self.technologies.replace("\\n", ",").split(",") if item.strip()]
+
+    @property
+    def faq_items(self):
+        items = []
+        for line in self.faqs.splitlines():
+            if "|" in line:
+                question, answer = line.split("|", 1)
+                if question.strip() and answer.strip():
+                    items.append({"question": question.strip(), "answer": answer.strip()})
+        return items
+
+    @property
+    def features_list(self):
+        return [line.strip() for line in self.features.splitlines() if line.strip()]
+
+    @property
+    def benefits_list(self):
+        return [line.strip() for line in self.benefits.splitlines() if line.strip()]
+
+    @property
+    def process_steps_list(self):
+        return [line.strip() for line in self.process_steps.splitlines() if line.strip()]
+
+    @property
+    def technologies_list(self):
+        return [item.strip() for item in self.technologies.split(",") if item.strip()]
 
     @property
     def faq_items(self):
