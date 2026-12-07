@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ legal_page.seo_title|default:legal_page.title }} | {{ site_config.site_name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen" style="background:#F4EFE5;color:#211d18;">
+    <section class="py-16 md:py-24" style="background:linear-gradient(135deg,#211d17,#100f0d);border-bottom:1px solid rgba(198,161,91,.35);">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-xs md:text-sm font-bold uppercase tracking-[.25em] mb-4" style="color:#E3C27C;">ARBEOX · LEGAL</p>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-white">{{ legal_page.title }}</h1>
+            {% if legal_page.summary %}
+            <p class="mt-5 max-w-3xl text-base md:text-lg leading-8" style="color:rgba(255,255,255,.76);">{{ legal_page.summary }}</p>
+            {% endif %}
+            {% if legal_page.effective_date %}
+            <p class="mt-5 text-sm" style="color:rgba(255,255,255,.58);">Effective date: {{ legal_page.effective_date|date:"d M Y" }}</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="py-12 md:py-16">
+        <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-white p-6 md:p-12 shadow-sm ring-1 ring-amber-900/10">
+                <div class="legal-policy-content text-sm md:text-base leading-8 text-stone-700">
+                    {{ legal_page.content|linebreaks }}
+                </div>
+                <div class="mt-10 pt-6 border-t border-stone-200 text-xs text-stone-500">
+                    Last updated: {{ legal_page.updated_at|date:"d M Y" }}
+                </div>
+            </div>
+        </article>
+    </section>
+</div>
+{% endblock %}

@@ -71,6 +71,7 @@ urlpatterns = [
     path("blogs/<slug:slug>/", views.blog_detail, name="blog_detail"),
     path("careers/", views.careers, name="careers"),
     path("careers/apply/", views.career_apply, name="career_apply"),
+    path("legal/<slug:slug>/", views.legal_page, name="legal_page"),
     path("contact/", views.contact, name="contact"),
     path("testimonials/submit/", views.submit_testimonial, name="submit_testimonial"),
 ]

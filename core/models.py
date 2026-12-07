@@ -275,6 +275,47 @@ class CompanyHighlight(models.Model):
         return self.title
 
 
+class LegalPage(models.Model):
+    PAGE_TYPES = [
+        ("privacy-policy", "Privacy Policy"),
+        ("terms-and-conditions", "Terms & Conditions"),
+        ("cookie-policy", "Cookie Policy"),
+        ("disclaimer", "Disclaimer"),
+        ("refund-cancellation-policy", "Refund & Cancellation Policy"),
+    ]
+
+    page_type = models.SlugField(max_length=80, unique=True, choices=PAGE_TYPES)
+    title = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=180, unique=True)
+    summary = models.CharField(max_length=300, blank=True)
+    content = models.TextField(
+        blank=True,
+        help_text="Plain text policy content. Use headings and paragraphs; HTML is not rendered.",
+    )
+    seo_title = models.CharField(max_length=220, blank=True)
+    seo_description = models.CharField(max_length=300, blank=True)
+    effective_date = models.DateField(blank=True, null=True)
+    is_published = models.BooleanField(
+        default=False,
+        help_text="Only published pages are accessible to public visitors.",
+    )
+    show_in_footer = models.BooleanField(
+        default=False,
+        help_text="Show this published page in the website footer.",
+    )
+    display_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "title"]
+        verbose_name = "Legal Page"
+        verbose_name_plural = "Legal Pages"
+
+    def __str__(self):
+        return self.title
+
+
 class SiteSettings(models.Model):
     key = models.CharField(max_length=100, unique=True)
     value = models.TextField()

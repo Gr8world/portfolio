@@ -24,6 +24,7 @@ from .models import (
     ContactMessage,
     ContactPageContent,
     HomePageContent,
+    LegalPage,
     PortfolioPageContent,
     PortfolioProfile,
     PricingPlan,
@@ -325,6 +326,11 @@ def contact(request):
 
     context = {"contact_page": contact_page}
     return render(request, "core/contact.html", context)
+
+
+def legal_page(request, slug):
+    page = get_object_or_404(LegalPage, slug=slug, is_published=True)
+    return render(request, "core/legal_page.html", {"legal_page": page})
 
 
 def handler404(request, exception):
