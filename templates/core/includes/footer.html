@@ -21,6 +21,7 @@
                     {{ site_config.footer_description }}
                 </p>
 
+                <div class="footer-social-row">
                 <div class="footer-socials">
                     {% if site_config.facebook_url %}
                     <a href="{{ site_config.facebook_url }}" target="_blank" rel="noreferrer" aria-label="Facebook">
@@ -57,6 +58,18 @@
                         <i class="fab fa-youtube"></i>
                     </a>
                     {% endif %}
+                </div>
+                <div class="footer-share-actions">
+                    <button type="button" class="footer-action-btn" id="footer-qr-open" aria-haspopup="dialog" aria-controls="footer-qr-modal">
+                        <i class="fas fa-qrcode" aria-hidden="true"></i>
+                        <span>QR Code</span>
+                    </button>
+                    <button type="button" class="footer-action-btn" id="footer-share-btn">
+                        <i class="fas fa-share-nodes" aria-hidden="true"></i>
+                        <span>Share</span>
+                    </button>
+                    <span class="footer-share-status" id="footer-share-status" aria-live="polite"></span>
+                </div>
                 </div>
             </div>
 
@@ -108,7 +121,93 @@
             </div>        </div>
 
     </div>
+
+    <div class="footer-qr-modal hidden" id="footer-qr-modal" role="dialog" aria-modal="true" aria-labelledby="footer-qr-title" aria-hidden="true">
+        <div class="footer-qr-backdrop" data-qr-close></div>
+        <div class="footer-qr-panel">
+            <button type="button" class="footer-qr-close" id="footer-qr-close" aria-label="Close QR code">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <span class="footer-qr-eyebrow">SCAN TO VISIT</span>
+            <h3 id="footer-qr-title">Explore ARBEOX</h3>
+            <p>Scan this QR code to open the current ARBEOX page on your phone.</p>
+            <div class="footer-qr-image-wrap">
+                <img id="footer-qr-image" alt="QR code for this ARBEOX page" width="240" height="240">
+            </div>
+            <span class="footer-qr-url" id="footer-qr-url"></span>
+        </div>
+    </div>
 </footer>
+
+<script>
+(() => {
+    const qrModal = document.getElementById('footer-qr-modal');
+    const qrOpen = document.getElementById('footer-qr-open');
+    const qrClose = document.getElementById('footer-qr-close');
+    const qrImage = document.getElementById('footer-qr-image');
+    const qrUrl = document.getElementById('footer-qr-url');
+    const shareButton = document.getElementById('footer-share-btn');
+    const shareStatus = document.getElementById('footer-share-status');
+
+    if (!qrModal || !qrOpen || !qrClose || !qrImage || !shareButton) return;
+
+    const closeQr = () => {
+        qrModal.classList.add('hidden');
+        qrModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        qrOpen.focus();
+    };
+
+    qrOpen.addEventListener('click', () => {
+        const pageUrl = window.location.href;
+        qrImage.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=' + encodeURIComponent(pageUrl);
+        qrUrl.textContent = window.location.host;
+        qrModal.classList.remove('hidden');
+        qrModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        qrClose.focus();
+    });
+
+    qrClose.addEventListener('click', closeQr);
+    qrModal.querySelectorAll('[data-qr-close]').forEach(el => el.addEventListener('click', closeQr));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !qrModal.classList.contains('hidden')) closeQr();
+    });
+
+    shareButton.addEventListener('click', async () => {
+        const shareData = {
+            title: document.title || 'ARBEOX',
+            text: 'Explore ARBEOX — software, web and digital solutions.',
+            url: window.location.href
+        };
+
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(shareData.url);
+            } else {
+                const temporaryInput = document.createElement('textarea');
+                temporaryInput.value = shareData.url;
+                temporaryInput.style.position = 'fixed';
+                temporaryInput.style.opacity = '0';
+                document.body.appendChild(temporaryInput);
+                temporaryInput.select();
+                document.execCommand('copy');
+                temporaryInput.remove();
+            }
+            shareStatus.textContent = 'Link copied';
+            window.setTimeout(() => { shareStatus.textContent = ''; }, 2200);
+        } catch (error) {
+            if (error && error.name !== 'AbortError') {
+                shareStatus.textContent = 'Unable to share right now';
+            }
+        }
+    });
+})();
+</script>
 
 <style>
 .arbeox-footer {
@@ -154,10 +253,151 @@
     line-height: 1.9;
 }
 
+.footer-social-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
 .footer-socials {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.footer-share-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.footer-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 14px;
+    color: #F4D58A;
+    background: rgba(198,161,91,.08);
+    border: 1px solid rgba(198,161,91,.32);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all .25s ease;
+    cursor: pointer;
+}
+
+.footer-action-btn:hover {
+    color: #171513;
+    background: #C6A15B;
+    border-color: #C6A15B;
+    transform: translateY(-2px);
+}
+
+.footer-action-btn i { font-size: 14px; }
+
+.footer-share-status {
+    min-width: 1px;
+    color: #F4D58A;
+    font-size: 11px;
+}
+
+.footer-qr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.footer-qr-modal.hidden { display: none; }
+
+.footer-qr-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8,7,6,.78);
+    backdrop-filter: blur(5px);
+}
+
+.footer-qr-panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 360px);
+    padding: 30px 26px 25px;
+    color: #30271c;
+    text-align: center;
+    background: #F8F4EB;
+    border: 1px solid rgba(198,161,91,.55);
+    border-radius: 22px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.35);
+}
+
+.footer-qr-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: #6b5b43;
+    background: rgba(198,161,91,.12);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.footer-qr-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: #9A793F;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+.footer-qr-panel h3 {
+    margin: 0 0 8px;
+    color: #211d17;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.footer-qr-panel p {
+    margin: 0 auto 18px;
+    max-width: 270px;
+    color: #746b5f;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer-qr-image-wrap {
+    display: inline-flex;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e8dfcf;
+    border-radius: 14px;
+}
+
+.footer-qr-image-wrap img {
+    display: block;
+    width: 216px;
+    height: 216px;
+    object-fit: contain;
+}
+
+.footer-qr-url {
+    display: block;
+    margin-top: 13px;
+    color: #8b744d;
+    font-size: 11px;
+    overflow-wrap: anywhere;
 }
 
 .footer-socials a {
@@ -283,6 +523,10 @@
         grid-column: 1 / -1;
     }
 
+    .footer-social-row {
+        align-items: flex-start;
+    }
+
     .footer-bottom {
         flex-direction: column;
         align-items: flex-start;
@@ -297,6 +541,15 @@
 
     .footer-brand-area {
         grid-column: auto;
+    }
+
+    .footer-social-row {
+        align-items: flex-start;
+    }
+
+    .footer-share-actions {
+        justify-content: flex-start;
+        width: 100%;
     }
 
     .footer-legal {
