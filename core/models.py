@@ -1,5 +1,8 @@
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.utils.text import slugify
+import bleach
 
 
 class SingletonModel(models.Model):
@@ -275,6 +278,11 @@ class CompanyHighlight(models.Model):
         return self.title
 
 
+def validate_legal_banner_size(image):
+    if image.size > 5 * 1024 * 1024:
+        raise ValidationError("Legal page banner image must be 5 MB or smaller.")
+
+
 class LegalPage(models.Model):
     PAGE_TYPES = [
         ("privacy-policy", "Privacy Policy"),
@@ -288,9 +296,24 @@ class LegalPage(models.Model):
     title = models.CharField(max_length=180)
     slug = models.SlugField(max_length=180, unique=True)
     summary = models.CharField(max_length=300, blank=True)
+    banner_image = models.ImageField(
+        upload_to="legal-pages/",
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
+            validate_legal_banner_size,
+        ],
+        help_text="Optional wide banner image (JPG, PNG or WebP; maximum 5 MB).",
+    )
+    banner_image_alt = models.CharField(
+        max_length=180,
+        blank=True,
+        help_text="Describe the banner image for accessibility. Leave blank if decorative.",
+    )
     content = models.TextField(
         blank=True,
-        help_text="Plain text policy content. Use headings and paragraphs; HTML is not rendered.",
+        help_text="Use the rich text editor for headings, paragraphs, lists, links and quotations.",
     )
     seo_title = models.CharField(max_length=220, blank=True)
     seo_description = models.CharField(max_length=300, blank=True)
@@ -311,6 +334,23 @@ class LegalPage(models.Model):
         ordering = ["display_order", "title"]
         verbose_name = "Legal Page"
         verbose_name_plural = "Legal Pages"
+
+    def save(self, *args, **kwargs):
+        allowed_tags = [
+            "p", "br", "h2", "h3", "h4", "strong", "b", "em", "i",
+            "u", "ul", "ol", "li", "a", "blockquote", "hr",
+        ]
+        allowed_attributes = {
+            "a": ["href", "title", "target", "rel"],
+        }
+        self.content = bleach.clean(
+            self.content or "",
+            tags=allowed_tags,
+            attributes=allowed_attributes,
+            protocols=["http", "https", "mailto"],
+            strip=True,
+        )
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
