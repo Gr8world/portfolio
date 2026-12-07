@@ -1,5 +1,6 @@
 from django.db import migrations, models
 import django.core.validators
+import core.models
 
 
 class Migration(migrations.Migration):
@@ -15,7 +16,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 null=True,
                 upload_to="legal-pages/",
-                validators=[django.core.validators.FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+                validators=[django.core.validators.FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), core.models.validate_legal_banner_size],
                 help_text="Optional wide banner image (JPG, PNG or WebP; maximum 5 MB).",
             ),
         ),
