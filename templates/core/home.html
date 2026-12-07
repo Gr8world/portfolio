@@ -828,6 +828,26 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
     background-color: #171513 !important;
     background-image: linear-gradient(90deg, rgba(15,12,10,.82), rgba(15,12,10,.55) 52%, rgba(15,12,10,.76)), var(--hero-background-image) !important;
 }
+
+/* Premium, wider pricing layout — visual-only */
+.pricing-grid {
+    width: 100%;
+    max-width: 1280px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+.pricing-grid > .pricing-plan-card {
+    width: 100%;
+    max-width: none;
+}
+@media (max-width: 640px) {
+    .pricing-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 560px;
+        gap: 1.25rem;
+    }
+}
 </style>
 {% endblock %}
 
