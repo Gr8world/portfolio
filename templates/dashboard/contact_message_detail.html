@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+{% block dashboard_content %}
+<section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h3 class="text-2xl font-extrabold text-slate-950">Contact enquiry</h3>
+      <p class="mt-2 text-sm text-slate-600">Received {{ item.created_at|date:"d M Y, h:i A" }}</p>
+    </div>
+    <a href="{{ back_url }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold">Back to enquiries</a>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="rounded-2xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-500">Name</p><p class="mt-1 font-semibold">{{ item.name }}</p></div>
+    <div class="rounded-2xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-500">Email</p><a class="mt-1 block font-semibold text-blue-700" href="mailto:{{ item.email }}">{{ item.email }}</a></div>
+    <div class="rounded-2xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-500">Phone</p><p class="mt-1 font-semibold">{{ item.phone|default:"Not provided" }}</p></div>
+    <div class="rounded-2xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-500">Subject</p><p class="mt-1 font-semibold">{{ item.subject|default:"No subject" }}</p></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200 p-5">
+    <h4 class="font-bold text-slate-900">Visitor message</h4>
+    <p class="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{{ item.message }}</p>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-200 p-5">
+      <h4 class="font-bold">Enquiry status</h4>
+      <p class="mt-1 text-sm text-slate-600">This tracks your team's follow-up, not Zoho delivery.</p>
+      <p class="mt-3 text-sm">Current: <strong>{{ item.get_status_display }}</strong></p>
+      {% if item.read_at %}<p class="mt-1 text-xs text-slate-500">First read {{ item.read_at|date:"d M Y, h:i A" }}{% if item.read_by %} by {{ item.read_by }}{% endif %}</p>{% endif %}
+      {% if item.replied_at %}<p class="mt-1 text-xs text-slate-500">Replied {{ item.replied_at|date:"d M Y, h:i A" }}{% if item.replied_by %} by {{ item.replied_by }}{% endif %} via {{ item.get_reply_method_display }}</p>{% endif %}
+      <form method="post" class="mt-4 flex flex-wrap gap-2">{% csrf_token %}
+        <input type="hidden" name="action" value="status">
+        <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          {% for value,label in item.ENQUIRY_STATUS_CHOICES %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">Update status</button>
+      </form>
+    </div>
+    <div class="rounded-2xl border border-slate-200 p-5">
+      <h4 class="font-bold">Zoho email notification</h4>
+      <p class="mt-1 text-sm text-slate-600">Independent of whether your team has read or replied.</p>
+      <p class="mt-3 text-sm">Status: <strong>{{ item.get_email_status_display }}</strong></p>
+      <p class="mt-1 text-xs text-slate-500">Attempts: {{ item.email_attempts }}{% if item.last_email_attempt_at %} · Last attempt {{ item.last_email_attempt_at|date:"d M Y, h:i A" }}{% endif %}</p>
+      {% if item.email_sent_at %}<p class="mt-1 text-xs text-slate-500">Sent {{ item.email_sent_at|date:"d M Y, h:i A" }}</p>{% endif %}
+      {% if item.email_error %}<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ item.email_error }}</p>{% endif %}
+      {% if item.email_status != "sent" %}
+      <form method="post" class="mt-4">{% csrf_token %}<input type="hidden" name="action" value="retry_email"><button class="rounded-xl border border-blue-200 px-4 py-2 text-sm font-bold text-blue-700">Retry Zoho notification</button></form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 p-5">
+    <h4 class="font-bold">Record your follow-up</h4>
+    <p class="mt-1 text-sm text-slate-600">Use this only after you have actually contacted the visitor. This records the reply; it does not send an email.</p>
+    {% if item.reply_message %}<div class="mt-3 rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-500">Recorded response</p><p class="mt-2 whitespace-pre-wrap text-sm">{{ item.reply_message }}</p></div>{% endif %}
+    <form method="post" class="mt-4 space-y-4">{% csrf_token %}
+      <input type="hidden" name="action" value="reply">
+      <div><label class="mb-1 block text-sm font-semibold">Contact method</label><select name="reply_method" required class="w-full rounded-xl border border-slate-300 px-3 py-3"><option value="">Select method</option>{% for value,label in item.REPLY_METHOD_CHOICES %}<option value="{{ value }}" {% if item.reply_method == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label class="mb-1 block text-sm font-semibold">Response / conversation summary</label><textarea name="reply_message" rows="4" required class="w-full rounded-xl border border-slate-300 px-3 py-3" placeholder="Record what you communicated to the visitor...">{{ item.reply_message }}</textarea></div>
+      <div><label class="mb-1 block text-sm font-semibold">Internal notes (optional)</label><textarea name="reply_notes" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-3">{{ item.reply_notes }}</textarea></div>
+      <button class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white">Save as Replied</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

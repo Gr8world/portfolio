@@ -9,6 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.db import models
 
 logger = logging.getLogger(__name__)
 
@@ -181,15 +183,21 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
         method="POST",
     )
 
-    with urlopen(token_request, timeout=12) as response:
-        token_result = json.loads(response.read().decode("utf-8"))
+    try:
+        with urlopen(token_request, timeout=12) as response:
+            token_result = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        # Provider response bodies can contain account details; keep logs concise.
+        raise RuntimeError(f"Zoho OAuth returned HTTP {exc.code}.") from exc
+    except URLError as exc:
+        raise RuntimeError(f"Could not connect to Zoho OAuth: {exc.reason}") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise RuntimeError("Zoho OAuth returned an unreadable response.") from exc
 
     access_token = token_result.get("access_token")
     if not access_token:
-        raise RuntimeError(
-            "Zoho OAuth did not return an access token: "
-            + str(token_result.get("error", "unknown OAuth error"))
-        )
+        error_code = str(token_result.get("error", "unknown"))[:80]
+        raise RuntimeError(f"Zoho OAuth did not return an access token (error: {error_code}).")
 
     payload = {
         "fromAddress": settings.DEFAULT_FROM_EMAIL,
@@ -220,18 +228,72 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
         with urlopen(api_request, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        # Do not log OAuth tokens or other credentials.
-        error_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"Zoho Mail API returned HTTP {exc.code}: {error_body[:500]}"
-        ) from exc
+        raise RuntimeError(f"Zoho Mail API returned HTTP {exc.code}.") from exc
     except URLError as exc:
         raise RuntimeError(f"Could not connect to Zoho Mail API: {exc.reason}") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise RuntimeError("Zoho Mail API returned an unreadable response.") from exc
 
-    status = str(result.get("status", {}).get("code", ""))
-    if status and status not in ("200", "201"):
-        raise RuntimeError(f"Zoho Mail API rejected the message: {result}")
+    status_data = result.get("status")
+    status_code = str(status_data.get("code", "")) if isinstance(status_data, dict) else ""
+    if status_code not in ("200", "201"):
+        safe_code = str(status_data.get("description", "unknown"))[:120] if isinstance(status_data, dict) else "missing status"
+        raise RuntimeError(f"Zoho Mail API did not confirm success ({safe_code}).")
     return result
+
+
+def _send_contact_notification(contact_message):
+    """Persist notification state independently from the enquiry lifecycle."""
+    now = timezone.now()
+    claimed = ContactMessage.objects.filter(
+        pk=contact_message.pk,
+        email_status__in=("pending", "failed"),
+    ).update(
+        email_status="sending",
+        email_attempts=models.F("email_attempts") + 1,
+        last_email_attempt_at=now,
+        email_error="",
+    )
+    if not claimed:
+        # Prevent simultaneous admin retries from dispatching duplicate messages.
+        return False
+    contact_message.refresh_from_db()
+    recipients = [
+        address.strip()
+        for address in getattr(settings, "CONTACT_NOTIFICATION_EMAILS", "").split(",")
+        if address.strip()
+    ]
+    if not recipients:
+        ContactMessage.objects.filter(pk=contact_message.pk).update(
+            email_status="failed", email_error="No notification recipients are configured."
+        )
+        return False
+    subject = (
+        f"New website enquiry: {contact_message.subject}"
+        if contact_message.subject else f"New website enquiry from {contact_message.name}"
+    )
+    body = (
+        "New enquiry received through the ARBEOX website.\\n\\n"
+        f"Name: {contact_message.name}\\nEmail: {contact_message.email}\\n"
+        f"Phone: {contact_message.phone or 'Not provided'}\\n"
+        f"Subject: {contact_message.subject or 'Not provided'}\\n"
+        f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}\\n\\n"
+        f"Message:\\n{contact_message.message}\\n"
+    )
+    try:
+        _send_zoho_mail_api(subject, body, recipients, reply_to=contact_message.email)
+    except Exception as exc:
+        safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
+        ContactMessage.objects.filter(pk=contact_message.pk).update(
+            email_status="failed", email_error=safe_error[:1000]
+        )
+        logger.warning("Zoho contact notification failed for enquiry id=%s: %s", contact_message.pk, safe_error[:300])
+        return False
+    ContactMessage.objects.filter(pk=contact_message.pk).update(
+        email_status="sent", email_sent_at=timezone.now(), email_error=""
+    )
+    logger.info("Zoho contact notification sent for enquiry id=%s.", contact_message.pk)
+    return True
 
 
 def contact(request):
@@ -261,62 +323,7 @@ def contact(request):
             message=message_text,
         )
 
-        # Support one or multiple comma-separated notification recipients.
-        recipients = [
-            address.strip()
-            for address in getattr(
-                settings,
-                "CONTACT_NOTIFICATION_EMAILS",
-                "contact@arbeox.in",
-            ).split(",")
-            if address.strip()
-        ]
-        mail_subject = (
-            f"New website enquiry: {subject_text}"
-            if subject_text
-            else f"New website enquiry from {name}"
-        )
-        mail_body = (
-            "New enquiry received through the ARBEOX website.\n\n"
-            f"Name: {name}\n"
-            f"Email: {email}\n"
-            f"Phone: {phone or 'Not provided'}\n"
-            f"Subject: {subject_text or 'Not provided'}\n"
-            f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}\n\n"
-            f"Message:\n{message_text}\n"
-        )
-
-        try:
-            _send_zoho_mail_api(
-                subject=mail_subject,
-                content=mail_body,
-                recipients=recipients,
-                reply_to=email,
-            )
-            logger.info("ARBEOX contact notification sent through Zoho Mail API.")
-        except Exception:
-            # The enquiry is already saved; an email outage must never lose it.
-            logger.exception(
-                "Failed to send ARBEOX contact notification through Zoho Mail API "
-                "to %s",
-                recipients,
-            )
-
-        # Previous Zoho SMTP implementation retained for reference.
-        # Render Free blocks outbound SMTP ports 25, 465 and 587.
-        # try:
-        #     email_message = EmailMessage(
-        #         subject=mail_subject,
-        #         body=mail_body,
-        #         from_email=settings.DEFAULT_FROM_EMAIL,
-        #         to=recipients,
-        #         reply_to=[email],
-        #     )
-        #     email_message.send(fail_silently=False)
-        # except Exception:
-        #     logger.exception(
-        #         "Failed to send ARBEOX contact notification to %s", recipients
-        #     )
+        _send_contact_notification(contact_message)
 
         next_url = request.POST.get("next", "").strip()
         messages.success(request, contact_page.success_message, extra_tags="contact")

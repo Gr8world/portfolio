@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.utils.text import slugify
@@ -87,7 +88,8 @@ class Service(models.Model):
 
     @property
     def technologies_list(self):
-        return [item.strip() for item in self.technologies.replace("\\n", ",").split(",") if item.strip()]
+        return [item.strip() for item in self.technologies.replace("\
+", ",").split(",") if item.strip()]
 
     @property
     def faq_items(self):
@@ -226,12 +228,44 @@ class PricingPlan(models.Model):
 
 
 class ContactMessage(models.Model):
+    ENQUIRY_STATUS_CHOICES = [
+        ("new", "New"),
+        ("read", "Read"),
+        ("in_progress", "In Progress"),
+        ("replied", "Replied"),
+        ("closed", "Closed"),
+    ]
+    EMAIL_STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("sending", "Sending"),
+        ("sent", "Sent"),
+        ("failed", "Failed"),
+    ]
+    REPLY_METHOD_CHOICES = [
+        ("email", "Email"),
+        ("phone", "Phone"),
+        ("whatsapp", "WhatsApp"),
+    ]
+
     name = models.CharField(max_length=200)
     email = models.EmailField()
     phone = models.CharField(max_length=20, blank=True)
     subject = models.CharField(max_length=300, blank=True)
     message = models.TextField()
     is_read = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=ENQUIRY_STATUS_CHOICES, default="new", db_index=True)
+    read_at = models.DateTimeField(blank=True, null=True)
+    read_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True, related_name="read_contact_messages")
+    email_status = models.CharField(max_length=12, choices=EMAIL_STATUS_CHOICES, default="pending", db_index=True)
+    email_error = models.TextField(blank=True)
+    email_attempts = models.PositiveIntegerField(default=0)
+    last_email_attempt_at = models.DateTimeField(blank=True, null=True)
+    email_sent_at = models.DateTimeField(blank=True, null=True)
+    reply_method = models.CharField(max_length=12, choices=REPLY_METHOD_CHOICES, blank=True)
+    reply_message = models.TextField(blank=True)
+    reply_notes = models.TextField(blank=True)
+    replied_at = models.DateTimeField(blank=True, null=True)
+    replied_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True, related_name="replied_contact_messages")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

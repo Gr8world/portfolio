@@ -43,9 +43,15 @@
                     {% endfor %}
                     <td class="px-4 py-4">
                         <div class="flex flex-wrap gap-2">
+                            {% if key == "contact-messages" %}
+                            <a href="{% url 'dashboard_contact_message_detail' pk=item.pk %}" class="inline-flex items-center rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-50">
+                                Open enquiry
+                            </a>
+                            {% else %}
                             <a href="{% url 'dashboard_collection_edit' key=key pk=item.pk %}" class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
                                 Edit
                             </a>
+                            {% endif %}
                             {% if allow_delete %}
                             <a href="{% url 'dashboard_collection_delete' key=key pk=item.pk %}" class="inline-flex items-center rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50">
                                 Delete
