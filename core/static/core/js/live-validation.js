@@ -5,9 +5,9 @@
     style.textContent = ".live-field-error{display:block;margin-top:.35rem;color:#dc2626;font-size:.75rem;line-height:1.4}.live-field-invalid{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba(220,38,38,.08)!important}.live-field-valid{border-color:#16a34a!important}";
     document.head.appendChild(style);
 
-    const NAME_FIELDS = /(^|[\\s_-])(name|full_name|first_name|last_name|contact_name|applicant_name)([\\s_-]|$)/i;
+    const NAME_FIELDS = /(^|[\s_-])(name|full_name|first_name|last_name|contact_name|applicant_name)([\s_-]|$)/i;
     function validEmail(value) {
-        if (value.length > 254 || /\\s/.test(value)) return false;
+        if (value.length > 254 || /\s/.test(value)) return false;
         const parts = value.split("@");
         if (parts.length !== 2 || !parts[0] || parts[0].length > 64) return false;
         const labels = parts[1].split(".");
@@ -21,11 +21,11 @@
     }
 
     function validName(value) {
-        const normalized = value.trim().replace(/\\s+/g, " ");
+        const normalized = value.trim().replace(/\s+/g, " ");
         if (!normalized || normalized.length > 200) return false;
         // Full names may contain spaces, Unicode letters, combining marks, apostrophes and hyphens.
-        if (!/^[\\p{L}\\p{M}]+(?:[ '’.-][\\p{L}\\p{M}]+)*$/u.test(normalized)) return false;
-        return (normalized.match(/\\p{L}/gu) || []).length >= 2;
+        if (!/^[\p{L}\p{M}]+(?:[ '’.-][\p{L}\p{M}]+)*$/u.test(normalized)) return false;
+        return (normalized.match(/\p{L}/gu) || []).length >= 2;
     }
 
     function messageFor(field) {
@@ -48,7 +48,7 @@
         if (field.type === "email" && !validEmail(value)) return "Enter a complete email address, for example name@company.com.";
         if (field.minLength > 0 && value.length < field.minLength) return "Enter at least " + field.minLength + " characters.";
         if (field.maxLength > 0 && value.length > field.maxLength) return "Use no more than " + field.maxLength + " characters.";
-        if (field.type === "url" && !/^https?:\\/\\//i.test(value)) return "Enter a complete URL beginning with https:// or http://.";
+        if (field.type === "url" && !/^https?:\/\//i.test(value)) return "Enter a complete URL beginning with https:// or http://.";
         if (field.id === "phone" && !field.validity.valid) return field.validationMessage || "Enter a valid phone number for the selected country.";
         if (field.pattern && !new RegExp("^(?:" + field.pattern + ")$").test(value)) return field.title || "Please use the requested format.";
         return "";
