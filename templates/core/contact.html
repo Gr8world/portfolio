@@ -41,9 +41,31 @@
                             <div class="min-w-0">
                                 <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
                                 <div class="flex w-full min-w-0 items-stretch gap-1.5">
-                                    <div class="w-[104px] shrink-0 sm:w-[112px]">
-                                        <label for="phone_country" class="sr-only">Select country calling code</label>
-                                        <select name="phone_country" id="phone_country" aria-label="Country calling code" class="h-full min-h-[46px] w-full rounded-lg border border-gray-300 bg-white px-1.5 text-xs text-gray-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                                    <div class="relative w-[88px] shrink-0 sm:w-[100px]" id="country-picker">
+                                        <label for="phone_country_search" class="sr-only">Search countries</label>
+                                        <input type="hidden" name="phone_country" id="phone_country" value="{{ contact_form.phone_country.value|default:'IN|91' }}">
+                                        <button type="button" id="country-picker-toggle" aria-haspopup="listbox" aria-expanded="false" class="flex min-h-[46px] w-full items-center justify-between gap-1 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-800 hover:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                                            <span id="country-picker-current" class="truncate">🇮🇳 +91</span>
+                                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg>
+                                        </button>
+                                        <div id="country-picker-menu" class="absolute left-0 top-full z-50 mt-1 hidden w-[min(82vw,280px)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                                            <div class="border-b border-gray-100 p-2">
+                                                <input type="search" id="phone_country_search" autocomplete="off" placeholder="Search country or code..." class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-amber-500">
+                                            </div>
+                                            <ul id="country-picker-options" role="listbox" aria-label="Countries" class="max-h-56 overflow-y-auto py-1">
+                                                {% for value, label in contact_form.fields.phone_country.choices %}
+                                                {% if value %}
+                                                <li>
+                                                    <button type="button" role="option" data-value="{{ value }}" data-label="{{ label|escape }}" class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-amber-50 focus:bg-amber-50 focus:outline-none">
+                                                        <span class="min-w-0 truncate">{{ label }}</span>
+                                                    </button>
+                                                </li>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </ul>
+                                            <p id="country-picker-empty" class="hidden px-3 py-3 text-sm text-gray-500">No country found.</p>
+                                        </div>
+                                        <select id="phone_country_native" tabindex="-1" aria-hidden="true" class="sr-only">
                                             {% for value, label in contact_form.fields.phone_country.choices %}
                                             <option value="{{ value }}" {% if value == contact_form.phone_country.value %}selected{% endif %}>{{ label }}</option>
                                             {% endfor %}
@@ -132,4 +154,78 @@
         {% endif %}
     </div>
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const root = document.getElementById("country-picker");
+    if (!root) return;
+
+    const hidden = document.getElementById("phone_country");
+    const nativeSelect = document.getElementById("phone_country_native");
+    const toggle = document.getElementById("country-picker-toggle");
+    const current = document.getElementById("country-picker-current");
+    const menu = document.getElementById("country-picker-menu");
+    const search = document.getElementById("phone_country_search");
+    const empty = document.getElementById("country-picker-empty");
+    const options = Array.from(root.querySelectorAll("[data-value]"));
+
+    function compactLabel(label) {
+        const match = label.match(/^(\\p{Regional_Indicator}{2})\\s*(\\+\\d+)/u);
+        return match ? match[1] + " " + match[2] : label;
+    }
+
+    function selectCountry(button) {
+        hidden.value = button.dataset.value;
+        nativeSelect.value = button.dataset.value;
+        current.textContent = compactLabel(button.dataset.label);
+        options.forEach(option => {
+            option.setAttribute("aria-selected", option === button ? "true" : "false");
+            option.classList.toggle("bg-amber-50", option === button);
+        });
+        closeMenu();
+    }
+
+    function openMenu() {
+        menu.classList.remove("hidden");
+        toggle.setAttribute("aria-expanded", "true");
+        search.value = "";
+        filterOptions("");
+        search.focus();
+    }
+
+    function closeMenu() {
+        menu.classList.add("hidden");
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    function filterOptions(query) {
+        const term = query.trim().toLocaleLowerCase();
+        let visible = 0;
+        options.forEach(option => {
+            const match = (option.dataset.label + " " + option.dataset.value).toLocaleLowerCase().includes(term);
+            option.parentElement.classList.toggle("hidden", !match);
+            if (match) visible++;
+        });
+        empty.classList.toggle("hidden", visible !== 0);
+    }
+
+    const initial = options.find(option => option.dataset.value === hidden.value) || options.find(option => option.dataset.value === "IN|91") || options[0];
+    if (initial) selectCountry(initial);
+
+    toggle.addEventListener("click", () => menu.classList.contains("hidden") ? openMenu() : closeMenu());
+    search.addEventListener("input", () => filterOptions(search.value));
+    options.forEach(option => option.addEventListener("click", () => selectCountry(option)));
+
+    document.addEventListener("click", event => {
+        if (!root.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !menu.classList.contains("hidden")) {
+            closeMenu();
+            toggle.focus();
+        }
+    });
+});
+</script>
+
 {% endblock %}
