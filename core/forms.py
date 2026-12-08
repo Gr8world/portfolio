@@ -29,8 +29,8 @@ class AdminValidationMixin:
                 except (ValidationError, ValueError):
                     self.add_error(field_name, "Enter a complete, valid email address (e.g. name@gmail.com).")
             elif "phone" in field_name.lower() or "mobile" in field_name.lower():
-                digits = re.sub(r"\\D", "", str(value))
-                if (not re.fullmatch(r"[+0-9().\\-\\s]{7,50}", str(value))
+                digits = re.sub(r"\D", "", str(value))
+                if (not re.fullmatch(r"[+0-9().\-\s]{7,50}", str(value))
                         or not 7 <= len(digits) <= 15):
                     self.add_error(field_name, "Enter a valid phone number containing 7 to 15 digits.")
         return cleaned_data
@@ -256,8 +256,8 @@ class CareerApplicationForm(forms.Form):
         import re
         value = self.cleaned_data.get("phone", "")
         if value:
-            digits = re.sub(r"\\D", "", value)
-            if not re.fullmatch(r"[+0-9().\\-\\s]{7,30}", value) or not 7 <= len(digits) <= 15:
+            digits = re.sub(r"\D", "", value)
+            if not re.fullmatch(r"[+0-9().\-\s]{7,30}", value) or not 7 <= len(digits) <= 15:
                 raise forms.ValidationError("Enter a valid phone number containing 7 to 15 digits.")
         return value
 
