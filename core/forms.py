@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+import unicodedata
 
 from .models import Testimonial
 from .services.validation import (
@@ -94,9 +95,9 @@ class PublicTestimonialForm(AdminValidationMixin, forms.ModelForm):
 
     def clean_name(self):
         value = " ".join(self.cleaned_data["name"].split())
-        if len(value) < 2 or not any(character.isalpha() for character in value):
+        if len(value) < 2:
             raise forms.ValidationError("Enter a valid name with at least 2 characters.")
-        return value
+        return _normalize_person_name(value, "Enter a valid name using letters only.")
 
     def clean_position(self):
         value = " ".join(self.cleaned_data["position"].split())
@@ -254,10 +255,9 @@ class ContactForm(forms.Form):
         return validate_email_address(self.cleaned_data["email"])
 
     def clean_name(self):
-        value = " ".join(self.cleaned_data["name"].split())
-        if not any(character.isalpha() for character in value):
-            raise forms.ValidationError("Please enter a valid name.")
-        return value
+        return _normalize_person_name(
+            self.cleaned_data["name"], "Please enter a valid name using letters only."
+        )
 
     def clean_phone(self):
         value = self.cleaned_data.get("phone", "")
@@ -288,10 +288,9 @@ class CareerApplicationForm(forms.Form):
     resume = forms.FileField()
 
     def clean_full_name(self):
-        value = " ".join(self.cleaned_data["full_name"].split())
-        if not any(character.isalpha() for character in value):
-            raise forms.ValidationError("Please enter a valid full name.")
-        return value
+        return _normalize_person_name(
+            self.cleaned_data["full_name"], "Please enter a valid full name using letters only."
+        )
 
     def clean_email(self):
         return validate_email_address(self.cleaned_data["email"])
