@@ -18,6 +18,7 @@ urlpatterns = [
         dashboard_views.collection_create,
         name="dashboard_collection_create",
     ),
+    path("dashboard/contact-messages/<int:pk>/", dashboard_views.contact_message_detail, name="dashboard_contact_message_detail"),
     path(
         "dashboard/<slug:key>/<int:pk>/edit/",
         dashboard_views.collection_edit,
