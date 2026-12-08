@@ -273,22 +273,12 @@ def _send_contact_notification(contact_message):
         if contact_message.subject else f"New website enquiry from {contact_message.name}"
     )
     body = (
-        "New enquiry received through the ARBEOX website.
-
-"
-        f"Name: {contact_message.name}
-Email: {contact_message.email}
-"
-        f"Phone: {contact_message.phone or 'Not provided'}
-"
-        f"Subject: {contact_message.subject or 'Not provided'}
-"
-        f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}
-
-"
-        f"Message:
-{contact_message.message}
-"
+        "New enquiry received through the ARBEOX website.\\n\\n"
+        f"Name: {contact_message.name}\\nEmail: {contact_message.email}\\n"
+        f"Phone: {contact_message.phone or 'Not provided'}\\n"
+        f"Subject: {contact_message.subject or 'Not provided'}\\n"
+        f"Received: {contact_message.created_at:%d %b %Y, %I:%M %p}\\n\\n"
+        f"Message:\\n{contact_message.message}\\n"
     )
     try:
         _send_zoho_mail_api(subject, body, recipients, reply_to=contact_message.email)
