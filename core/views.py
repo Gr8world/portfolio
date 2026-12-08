@@ -340,7 +340,7 @@ def _send_contact_notification(contact_message):
         f"Message:\\n{contact_message.message}\\n"
     )
     try:
-        _send_zoho_mail_api(subject, body, recipients, reply_to=contact_message.email)
+        _send_zoho_mail_api(subject, body, recipients)
     except Exception as exc:
         safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
         ContactMessage.objects.filter(pk=contact_message.pk).update(
