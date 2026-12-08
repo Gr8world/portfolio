@@ -5,6 +5,7 @@ from django.conf import settings
 import json
 import logging
 import os
+import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -154,6 +155,51 @@ def career_apply(request):
     return redirect("careers")
 
 
+def _zoho_http_error_summary(exc, secrets=()):
+    """Extract useful, non-sensitive fields from a Zoho HTTP error response."""
+    try:
+        raw_body = exc.read(4096).decode("utf-8", errors="replace")
+    except Exception:
+        raw_body = ""
+
+    if not raw_body:
+        return "Zoho returned an empty error response."
+
+    try:
+        payload = json.loads(raw_body)
+    except json.JSONDecodeError:
+        content_type = exc.headers.get("Content-Type", "unknown") if exc.headers else "unknown"
+        return f"Non-JSON error response (content-type: {content_type}, {len(raw_body)} bytes)."
+
+    allowed_keys = {"code", "error", "message", "description", "status", "details", "moreinfo"}
+    parts = []
+
+    def collect(value, depth=0):
+        if depth > 2 or len(parts) >= 6:
+            return
+        if isinstance(value, dict):
+            for key, item in value.items():
+                normalized_key = str(key).lower()
+                if normalized_key in allowed_keys:
+                    if isinstance(item, (str, int, float, bool)):
+                        text = str(item)
+                        for secret in secrets:
+                            if secret:
+                                text = text.replace(secret, "[redacted]")
+                        text = re.sub(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[email]", text, flags=re.I)
+                        parts.append(f"{normalized_key}={text[:180]}")
+                    elif isinstance(item, (dict, list)):
+                        collect(item, depth + 1)
+                elif isinstance(item, (dict, list)) and normalized_key in {"data", "response", "result", "errorinfo"}:
+                    collect(item, depth + 1)
+        elif isinstance(value, list):
+            for item in value[:5]:
+                collect(item, depth + 1)
+
+    collect(payload)
+    return "; ".join(parts) if parts else "JSON error response contained no recognized diagnostic fields."
+
+
 def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
     """Send an email through Zoho Mail API over HTTPS (port 443)."""
     required_settings = {
@@ -187,8 +233,12 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
         with urlopen(token_request, timeout=12) as response:
             token_result = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        # Provider response bodies can contain account details; keep logs concise.
-        raise RuntimeError(f"Zoho OAuth returned HTTP {exc.code}.") from exc
+        detail = _zoho_http_error_summary(
+            exc,
+            secrets=(settings.ZOHO_MAIL_CLIENT_SECRET, settings.ZOHO_MAIL_REFRESH_TOKEN),
+        )
+        logger.warning("Zoho OAuth returned HTTP %s: %s", exc.code, detail)
+        raise RuntimeError(f"Zoho OAuth returned HTTP {exc.code}: {detail}") from exc
     except URLError as exc:
         raise RuntimeError(f"Could not connect to Zoho OAuth: {exc.reason}") from exc
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
@@ -228,7 +278,16 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
         with urlopen(api_request, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        raise RuntimeError(f"Zoho Mail API returned HTTP {exc.code}.") from exc
+        detail = _zoho_http_error_summary(
+            exc,
+            secrets=(
+                settings.ZOHO_MAIL_CLIENT_SECRET,
+                settings.ZOHO_MAIL_REFRESH_TOKEN,
+                access_token,
+            ),
+        )
+        logger.warning("Zoho Mail API returned HTTP %s: %s", exc.code, detail)
+        raise RuntimeError(f"Zoho Mail API returned HTTP {exc.code}: {detail}") from exc
     except URLError as exc:
         raise RuntimeError(f"Could not connect to Zoho Mail API: {exc.reason}") from exc
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
