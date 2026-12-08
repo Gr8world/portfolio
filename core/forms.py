@@ -249,7 +249,7 @@ class ContactForm(forms.Form):
         import re
         import phonenumbers
         region, calling_code = selected_country.split("|", 1)
-        if not re.fullmatch(r"[0-9().\\-\\s]{5,25}", raw_phone):
+        if not re.fullmatch(r"[0-9().\-\s]{5,25}", raw_phone):
             self.add_error("phone", "Use digits only; spaces, brackets and hyphens are allowed.")
             return cleaned_data
         try:
@@ -260,6 +260,11 @@ class ContactForm(forms.Form):
         if parsed.country_code != int(calling_code) or not phonenumbers.is_valid_number_for_region(parsed, region):
             self.add_error("phone", "This number is not valid for the selected country.")
             return cleaned_data
+        if region == "IN":
+            national_number = str(parsed.national_number)
+            if len(national_number) != 10 or national_number[0] not in "6789":
+                self.add_error("phone", "Indian mobile numbers must be 10 digits and start with 6, 7, 8 or 9.")
+                return cleaned_data
         cleaned_data["phone"] = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
         return cleaned_data
     message = forms.CharField(
