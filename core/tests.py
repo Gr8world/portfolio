@@ -178,3 +178,21 @@ class WebsiteFormValidationTests(TestCase):
         from .forms import ContactForm
         form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"","phone":"","subject":"","message":"Please contact me about a project."})
         self.assertTrue(form.is_valid(), form.errors)
+
+    def test_indian_mobile_rejects_invalid_starting_digit(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"IN|91","phone":"5876543210","subject":"","message":"Please contact me about a project."})
+        self.assertFalse(form.is_valid())
+        self.assertIn("phone", form.errors)
+
+    def test_indian_mobile_rejects_eleven_digits(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"IN|91","phone":"98765432101","subject":"","message":"Please contact me about a project."})
+        self.assertFalse(form.is_valid())
+        self.assertIn("phone", form.errors)
+
+    def test_indian_mobile_accepts_valid_ten_digit_number(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"IN|91","phone":"9876543210","subject":"","message":"Please contact me about a project."})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["phone"], "+919876543210")
