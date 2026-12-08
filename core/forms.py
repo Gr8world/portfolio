@@ -209,7 +209,6 @@ class ContactForm(forms.Form):
         },
     )
     email = forms.EmailField(
-        strip=True,
         error_messages={
             "required": "Please enter your email address.",
             "invalid": "Please enter a valid email address.",
