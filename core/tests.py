@@ -146,3 +146,16 @@ class WebsiteFormValidationTests(TestCase):
         })
         self.assertFalse(form.is_valid())
         self.assertIn("resume", form.errors)
+
+    def test_contact_form_rejects_phone_with_more_than_15_digits(self):
+        from .forms import ContactForm
+
+        form = ContactForm(data={
+            "name": "Test Visitor",
+            "email": "visitor@gmail.com",
+            "phone": "1234567890123456",
+            "subject": "",
+            "message": "Please contact me about a project.",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("phone", form.errors)
