@@ -305,52 +305,6 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
 
 
 
-def _send_brevo_mail_api(subject, content, recipients, reply_to):
-    """Send a contact notification through Brevo with the visitor as Reply-To."""
-    api_key = os.getenv("BREVO_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Brevo is not configured. Missing BREVO_API_KEY.")
-
-    payload = {
-        "sender": {
-            "name": "ARBEOX",
-            "email": settings.DEFAULT_FROM_EMAIL,
-        },
-        "to": [{"email": address} for address in recipients],
-        "subject": subject,
-        "htmlContent": content,
-        "replyTo": {"email": reply_to},
-    }
-    api_request = Request(
-        "https://api.brevo.com/v3/smtp/email",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "api-key": api_key,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
-
-    try:
-        with urlopen(api_request, timeout=15) as response:
-            response_body = response.read().decode("utf-8")
-            return json.loads(response_body) if response_body else {}
-    except HTTPError as exc:
-        try:
-            error_body = exc.read(4096).decode("utf-8", errors="replace")
-            error_data = json.loads(error_body) if error_body else {}
-            detail = str(error_data.get("message") or error_data.get("code") or "Unknown Brevo API error")[:240]
-        except (ValueError, AttributeError):
-            detail = "Brevo returned an unreadable error response."
-        logger.warning("Brevo API returned HTTP %s: %s", exc.code, detail)
-        raise RuntimeError(f"Brevo API returned HTTP {exc.code}: {detail}") from exc
-    except URLError as exc:
-        raise RuntimeError(f"Could not connect to Brevo API: {exc.reason}") from exc
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise RuntimeError("Brevo API returned an unreadable response.") from exc
-
-
 def _send_contact_notification(contact_message):
     """Persist notification state independently from the enquiry lifecycle."""
     now = timezone.now()
@@ -433,24 +387,18 @@ def _send_contact_notification(contact_message):
     </html>
     '''
     try:
-        _send_brevo_mail_api(
-            subject,
-            body,
-            recipients,
-            reply_to=contact_message.email,
-        )
+        _send_zoho_mail_api(subject, body, recipients)
     except Exception as exc:
-        api_key = os.getenv("BREVO_API_KEY", "")
-        safe_error = str(exc).replace(api_key, "[redacted]") if api_key else str(exc)
+        safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
         ContactMessage.objects.filter(pk=contact_message.pk).update(
             email_status="failed", email_error=safe_error[:1000]
         )
-        logger.warning("Brevo contact notification failed for enquiry id=%s: %s", contact_message.pk, safe_error[:300])
+        logger.warning("Zoho contact notification failed for enquiry id=%s: %s", contact_message.pk, safe_error[:300])
         return False
     ContactMessage.objects.filter(pk=contact_message.pk).update(
         email_status="sent", email_sent_at=timezone.now(), email_error=""
     )
-    logger.info("Brevo contact notification sent for enquiry id=%s.", contact_message.pk)
+    logger.info("Zoho contact notification sent for enquiry id=%s.", contact_message.pk)
     return True
 
 
