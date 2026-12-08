@@ -19,6 +19,7 @@ from django.db import models
 logger = logging.getLogger(__name__)
 
 from .forms import CareerApplicationForm, ContactForm, PublicTestimonialForm
+from .services.errors import collect_form_errors, run_with_messages
 from .models import (
     AboutPageContent,
     BlogPost,
@@ -141,9 +142,8 @@ def career_apply(request):
 
     form = CareerApplicationForm(request.POST, request.FILES)
     if not form.is_valid():
-        for field_errors in form.errors.values():
-            for error in field_errors:
-                messages.error(request, error)
+        for error in collect_form_errors(form):
+            messages.error(request, error)
         return redirect("careers")
 
     opening_id = request.POST.get("opening", "").strip()
@@ -417,9 +417,8 @@ def contact(request):
     form = ContactForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         if not form.is_valid():
-            for field_errors in form.errors.values():
-                for error in field_errors:
-                    messages.error(request, error, extra_tags="contact")
+            for error in collect_form_errors(form):
+                messages.error(request, error, extra_tags="contact")
             return redirect(f"{reverse('contact')}#contact-form")
 
         cleaned = form.cleaned_data
@@ -473,10 +472,8 @@ def submit_testimonial(request):
             extra_tags="testimonial",
         )
     else:
-        for field_name, field_errors in form.errors.items():
-            label = form.fields[field_name].label or field_name.replace("_", " ").title()
-            for error in field_errors:
-                messages.error(request, f"{label}: {error}", extra_tags="testimonial")
+        for error in collect_form_errors(form):
+            messages.error(request, error, extra_tags="testimonial")
 
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
