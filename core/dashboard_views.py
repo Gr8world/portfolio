@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
+from .services.errors import run_with_messages
 from .models import (
     AboutPageContent,
     BlogPost,
@@ -437,11 +438,15 @@ def singleton_edit(request, key):
     form = form_class(request.POST or None, request.FILES or None, instance=obj)
 
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"{homepage_section['label'] if homepage_section else config['label']} updated successfully.")
-        if key == "home-page":
+        saved, _ = run_with_messages(
+            request, form.save, action=f"update dashboard section {key}",
+            success_message=f"{homepage_section['label'] if homepage_section else config['label']} updated successfully.",
+            failure_message="Changes could not be saved. Please check the form and try again.",
+        )
+        if saved and key == "home-page":
             return redirect(f"{reverse('dashboard_singleton_edit', kwargs={'key': key})}?section={section_key}")
-        return redirect("dashboard_singleton_edit", key=key)
+        if saved:
+            return redirect("dashboard_singleton_edit", key=key)
 
     context = _dashboard_context(key, f"Edit {config['label']}")
     context.update(
@@ -487,9 +492,13 @@ def collection_create(request, key):
 
     form = config["form"](request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"{config['singular_label']} created successfully.")
-        return redirect("dashboard_collection_list", key=key)
+        saved, _ = run_with_messages(
+            request, form.save, action=f"create dashboard item {key}",
+            success_message=f"{config['singular_label']} created successfully.",
+            failure_message="The item could not be created. Please check the form and try again.",
+        )
+        if saved:
+            return redirect("dashboard_collection_list", key=key)
 
     context = _dashboard_context(key, f"Add {config['label']}")
     context.update(
@@ -513,9 +522,13 @@ def collection_edit(request, key, pk):
     form = config["form"](request.POST or None, request.FILES or None, instance=item)
 
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"{config['singular_label']} updated successfully.")
-        return redirect("dashboard_collection_list", key=key)
+        saved, _ = run_with_messages(
+            request, form.save, action=f"update dashboard item {key}",
+            success_message=f"{config['singular_label']} updated successfully.",
+            failure_message="The item could not be updated. Please check the form and try again.",
+        )
+        if saved:
+            return redirect("dashboard_collection_list", key=key)
 
     context = _dashboard_context(key, f"Edit {config['label']}")
     context.update(
