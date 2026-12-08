@@ -44,3 +44,14 @@ def try_backend_operation(operation, *, action):
         return True, run_backend_operation(operation, action=action)
     except BackendOperationError:
         return False, None
+
+def run_with_messages(request, operation, *, action, success_message, failure_message):
+    """Execute a write and attach safe success/failure feedback to the request."""
+    from django.contrib import messages
+
+    success, result = try_backend_operation(operation, action=action)
+    if success:
+        messages.success(request, success_message)
+        return True, result
+    messages.error(request, failure_message)
+    return False, None
