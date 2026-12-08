@@ -11,6 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.db import models
 
@@ -416,7 +417,7 @@ def contact(request):
                 "Name, email, and message are required.",
                 extra_tags="contact",
             )
-            return redirect("contact")
+            return redirect(f"{reverse('contact')}#contact-form")
 
         # Save first: enquiries remain in the dashboard if SMTP is unavailable.
         contact_message = ContactMessage.objects.create(
@@ -433,7 +434,7 @@ def contact(request):
         messages.success(request, contact_page.success_message, extra_tags="contact")
         if next_url.startswith("/"):
             return redirect(next_url)
-        return redirect("contact")
+        return redirect(f"{reverse('contact')}#contact-form")
 
     context = {"contact_page": contact_page}
     return render(request, "core/contact.html", context)
