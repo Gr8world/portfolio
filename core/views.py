@@ -422,7 +422,13 @@ def contact(request):
         if not form.is_valid():
             for error in collect_form_errors(form):
                 messages.error(request, error, extra_tags="contact")
-            return redirect(f"{reverse('contact')}#contact-form")
+            # Re-render the bound form so entered values and server-side errors are not lost.
+            return render(
+                request,
+                "core/contact.html",
+                {"contact_page": contact_page, "contact_form": form},
+                status=400,
+            )
 
         cleaned = form.cleaned_data
         saved, contact_message = run_with_messages(
