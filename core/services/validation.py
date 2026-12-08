@@ -1,0 +1,174 @@
+"""Reusable server-side validation helpers shared by public and dashboard forms.
+
+Keep business rules here so every form uses the same validation behavior.
+"""
+import re
+import zipfile
+from urllib.parse import urlsplit
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+
+
+def validate_email_address(value):
+    """Return a normalized email or raise Django ValidationError."""
+    value = (value or "").strip().lower()
+    try:
+        validate_email(value)
+    except ValidationError:
+        raise ValidationError("Enter a complete, valid email address (e.g. name@gmail.com).")
+
+    local_part, separator, domain = value.rpartition("@")
+    labels = domain.split(".")
+    if (
+        not separator
+        or not local_part
+        or len(local_part) > 64
+        or len(labels) < 2
+        or any(
+            not label
+            or len(label) > 63
+            or label.startswith("-")
+            or label.endswith("-")
+            for label in labels
+        )
+        or len(labels[-1]) < 2
+        or not labels[-1].isalpha()
+    ):
+        raise ValidationError(
+            "Enter a complete email address with a valid domain, such as name@gmail.com."
+        )
+    return value
+
+
+def validate_phone_number(
+    value,
+    *,
+    region=None,
+    calling_code=None,
+    mobile_only=True,
+    allow_blank=True,
+):
+    """Validate a phone number; optionally enforce a selected country's numbering plan.
+
+    Without a region this applies safe generic digit-count validation.
+    With a region it validates country-specific length/prefix/type using phonenumbers.
+    Returns E.164 for country-aware numbers, otherwise the trimmed original value.
+    """
+    value = (value or "").strip()
+    if not value:
+        if allow_blank:
+            return ""
+        raise ValidationError("Please enter a phone number.")
+
+    if not re.fullmatch(r"[+0-9().\-\s]{7,50}", value):
+        raise ValidationError("Use digits only; spaces, brackets and hyphens are allowed.")
+    digits = re.sub(r"\D", "", value)
+
+    if not region:
+        if not 7 <= len(digits) <= 15:
+            raise ValidationError("Enter a phone number containing 7 to 15 digits.")
+        return value
+
+    import phonenumbers
+
+    try:
+        parsed = phonenumbers.parse(value, region)
+    except phonenumbers.NumberParseException:
+        raise ValidationError("Enter a valid phone number for the selected country.")
+
+    if calling_code and parsed.country_code != int(calling_code):
+        raise ValidationError("The number's country code does not match the selected country.")
+    if not phonenumbers.is_valid_number_for_region(parsed, region):
+        raise ValidationError("This phone number is not valid for the selected country.")
+
+    if mobile_only:
+        number_type = phonenumbers.number_type(parsed)
+        if number_type not in (
+            phonenumbers.PhoneNumberType.MOBILE,
+            phonenumbers.PhoneNumberType.FIXED_LINE_OR_MOBILE,
+        ):
+            raise ValidationError("Please enter a mobile number, not a landline.")
+
+    if region == "IN":
+        national_number = str(parsed.national_number)
+        if len(national_number) != 10 or national_number[0] not in "6789":
+            raise ValidationError(
+                "Indian mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
+            )
+
+    return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+
+
+def validate_safe_url(value):
+    """Allow only absolute HTTP(S) URLs without embedded credentials."""
+    try:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+        ):
+            raise ValueError("Unsafe URL")
+    except (TypeError, ValueError):
+        raise ValidationError("Enter a valid http:// or https:// URL.")
+    return value
+
+
+def validate_image_upload(upload, *, max_size=5 * 1024 * 1024):
+    """Check image size and actual image readability, not only its extension."""
+    if not upload:
+        return upload
+    if getattr(upload, "size", 0) > max_size:
+        raise ValidationError("Image must be 5 MB or smaller.")
+    try:
+        from PIL import Image
+
+        upload.seek(0)
+        with Image.open(upload) as image:
+            image.verify()
+        upload.seek(0)
+    except Exception:
+        try:
+            upload.seek(0)
+        except Exception:
+            pass
+        raise ValidationError("Upload a valid, uncorrupted image file.")
+    return upload
+
+
+def validate_resume_upload(upload, *, max_size=5 * 1024 * 1024):
+    """Validate resume extension, size and PDF/DOC/DOCX file signature."""
+    if not upload:
+        raise ValidationError("Please upload your resume.")
+    allowed = (".pdf", ".doc", ".docx")
+    if not upload.name.lower().endswith(allowed):
+        raise ValidationError("Resume must be a PDF, DOC or DOCX file.")
+    if upload.size == 0:
+        raise ValidationError("The uploaded resume is empty.")
+    if upload.size > max_size:
+        raise ValidationError("Resume must be 5 MB or smaller.")
+
+    upload.seek(0)
+    signature = upload.read(8)
+    upload.seek(0)
+    valid_pdf = signature.startswith(b"%PDF-")
+    valid_doc = signature.startswith(bytes.fromhex("D0CF11E0A1B11AE1"))
+    valid_docx = signature.startswith(b"PK\x03\x04")
+    if not (valid_pdf or valid_doc or valid_docx):
+        raise ValidationError(
+            "The file content does not match a supported PDF, DOC or DOCX document."
+        )
+
+    if valid_docx:
+        try:
+            with zipfile.ZipFile(upload) as archive:
+                if "word/document.xml" not in archive.namelist():
+                    raise ValidationError("Upload a valid DOCX document.")
+        except (zipfile.BadZipFile, OSError):
+            raise ValidationError("Upload a valid DOCX document.")
+        finally:
+            upload.seek(0)
+    return upload
