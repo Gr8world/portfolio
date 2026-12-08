@@ -145,6 +145,25 @@ class ContactForm(forms.Form):
         },
     )
 
+    def clean_email(self):
+        from django.core.validators import validate_email
+        from django.core.exceptions import ValidationError
+
+        value = self.cleaned_data['email'].strip().lower()
+        try:
+            validate_email(value)
+        except ValidationError:
+            raise forms.ValidationError('Enter a complete, valid email address.')
+        if '@' not in value:
+            raise forms.ValidationError('Enter a complete email address, such as name@gmail.com.')
+        local_part, domain = value.rsplit('@', 1)
+        labels = domain.split('.')
+        if (not local_part or len(local_part) > 64 or len(labels) < 2
+                or any(not label or len(label) > 63 or label.startswith('-') or label.endswith('-') for label in labels)
+                or len(labels[-1]) < 2 or not labels[-1].isalpha()):
+            raise forms.ValidationError('Enter a complete email address with a valid domain, such as name@gmail.com.')
+        return value
+
     def clean_name(self):
         value = " ".join(self.cleaned_data["name"].split())
         if not any(character.isalpha() for character in value):
