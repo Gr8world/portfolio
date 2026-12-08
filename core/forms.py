@@ -274,7 +274,7 @@ class ContactForm(forms.Form):
 class CareerApplicationForm(forms.Form):
     """Validate public job applications before any uploaded file is stored."""
     full_name = forms.CharField(min_length=2, max_length=160, strip=True)
-    email = forms.EmailField(strip=True)
+    email = forms.EmailField()
     phone = forms.CharField(max_length=30, required=False, strip=True)
     cover_letter = forms.CharField(max_length=5000, required=False, strip=True)
     resume = forms.FileField()
@@ -316,8 +316,6 @@ class CareerApplicationForm(forms.Form):
         allowed_extensions = (".pdf", ".doc", ".docx")
         if not resume.name.lower().endswith(allowed_extensions):
             raise forms.ValidationError("Resume must be a PDF, DOC or DOCX file.")
-        if resume.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Resume must be 5 MB or smaller.")
         if resume.size == 0:
             raise forms.ValidationError("The uploaded resume is empty.")
         if resume.size > 5 * 1024 * 1024:
