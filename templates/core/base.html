@@ -539,10 +539,26 @@ section, header, nav {
         }
 
     </style>
-    {% block extra_css %}{% endblock %}
+    <style>
+        .form-submit-spinner { display:inline-block; width:1rem; height:1rem; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:form-submit-spin .7s linear infinite; }
+        .form-is-submitting { opacity:.78; cursor:wait !important; }
+        @keyframes form-submit-spin { to { transform:rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .form-submit-spinner { animation-duration:1.5s; } }
+    </style>
+        {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-white text-gray-900">
     {% include 'core/includes/navbar.html' %}
+
+    {% if messages %}
+    <div class="fixed right-4 top-24 z-[100] w-[min(92vw,26rem)] space-y-3" aria-live="polite" aria-atomic="true">
+        {% for message in messages %}
+        <div class="rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg {% if 'error' in message.tags %}border-red-200 bg-red-50 text-red-800{% elif 'warning' in message.tags %}border-amber-200 bg-amber-50 text-amber-900{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <main>
         {% block content %}{% endblock %}
@@ -624,6 +640,8 @@ section, header, nav {
             }
         })();
     </script>
+
+    <script src="{% static 'core/js/form-feedback.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
 </body>
