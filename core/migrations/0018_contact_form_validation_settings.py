@@ -2,7 +2,7 @@ from django.db import migrations, models
 
 
 def create_table_if_missing(apps, schema_editor):
-    """Adopt an already-created table safely, or create it on a fresh database."""
+    """Create the table only when it is absent; preserve an existing table."""
     model = apps.get_model("core", "ContactFormValidationSettings")
     table_name = model._meta.db_table
     connection = schema_editor.connection
@@ -38,13 +38,9 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # Add the model to the migration state first, without touching the DB.
         migrations.SeparateDatabaseAndState(
-            database_operations=[
-                migrations.RunPython(
-                    create_table_if_missing,
-                    reverse_code=migrations.RunPython.noop,
-                ),
-            ],
+            database_operations=[],
             state_operations=[
                 migrations.CreateModel(
                     name="ContactFormValidationSettings",
@@ -67,5 +63,10 @@ class Migration(migrations.Migration):
                     },
                 ),
             ],
+        ),
+        # This operation now receives a state registry that includes the model.
+        migrations.RunPython(
+            create_table_if_missing,
+            reverse_code=migrations.RunPython.noop,
         ),
     ]
