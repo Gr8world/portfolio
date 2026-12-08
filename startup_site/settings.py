@@ -192,6 +192,13 @@ CONTACT_NOTIFICATION_EMAILS = os.getenv(
     "contact@arbeox.in,imam@arbeox.in",
 )
 
+# Optional Brevo HTTPS API transport. Verify DEFAULT_FROM_EMAIL as a sender
+# in Brevo and set BREVO_API_KEY in Render to enable visitor Reply-To support.
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+    ANYMAIL = {"BREVO_API_KEY": BREVO_API_KEY}
+
 # Zoho India OAuth and Mail API endpoints.
 ZOHO_ACCOUNTS_BASE_URL = os.getenv(
     "ZOHO_ACCOUNTS_BASE_URL",
