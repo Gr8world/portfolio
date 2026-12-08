@@ -414,8 +414,8 @@ def _send_contact_notification(contact_message):
 def contact(request):
     contact_page = ContactPageContent.load()
 
+    form = ContactForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
-        form = ContactForm(request.POST)
         if not form.is_valid():
             for field_errors in form.errors.values():
                 for error in field_errors:
@@ -439,7 +439,7 @@ def contact(request):
             return redirect(next_url)
         return redirect(f"{reverse('contact')}#contact-form")
 
-    context = {"contact_page": contact_page}
+    context = {"contact_page": contact_page, "contact_form": form}
     return render(request, "core/contact.html", context)
 
 
