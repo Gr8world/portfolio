@@ -36,3 +36,11 @@ def collect_form_errors(form):
         for error in field_errors:
             errors.append(f"{label}: {error}")
     return errors
+
+
+def try_backend_operation(operation, *, action):
+    """Return (success, result) while keeping expected write failures logged."""
+    try:
+        return True, run_backend_operation(operation, action=action)
+    except BackendOperationError:
+        return False, None
