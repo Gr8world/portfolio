@@ -28,6 +28,7 @@ jobs:
       DEBUG: "True"
       SECRET_KEY: ci-only-insecure-key
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/arbeox_ci
+      DB_SSLMODE: disable
       CONTACT_NOTIFICATION_EMAILS: ci@example.com
       ZOHO_MAIL_CLIENT_ID: ""
       ZOHO_MAIL_CLIENT_SECRET: ""
