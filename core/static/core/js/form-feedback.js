@@ -12,14 +12,6 @@
         form.dataset.submitting = "true";
         form.setAttribute("aria-busy", "true");
         const submitter = event.submitter;
-        if (submitter && submitter.name && !submitter.disabled) {
-            const mirror = document.createElement("input");
-            mirror.type = "hidden";
-            mirror.name = submitter.name;
-            mirror.value = submitter.value;
-            mirror.dataset.submitterMirror = "true";
-            form.appendChild(mirror);
-        }
         form.querySelectorAll(selector).forEach(function (button) {
             if (button === submitter) {
                 button.dataset.originalSubmitLabel = button.tagName === "INPUT" ? button.value : button.innerHTML;
@@ -34,7 +26,6 @@
         document.querySelectorAll('form[aria-busy="true"]').forEach(function (form) {
             delete form.dataset.submitting;
             form.removeAttribute("aria-busy");
-            form.querySelectorAll("[data-submitter-mirror]").forEach(node => node.remove());
             form.querySelectorAll(".form-is-submitting").forEach(function (button) {
                 const original = button.dataset.originalSubmitLabel;
                 if (original !== undefined) {
