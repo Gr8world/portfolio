@@ -553,9 +553,11 @@ section, header, nav {
     {% if messages %}
     <div class="fixed right-4 top-24 z-[100] w-[min(92vw,26rem)] space-y-3" aria-live="polite" aria-atomic="true">
         {% for message in messages %}
-        <div class="rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg {% if 'error' in message.tags %}border-red-200 bg-red-50 text-red-800{% elif 'warning' in message.tags %}border-amber-200 bg-amber-50 text-amber-900{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">
+        {% if "contact" not in message.tags %}
+        <div data-auto-dismiss="true" class="rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg transition-all duration-300 {% if 'error' in message.tags %}border-red-200 bg-red-50 text-red-800{% elif 'warning' in message.tags %}border-amber-200 bg-amber-50 text-amber-900{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">
             {{ message }}
         </div>
+        {% endif %}
         {% endfor %}
     </div>
     {% endif %}
@@ -641,6 +643,18 @@ section, header, nav {
         })();
     </script>
 
+    <script>
+        // Automatically clear transient flash notices after six seconds.
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-auto-dismiss="true"]').forEach(function (notice) {
+                window.setTimeout(function () {
+                    notice.style.opacity = '0';
+                    notice.style.transform = 'translateY(-6px)';
+                    window.setTimeout(function () { notice.remove(); }, 350);
+                }, 6000);
+            });
+        });
+    </script>
     <script src="{% static 'core/js/form-feedback.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
