@@ -60,5 +60,8 @@ jobs:
       - name: Apply migrations
         run: python manage.py migrate --noinput
 
+      - name: Collect static files for manifest storage
+        run: python manage.py collectstatic --noinput
+
       - name: Run tests
         run: python manage.py test --verbosity 2
