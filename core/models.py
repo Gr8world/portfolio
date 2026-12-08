@@ -777,6 +777,36 @@ class ContactPageContent(SingletonModel):
         return "Contact Page Content"
 
 
+class ContactFormValidationSettings(SingletonModel):
+    """Dashboard-managed rules for the public contact enquiry form."""
+    name_required = models.BooleanField(default=True)
+    name_min_length = models.PositiveSmallIntegerField(default=2)
+    name_max_length = models.PositiveSmallIntegerField(default=200)
+    email_required = models.BooleanField(default=True)
+    phone_required = models.BooleanField(default=False)
+    subject_required = models.BooleanField(default=False)
+    subject_max_length = models.PositiveSmallIntegerField(default=300)
+    message_required = models.BooleanField(default=True)
+    message_min_length = models.PositiveSmallIntegerField(default=10)
+    message_max_length = models.PositiveIntegerField(default=10000)
+
+    class Meta:
+        verbose_name = "Contact Form Validation Settings"
+        verbose_name_plural = "Contact Form Validation Settings"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.name_min_length < 2 or self.name_max_length < self.name_min_length:
+            raise ValidationError("Name length limits are inconsistent. Minimum must be at least 2 and no greater than maximum.")
+        if self.message_min_length < 1 or self.message_max_length < self.message_min_length:
+            raise ValidationError("Message length limits are inconsistent.")
+        if self.subject_max_length < 1:
+            raise ValidationError("Subject maximum length must be at least 1.")
+
+    def __str__(self):
+        return "Contact Form Validation Settings"
+
+
 class BlogPageContent(SingletonModel):
     is_visible = models.BooleanField(
         "Show Insights page",
