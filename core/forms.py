@@ -209,7 +209,6 @@ class ContactForm(forms.Form):
         },
     )
     email = forms.EmailField(
-        max_length=254,
         strip=True,
         error_messages={
             "required": "Please enter your email address.",
@@ -276,7 +275,7 @@ class ContactForm(forms.Form):
 class CareerApplicationForm(forms.Form):
     """Validate public job applications before any uploaded file is stored."""
     full_name = forms.CharField(min_length=2, max_length=160, strip=True)
-    email = forms.EmailField(max_length=254, strip=True)
+    email = forms.EmailField(strip=True)
     phone = forms.CharField(max_length=30, required=False, strip=True)
     cover_letter = forms.CharField(max_length=5000, required=False, strip=True)
     resume = forms.FileField()
