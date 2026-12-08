@@ -228,7 +228,8 @@ class ContactForm(forms.Form):
             country = pycountry.countries.get(alpha_2=region)
             calling_code = phonenumbers.country_code_for_region(region)
             if country and calling_code:
-                choices.append((f"{region}|{calling_code}", f"{country.name} (+{calling_code})"))
+                flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
+                choices.append((f"{region}|{calling_code}", f"{flag} +{calling_code} · {country.name}"))
         choices[1:] = sorted(choices[1:], key=lambda item: item[1].casefold())
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
