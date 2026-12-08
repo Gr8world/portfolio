@@ -541,12 +541,14 @@ def contact_message_detail(request, pk):
             reply_message = request.POST.get("reply_message", "").strip()
             reply_method = request.POST.get("reply_method", "").strip()
             valid_methods = {choice[0] for choice in ContactMessage.REPLY_METHOD_CHOICES}
-            if not reply_message or reply_method not in valid_methods:
-                messages.error(request, "Reply details and a valid reply method are required.")
+            reply_notes = request.POST.get("reply_notes", "").strip()
+            if (not reply_message or len(reply_message) > 10000
+                    or len(reply_notes) > 5000 or reply_method not in valid_methods):
+                messages.error(request, "Enter a reply (maximum 10,000 characters), notes up to 5,000 characters, and select a valid reply method.")
             else:
                 item.reply_message = reply_message
                 item.reply_method = reply_method
-                item.reply_notes = request.POST.get("reply_notes", "").strip()
+                item.reply_notes = reply_notes
                 item.status = "replied"
                 item.replied_at = timezone.now()
                 item.replied_by = request.user
