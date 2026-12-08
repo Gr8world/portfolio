@@ -4,6 +4,8 @@
     document.addEventListener("submit", function (event) {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || (form.getAttribute("method") || "get").toLowerCase() !== "post" || form.hasAttribute("data-no-submit-feedback")) return;
+        // A validation handler has already cancelled this submit: never show "Submitting...".
+        if (event.defaultPrevented) return;
         if (form.dataset.submitting === "true") {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -21,7 +23,7 @@
             button.setAttribute("aria-disabled", "true");
             button.classList.add("form-is-submitting");
         });
-    }, true);
+    }, false);
     window.addEventListener("pageshow", function () {
         document.querySelectorAll('form[aria-busy="true"]').forEach(function (form) {
             delete form.dataset.submitting;
