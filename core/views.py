@@ -155,15 +155,18 @@ def career_apply(request):
             return redirect("careers")
 
     cleaned = form.cleaned_data
-    CareerApplication.objects.create(
-        opening=opening,
-        full_name=cleaned["full_name"],
-        email=cleaned["email"],
-        phone=cleaned["phone"],
-        cover_letter=cleaned["cover_letter"],
-        resume=cleaned["resume"],
+    saved, _ = run_with_messages(
+        request,
+        lambda: CareerApplication.objects.create(
+            opening=opening, full_name=cleaned["full_name"], email=cleaned["email"],
+            phone=cleaned["phone"], cover_letter=cleaned["cover_letter"], resume=cleaned["resume"],
+        ),
+        action="save career application",
+        success_message=CareerPageContent.load().success_message,
+        failure_message="Your application could not be submitted right now. Please try again later.",
     )
-    messages.success(request, CareerPageContent.load().success_message)
+    if not saved:
+        return redirect("careers")
     return redirect("careers")
 
 
@@ -422,18 +425,23 @@ def contact(request):
             return redirect(f"{reverse('contact')}#contact-form")
 
         cleaned = form.cleaned_data
-        contact_message = ContactMessage.objects.create(
-            name=cleaned["name"],
-            email=cleaned["email"],
-            phone=cleaned["phone"],
-            subject=cleaned["subject"],
-            message=cleaned["message"],
+        saved, contact_message = run_with_messages(
+            request,
+            lambda: ContactMessage.objects.create(
+                name=cleaned["name"], email=cleaned["email"],
+                phone=cleaned["phone"], subject=cleaned["subject"],
+                message=cleaned["message"],
+            ),
+            action="save contact enquiry",
+            success_message=contact_page.success_message,
+            failure_message="Your enquiry could not be saved right now. Please try again later.",
         )
+        if not saved:
+            return redirect(f"{reverse('contact')}#contact-form")
 
         _send_contact_notification(contact_message)
 
         next_url = request.POST.get("next", "").strip()
-        messages.success(request, contact_page.success_message, extra_tags="contact")
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
         return redirect(f"{reverse('contact')}#contact-form")
@@ -465,11 +473,10 @@ def submit_testimonial(request):
     if form.is_valid():
         testimonial = form.save(commit=False)
         testimonial.is_active = True
-        testimonial.save()
-        messages.success(
-            request,
-            "Thanks for your review. It is now live on the website.",
-            extra_tags="testimonial",
+        saved, _ = run_with_messages(
+            request, testimonial.save, action="save public testimonial",
+            success_message="Thanks for your review. It is now live on the website.",
+            failure_message="Your review could not be saved right now. Please try again later.",
         )
     else:
         for error in collect_form_errors(form):
