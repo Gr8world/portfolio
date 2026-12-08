@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.conf import settings
 # SMTP import retained for the previous Zoho SMTP implementation.
-# from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 import json
 import html
 import logging
@@ -386,7 +386,22 @@ def _send_contact_notification(contact_message):
     </html>
     '''
     try:
-        _send_zoho_mail_api(subject, body, recipients)
+        if getattr(settings, "BREVO_API_KEY", ""):
+            # Brevo sends through HTTPS and permits a visitor-specific Reply-To
+            # while keeping the verified ARBEOX address as the sender.
+            email = EmailMultiAlternatives(
+                subject=subject,
+                body=contact_message.message or "",
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=recipients,
+                reply_to=[contact_message.email],
+            )
+            email.attach_alternative(body, "text/html")
+            email.send(fail_silently=False)
+        else:
+            # Keep the existing Zoho API path until Brevo is configured.
+            # Zoho rejects unverified visitor addresses in its Reply-To field.
+            _send_zoho_mail_api(subject, body, recipients)
     except Exception as exc:
         safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
         ContactMessage.objects.filter(pk=contact_message.pk).update(
