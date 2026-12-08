@@ -36,7 +36,8 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="min-w-0">
                                 <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                                <input type="email" name="email" id="email" required maxlength="254" autocomplete="email" inputmode="email" pattern="[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}" title="Enter a complete email address with a valid domain, e.g. name@gmail.com." class="w-full min-w-0 px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="name@gmail.com">
+                                <input type="email" name="email" id="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" title="Enter a complete email address, for example name@gmail.com. Addresses without a domain ending such as .com are not accepted." class="w-full min-w-0 px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="name@gmail.com">
+                                <p class="mt-1 text-xs text-gray-500">Enter the complete email address, including the domain ending (e.g. .com).</p>
                             </div>
                             <div class="min-w-0">
                                 <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
@@ -72,6 +73,7 @@
                                         </select>
                                     </div>
                                     <input type="tel" name="phone" id="phone" maxlength="15" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{7,15}" title="Enter a valid phone number for the selected country." class="min-w-0 flex-1 w-full rounded-lg border border-gray-300 px-2.5 py-3 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 transition-colors" placeholder="Mobile number">
+                                <p id="phone-country-hint" class="mt-1 text-xs text-gray-500">India: 10 digits, starting with 6, 7, 8 or 9.</p>
                                 </div>
                             </div>
                         </div>
@@ -166,7 +168,7 @@
   if(!hidden||!toggle||!current||!menu||!search||!phone||!options.length) return;
   function closeMenu(){menu.style.display="none";toggle.setAttribute("aria-expanded","false");}
   function filterOptions(query){let count=0;const term=query.trim().toLowerCase();options.forEach(o=>{const match=(o.dataset.label+" "+o.dataset.value).toLowerCase().includes(term);o.parentElement.style.display=match?"block":"none";if(match)count++;});empty.style.display=count?"none":"block";}
-  function applyRules(){const region=hidden.value.split("|")[0];if(region==="IN"){phone.maxLength=10;phone.pattern="[6-9][0-9]{9}";phone.title="Indian mobile numbers must contain 10 digits and start with 6, 7, 8 or 9.";phone.placeholder="10-digit mobile number";phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,10);}else{phone.maxLength=15;phone.pattern="[0-9]{7,15}";phone.title="Enter 7 to 15 digits; country-specific validity is checked on submit.";phone.placeholder="Mobile number";phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,15);}}
+  function applyRules(){const region=hidden.value.split("|")[0];const hint=document.getElementById("phone-country-hint");if(region==="IN"){phone.maxLength=10;phone.pattern="[6-9][0-9]{9}";phone.title="Indian mobile numbers must contain 10 digits and start with 6, 7, 8 or 9.";phone.placeholder="10-digit mobile number";phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,10);if(hint)hint.textContent="India: 10 digits, starting with 6, 7, 8 or 9.";}else{phone.maxLength=15;phone.pattern="[0-9]{7,15}";phone.title="Enter the national number; the selected country numbering plan and valid prefixes are checked automatically.";phone.placeholder="Mobile number";phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,15);if(hint)hint.textContent="Enter the local mobile number. Valid starting digits and length are checked for the selected country.";}}
   function selectCountry(o){hidden.value=o.dataset.value;const chars=Array.from(o.dataset.label.trim());const flag=chars.slice(0,2).join("");const code=(o.dataset.label.match(/\+[0-9]+/)||[""])[0];current.textContent=(flag+" "+code).trim();options.forEach(item=>{item.setAttribute("aria-selected",item===o?"true":"false");item.style.background=item===o?"#fffbeb":"#fff";});applyRules();closeMenu();}
   const initial=options.find(o=>o.dataset.value===hidden.value)||options.find(o=>o.dataset.value==="IN|91")||options[0];if(initial)selectCountry(initial);
   toggle.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(menu.style.display==="block")closeMenu();else{menu.style.display="block";toggle.setAttribute("aria-expanded","true");search.value="";filterOptions("");search.focus();}});
