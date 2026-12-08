@@ -796,12 +796,12 @@ class ContactFormValidationSettings(SingletonModel):
 
     def clean(self):
         from django.core.exceptions import ValidationError
-        if self.name_min_length < 2 or self.name_max_length < self.name_min_length:
-            raise ValidationError("Name length limits are inconsistent. Minimum must be at least 2 and no greater than maximum.")
-        if self.message_min_length < 1 or self.message_max_length < self.message_min_length:
-            raise ValidationError("Message length limits are inconsistent.")
-        if self.subject_max_length < 1:
-            raise ValidationError("Subject maximum length must be at least 1.")
+        if self.name_min_length < 2 or self.name_max_length < self.name_min_length or self.name_max_length > 200:
+            raise ValidationError("Name length must be between 2 and 200 characters.")
+        if self.message_min_length < 1 or self.message_max_length < self.message_min_length or self.message_max_length > 10000:
+            raise ValidationError("Message length must be consistent and cannot exceed 10,000 characters.")
+        if self.subject_max_length < 1 or self.subject_max_length > 300:
+            raise ValidationError("Subject maximum length must be between 1 and 300 characters.")
 
     def __str__(self):
         return "Contact Form Validation Settings"
