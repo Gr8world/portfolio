@@ -112,3 +112,58 @@ def _apply_form_styles(form):
 
         if isinstance(widget, forms.Textarea):
             widget.attrs.setdefault("rows", 5)
+
+
+class ContactForm(forms.Form):
+    """Validate public contact enquiries on the server before saving them."""
+    name = forms.CharField(
+        min_length=2,
+        max_length=200,
+        strip=True,
+        error_messages={
+            "required": "Please enter your name.",
+            "min_length": "Name must contain at least 2 characters.",
+            "max_length": "Name cannot exceed 200 characters.",
+        },
+    )
+    email = forms.EmailField(
+        max_length=254,
+        strip=True,
+        error_messages={
+            "required": "Please enter your email address.",
+            "invalid": "Please enter a valid email address.",
+        },
+    )
+    phone = forms.CharField(max_length=20, required=False, strip=True)
+    subject = forms.CharField(max_length=300, required=False, strip=True)
+    message = forms.CharField(
+        min_length=10,
+        strip=True,
+        error_messages={
+            "required": "Please enter your message.",
+            "min_length": "Message must contain at least 10 characters.",
+        },
+    )
+
+    def clean_name(self):
+        value = " ".join(self.cleaned_data["name"].split())
+        if not any(character.isalpha() for character in value):
+            raise forms.ValidationError("Please enter a valid name.")
+        return value
+
+    def clean_phone(self):
+        value = self.cleaned_data.get("phone", "")
+        if value:
+            import re
+            if not re.fullmatch(r"[+0-9().\-\s]{7,20}", value) or len(re.sub(r"\D", "", value)) < 7:
+                raise forms.ValidationError("Please enter a valid phone number (at least 7 digits).")
+        return value
+
+    def clean_subject(self):
+        return " ".join(self.cleaned_data.get("subject", "").split())
+
+    def clean_message(self):
+        value = self.cleaned_data["message"].strip()
+        if len(value) < 10:
+            raise forms.ValidationError("Message must contain at least 10 characters.")
+        return value
