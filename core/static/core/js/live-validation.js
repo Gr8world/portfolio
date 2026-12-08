@@ -1,26 +1,23 @@
 (function () {
     "use strict";
 
-    // Use the browser's native constraint-validation UI (the same popup shown
-    // for required fields). Never create inline error paragraphs or disable
-    // native validation with form.noValidate.
-
-    const NAME_FIELDS = /(^|[\\s_-])(name|full_name|first_name|last_name|contact_name|applicant_name)([\\s_-]|$)/i;
+    // Native browser validation bubbles only. No inline error nodes and no
+    // form.noValidate: the browser blocks submission before submit handlers run.
+    const NAME_FIELDS = /(^|[\s_-])(name|full_name|first_name|last_name|contact_name|applicant_name)([\s_-]|$)/i;
 
     function isNameField(field) {
         return NAME_FIELDS.test((field.name || "") + " " + (field.id || ""));
     }
 
     function validName(value) {
-        const normalized = value.normalize("NFC");
-        if (!normalized.trim() || normalized.length > 200) return false;
-        if (/^\\s|\\s$|\\s{2,}/u.test(normalized)) return false;
-        if (!/^[\\p{L}\\p{M}]+(?:[ '\\u2019.\\-][\\p{L}\\p{M}]+)*$/u.test(normalized)) return false;
-        return (normalized.match(/\\p{L}/gu) || []).length >= 2;
+        const normalized = value.normalize("NFC").trim().replace(/\s+/gu, " ");
+        if (!normalized || normalized.length > 200) return false;
+        if (!/^[\p{L}\p{M}]+(?:[ '\u2019.-][\p{L}\p{M}]+)*$/u.test(normalized)) return false;
+        return (normalized.match(/\p{L}/gu) || []).length >= 2;
     }
 
     function validCompleteEmail(value) {
-        if (!value || value.length > 254 || /\\s/.test(value)) return false;
+        if (!value || value.length > 254 || /\s/.test(value)) return false;
         const parts = value.split("@");
         if (parts.length !== 2 || !parts[0] || parts[0].length > 64) return false;
         const labels = parts[1].split(".");
@@ -36,10 +33,9 @@
         if (field.disabled || field.type === "hidden" || ["submit", "button", "reset"].includes(field.type)) return;
 
         let message = "";
-        const value = (field.value || "");
-
-        if (isNameField(field) && value.trim() && !validName(value)) {
-            message = "Enter a valid full name. Use letters, with single spaces, apostrophes or hyphens between names.";
+        const value = field.value || "";
+        if (isNameField(field) && value.length && !validName(value)) {
+            message = "Enter a valid full name using letters. Spaces, apostrophes and hyphens are allowed between names.";
         } else if (field.type === "email" && value && !validCompleteEmail(value)) {
             message = "Enter a complete email address, for example name@gmail.com.";
         }
