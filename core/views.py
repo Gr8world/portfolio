@@ -17,7 +17,7 @@ from django.db import models
 
 logger = logging.getLogger(__name__)
 
-from .forms import PublicTestimonialForm
+from .forms import ContactForm, PublicTestimonialForm
 from .models import (
     AboutPageContent,
     BlogPost,
@@ -406,34 +406,27 @@ def contact(request):
     contact_page = ContactPageContent.load()
 
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        email = request.POST.get("email", "").strip()
-        message_text = request.POST.get("message", "").strip()
-        phone = request.POST.get("phone", "").strip()
-        subject_text = request.POST.get("subject", "").strip()
-
-        if not name or not email or not message_text:
-            messages.error(
-                request,
-                "Name, email, and message are required.",
-                extra_tags="contact",
-            )
+        form = ContactForm(request.POST)
+        if not form.is_valid():
+            for field_errors in form.errors.values():
+                for error in field_errors:
+                    messages.error(request, error, extra_tags="contact")
             return redirect(f"{reverse('contact')}#contact-form")
 
-        # Save first: enquiries remain in the dashboard if SMTP is unavailable.
+        cleaned = form.cleaned_data
         contact_message = ContactMessage.objects.create(
-            name=name,
-            email=email,
-            phone=phone,
-            subject=subject_text,
-            message=message_text,
+            name=cleaned["name"],
+            email=cleaned["email"],
+            phone=cleaned["phone"],
+            subject=cleaned["subject"],
+            message=cleaned["message"],
         )
 
         _send_contact_notification(contact_message)
 
         next_url = request.POST.get("next", "").strip()
         messages.success(request, contact_page.success_message, extra_tags="contact")
-        if next_url.startswith("/"):
+        if next_url.startswith("/") and not next_url.startswith("//"):
             return redirect(next_url)
         return redirect(f"{reverse('contact')}#contact-form")
 
