@@ -17,7 +17,7 @@ from django.db import models
 
 logger = logging.getLogger(__name__)
 
-from .forms import ContactForm, PublicTestimonialForm
+from .forms import CareerApplicationForm, ContactForm, PublicTestimonialForm
 from .models import (
     AboutPageContent,
     BlogPost,
@@ -137,22 +137,30 @@ def careers(request):
 def career_apply(request):
     if request.method != "POST":
         return redirect("careers")
-    opening_id = request.POST.get("opening")
-    opening = CareerOpening.objects.filter(pk=opening_id, is_active=True).first() if opening_id else None
-    full_name = request.POST.get("full_name", "").strip()
-    email = request.POST.get("email", "").strip()
-    phone = request.POST.get("phone", "").strip()
-    cover_letter = request.POST.get("cover_letter", "").strip()
-    resume = request.FILES.get("resume")
-    if not full_name or not email or not resume:
-        messages.error(request, CareerPageContent.load().required_error)
+
+    form = CareerApplicationForm(request.POST, request.FILES)
+    if not form.is_valid():
+        for field_errors in form.errors.values():
+            for error in field_errors:
+                messages.error(request, error)
         return redirect("careers")
-    if resume.size > 5 * 1024 * 1024 or not resume.name.lower().endswith((".pdf", ".doc", ".docx")):
-        messages.error(request, CareerPageContent.load().resume_error)
-        return redirect("careers")
+
+    opening_id = request.POST.get("opening", "").strip()
+    opening = None
+    if opening_id:
+        opening = CareerOpening.objects.filter(pk=opening_id, is_active=True).first()
+        if opening is None:
+            messages.error(request, "The selected job opening is no longer available.")
+            return redirect("careers")
+
+    cleaned = form.cleaned_data
     CareerApplication.objects.create(
-        opening=opening, full_name=full_name, email=email, phone=phone,
-        cover_letter=cover_letter, resume=resume,
+        opening=opening,
+        full_name=cleaned["full_name"],
+        email=cleaned["email"],
+        phone=cleaned["phone"],
+        cover_letter=cleaned["cover_letter"],
+        resume=cleaned["resume"],
     )
     messages.success(request, CareerPageContent.load().success_message)
     return redirect("careers")
