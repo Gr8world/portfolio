@@ -193,13 +193,30 @@ class ContactForm(forms.Form):
         import pycountry
 
         choices = [("", "Select country")]
+        self.phone_country_data = []
         for region in phonenumbers.SUPPORTED_REGIONS:
             country = pycountry.countries.get(alpha_2=region)
             calling_code = phonenumbers.country_code_for_region(region)
             if country and calling_code:
                 flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
-                choices.append((f"{region}|{calling_code}", f"{flag} +{calling_code} · {country.name}"))
+                value = f"{region}|{calling_code}"
+                label = f"{flag} +{calling_code} · {country.name}"
+                choices.append((value, label))
+                example = phonenumbers.example_number_for_type(
+                    region, phonenumbers.PhoneNumberType.MOBILE
+                )
+                example_number = (
+                    phonenumbers.national_significant_number(example)
+                    if example else ""
+                )
+                self.phone_country_data.append({
+                    "value": value,
+                    "label": label,
+                    "example": example_number,
+                    "region": region,
+                })
         choices[1:] = sorted(choices[1:], key=lambda item: item[1].casefold())
+        self.phone_country_data.sort(key=lambda item: item["label"].casefold())
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
             self.initial.setdefault("phone_country", "IN|91")
