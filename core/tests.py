@@ -87,7 +87,8 @@ class WebsiteFormValidationTests(TestCase):
         form = ContactForm(data={
             "name": "Test Visitor",
             "email": "visitor@gmail.com",
-            "phone": "+91 9876543210",
+            "phone_country": "IN|91",
+            "phone": "9876543210",
             "subject": "Website enquiry",
             "message": "Please contact me about a project.",
         })
@@ -153,6 +154,7 @@ class WebsiteFormValidationTests(TestCase):
         form = ContactForm(data={
             "name": "Test Visitor",
             "email": "visitor@gmail.com",
+            "phone_country": "IN|91",
             "phone": "1234567890123456",
             "subject": "",
             "message": "Please contact me about a project.",
