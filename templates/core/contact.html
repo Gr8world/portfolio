@@ -184,18 +184,18 @@
    if(type && !["MOBILE","FIXED_LINE_OR_MOBILE"].includes(type)){const msg="Please enter a mobile number for the selected country, not a landline.";setPhoneError(msg);phone.setCustomValidity(msg);return false;}
    setPhoneError("");phone.setCustomValidity("");return true;
   }
-  function applyCountry(o){
+  function applyCountry(o, clearValue=true){
    activeCountry=o;hidden.value=o.dataset.value;
    const chars=Array.from(o.dataset.label.trim()), flag=chars.slice(0,2).join(""), code=(o.dataset.label.match(/\+[0-9]+/)||[""])[0];
    current.textContent=(flag+" "+code).trim();
    options.forEach(item=>{item.setAttribute("aria-selected",item===o?"true":"false");item.style.background=item===o?"#fffbeb":"#fff";});
    const example=o.dataset.example||"", countryName=o.dataset.label.split("·").pop().trim();
-   phone.value="";phone.maxLength=15;phone.placeholder=example?"e.g. "+example:"Mobile number";
+   if(clearValue) phone.value="";phone.maxLength=15;phone.placeholder=example?"e.g. "+example:"Mobile number";
    if(hint)hint.textContent=example?"Example for "+countryName+": "+example+". Enter the national number without the country code; country-specific length and prefix are checked automatically.":"Enter the national mobile number. Length and valid prefixes are checked for the selected country.";
    setPhoneError("");phone.setCustomValidity("");closeMenu();
   }
   options.forEach(o=>o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();applyCountry(o);}));
-  applyCountry(activeCountry);
+  applyCountry(activeCountry,false);
   toggle.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(menu.style.display==="block")closeMenu();else{menu.style.display="block";toggle.setAttribute("aria-expanded","true");search.value="";filterOptions("");search.focus();}});
   search.addEventListener("input",()=>filterOptions(search.value));
   phone.addEventListener("input",()=>{phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,15);touched=true;validatePhone(false);});
