@@ -291,11 +291,17 @@ class ContactForm(forms.Form):
     )
 
     def clean_email(self):
-        return validate_email_address(self.cleaned_data["email"])
+        value = self.cleaned_data.get("email", "")
+        if not value and not self.validation_settings.email_required:
+            return ""
+        return validate_email_address(value)
 
     def clean_name(self):
+        raw_value = self.cleaned_data.get("name", "")
+        if not raw_value and not self.validation_settings.name_required:
+            return ""
         value = _normalize_person_name(
-            self.cleaned_data.get("name", ""),
+            raw_value,
             "Please enter a valid name using letters only."
         )
         rules = self.validation_settings
