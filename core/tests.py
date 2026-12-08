@@ -64,3 +64,28 @@ class ContactNotificationTrackingTests(TestCase):
         self.enquiry.refresh_from_db()
         self.assertEqual(self.enquiry.email_status, "sending")
         self.assertEqual(self.enquiry.email_attempts, 0)
+
+
+    @override_settings(
+        CONTACT_NOTIFICATION_EMAILS="contact@arbeox.in,imam@arbeox.in",
+        BREVO_API_KEY="test-brevo-key",
+        CONTACT_NOTIFICATION_SENDER_MAP={
+            "contact@arbeox.in": "shoaib@arbeox.in",
+            "imam@arbeox.in": "imam@arbeox.in",
+        },
+    )
+    @patch("core.views.EmailMultiAlternatives")
+    def test_brevo_sends_each_inbox_with_its_own_sender_and_visitor_reply_to(self, email_class):
+        sent = _send_contact_notification(self.enquiry)
+
+        self.assertTrue(sent)
+        self.assertEqual(email_class.call_count, 2)
+        first = email_class.call_args_list[0].kwargs
+        second = email_class.call_args_list[1].kwargs
+        self.assertEqual(first["from_email"], "shoaib@arbeox.in")
+        self.assertEqual(first["to"], ["contact@arbeox.in"])
+        self.assertEqual(first["reply_to"], ["visitor@example.com"])
+        self.assertEqual(second["from_email"], "imam@arbeox.in")
+        self.assertEqual(second["to"], ["imam@arbeox.in"])
+        self.assertEqual(second["reply_to"], ["visitor@example.com"])
+        self.assertEqual(email_class.return_value.send.call_count, 2)
