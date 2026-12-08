@@ -4,6 +4,38 @@ from django.contrib.auth.forms import AuthenticationForm
 from .models import Testimonial
 
 
+
+class AdminValidationMixin:
+    """Shared server-side checks for dynamically generated dashboard forms."""
+    def clean(self):
+        cleaned_data = super().clean()
+        import re
+
+        for field_name, value in cleaned_data.items():
+            if value in (None, ""):
+                continue
+            field = self.fields.get(field_name)
+            if isinstance(field, forms.EmailField):
+                from django.core.exceptions import ValidationError
+                from django.core.validators import validate_email
+                try:
+                    validate_email(value)
+                    local_part, domain = value.rsplit("@", 1)
+                    labels = domain.split(".")
+                    if (not local_part or len(local_part) > 64 or len(labels) < 2
+                            or any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in labels)
+                            or len(labels[-1]) < 2 or not labels[-1].isalpha()):
+                        raise ValidationError("Enter a complete email address with a valid domain.")
+                except (ValidationError, ValueError):
+                    self.add_error(field_name, "Enter a complete, valid email address (e.g. name@gmail.com).")
+            elif "phone" in field_name.lower() or "mobile" in field_name.lower():
+                digits = re.sub(r"\\D", "", str(value))
+                if (not re.fullmatch(r"[+0-9().\\-\\s]{7,50}", str(value))
+                        or not 7 <= len(digits) <= 15):
+                    self.add_error(field_name, "Enter a valid phone number containing 7 to 15 digits.")
+        return cleaned_data
+
+
 class DashboardLoginForm(AuthenticationForm):
     username = forms.CharField(
         widget=forms.TextInput(
@@ -21,7 +53,7 @@ class DashboardLoginForm(AuthenticationForm):
         _apply_form_styles(self)
 
 
-class TestimonialDashboardForm(forms.ModelForm):
+class TestimonialDashboardForm(AdminValidationMixin, forms.ModelForm):
     class Meta:
         model = Testimonial
         exclude = ("rating",)
@@ -63,7 +95,7 @@ class PublicTestimonialForm(forms.ModelForm):
 
 
 def build_styled_modelform(model, fields="__all__"):
-    class BaseStyledModelForm(forms.ModelForm):
+    class BaseStyledModelForm(AdminValidationMixin, forms.ModelForm):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             _apply_form_styles(self)
