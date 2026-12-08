@@ -6,7 +6,15 @@
     document.head.appendChild(style);
 
     const NAME_FIELDS = /(^|[\\s_-])(name|full_name|first_name|last_name|contact_name|applicant_name)([\\s_-]|$)/i;
-    const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$/;
+    function validEmail(value) {
+        if (value.length > 254 || /\\s/.test(value)) return false;
+        const parts = value.split("@");
+        if (parts.length !== 2 || !parts[0] || parts[0].length > 64) return false;
+        const labels = parts[1].split(".");
+        if (labels.length < 2 || labels.some(label => !label || label.length > 63 || label.startsWith("-") || label.endsWith("-"))) return false;
+        return /^[A-Za-z]{2,}$/.test(labels[labels.length - 1]) &&
+            /^[A-Za-z0-9.!#$%&'*+/=?^_{}|~-]+$/.test(parts[0]);
+    }
 
     function isNameField(field) {
         return NAME_FIELDS.test((field.name || "") + " " + (field.id || ""));
@@ -37,7 +45,7 @@
         if (field.required && !value) return "This field is required.";
         if (!value) return "";
         if (isNameField(field) && !validName(value)) return "Enter a valid full name using letters. Spaces between names, apostrophes and hyphens are allowed.";
-        if (field.type === "email" && (value.length > 254 || !EMAIL_RE.test(value))) return "Enter a complete email address, for example name@company.com.";
+        if (field.type === "email" && !validEmail(value)) return "Enter a complete email address, for example name@company.com.";
         if (field.minLength > 0 && value.length < field.minLength) return "Enter at least " + field.minLength + " characters.";
         if (field.maxLength > 0 && value.length > field.maxLength) return "Use no more than " + field.maxLength + " characters.";
         if (field.type === "url" && !/^https?:\\/\\//i.test(value)) return "Enter a complete URL beginning with https:// or http://.";
@@ -67,6 +75,13 @@
         const error = messageFor(field);
         if (field.id === "phone") {
             // The country-aware phone widget owns its dedicated inline message.
+            const phoneError = document.getElementById("phone-live-error");
+            if (phoneError) {
+                phoneError.textContent = error;
+                phoneError.hidden = !error;
+            }
+            field.classList.toggle("live-field-invalid", !!error);
+            field.setAttribute("aria-invalid", error ? "true" : "false");
             return !error;
         }
         if (!value && !field.required) {
