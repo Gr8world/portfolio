@@ -214,8 +214,53 @@ class ContactForm(forms.Form):
             "invalid": "Please enter a valid email address.",
         },
     )
-    phone = forms.CharField(max_length=20, required=False, strip=True)
+    phone_country = forms.ChoiceField(choices=(), required=False, label="Country")
+    phone = forms.CharField(max_length=25, required=False, strip=True)
     subject = forms.CharField(max_length=300, required=False, strip=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        import phonenumbers
+        import pycountry
+
+        choices = [("", "Select country")]
+        for region in phonenumbers.SUPPORTED_REGIONS:
+            country = pycountry.countries.get(alpha_2=region)
+            calling_code = phonenumbers.country_code_for_region(region)
+            if country and calling_code:
+                choices.append((f"{region}|{calling_code}", f"{country.name} (+{calling_code})"))
+        choices[1:] = sorted(choices[1:], key=lambda item: item[1].casefold())
+        self.fields["phone_country"].choices = choices
+        if not self.is_bound:
+            self.initial.setdefault("phone_country", "IN|91")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        raw_phone = cleaned_data.get("phone", "")
+        selected_country = cleaned_data.get("phone_country", "")
+        if not raw_phone:
+            cleaned_data["phone"] = ""
+            return cleaned_data
+        if not selected_country:
+            self.add_error("phone_country", "Please select your country.")
+            return cleaned_data
+
+        import re
+        import phonenumbers
+        region, calling_code = selected_country.split("|", 1)
+        if not re.fullmatch(r"[0-9().\\-\\s]{5,25}", raw_phone):
+            self.add_error("phone", "Use digits only; spaces, brackets and hyphens are allowed.")
+            return cleaned_data
+        try:
+            parsed = phonenumbers.parse(raw_phone, region)
+        except phonenumbers.NumberParseException:
+            self.add_error("phone", "Enter a valid phone number for the selected country.")
+            return cleaned_data
+        if parsed.country_code != int(calling_code) or not phonenumbers.is_valid_number_for_region(parsed, region):
+            self.add_error("phone", "This number is not valid for the selected country.")
+            return cleaned_data
+        cleaned_data["phone"] = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+        return cleaned_data
     message = forms.CharField(
         min_length=10,
         max_length=10000,
