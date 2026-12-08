@@ -6,6 +6,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
@@ -324,7 +325,8 @@ COLLECTION_CONFIGS = {
             {"field": "name", "label": "Name"},
             {"field": "email", "label": "Email"},
             {"field": "subject", "label": "Subject"},
-            {"field": "is_read", "label": "Read"},
+            {"field": "status", "label": "Enquiry Status"},
+            {"field": "email_status", "label": "Email Notification"},
             {"field": "created_at", "label": "Received"},
         ],
         "allow_create": False,
@@ -503,6 +505,8 @@ def collection_create(request, key):
 @dashboard_required
 def collection_edit(request, key, pk):
     config = _get_collection_config(key)
+    if key == "contact-messages":
+        return redirect("dashboard_contact_message_detail", pk=pk)
     item = get_object_or_404(config["model"], pk=pk)
     form = config["form"](request.POST or None, request.FILES or None, instance=item)
 
@@ -523,6 +527,75 @@ def collection_edit(request, key, pk):
         }
     )
     return render(request, "dashboard/form.html", context)
+
+
+
+@dashboard_required
+def contact_message_detail(request, pk):
+    item = get_object_or_404(ContactMessage, pk=pk)
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action == "reply":
+            reply_message = request.POST.get("reply_message", "").strip()
+            reply_method = request.POST.get("reply_method", "").strip()
+            valid_methods = {choice[0] for choice in ContactMessage.REPLY_METHOD_CHOICES}
+            if not reply_message or reply_method not in valid_methods:
+                messages.error(request, "Reply details and a valid reply method are required.")
+            else:
+                item.reply_message = reply_message
+                item.reply_method = reply_method
+                item.reply_notes = request.POST.get("reply_notes", "").strip()
+                item.status = "replied"
+                item.replied_at = timezone.now()
+                item.replied_by = request.user
+                item.is_read = True
+                if not item.read_at:
+                    item.read_at = timezone.now()
+                    item.read_by = request.user
+                item.save(update_fields=["reply_message", "reply_method", "reply_notes", "status", "replied_at", "replied_by", "is_read", "read_at", "read_by"])
+                messages.success(request, "Enquiry marked as Replied. Email notification status was not changed.")
+        elif action == "status":
+            status = request.POST.get("status", "")
+            valid_statuses = {choice[0] for choice in ContactMessage.ENQUIRY_STATUS_CHOICES}
+            if status not in valid_statuses:
+                messages.error(request, "Please select a valid enquiry status.")
+            elif status == "replied" and not item.replied_at:
+                messages.error(request, "Use the reply form to mark an enquiry as Replied.")
+            else:
+                item.status = status
+                item.save(update_fields=["status"])
+                messages.success(request, "Enquiry status updated.")
+        elif action == "retry_email":
+            from .views import _send_contact_notification
+            if item.email_status == "sending":
+                messages.warning(request, "A notification attempt is marked as Sending. Check logs before retrying.")
+            elif item.email_status == "sent":
+                messages.info(request, "Notification is already marked Sent; no duplicate email was sent.")
+            else:
+                sent = _send_contact_notification(item)
+                if sent:
+                    messages.success(request, "Zoho notification sent successfully.")
+                else:
+                    messages.error(request, "Zoho notification failed. The enquiry is still saved; see the email error below.")
+        else:
+            messages.error(request, "Unknown action.")
+        return redirect("dashboard_contact_message_detail", pk=pk)
+
+    if item.status == "new":
+        item.status = "read"
+        item.is_read = True
+        item.read_at = timezone.now()
+        item.read_by = request.user
+        item.save(update_fields=["status", "is_read", "read_at", "read_by"])
+
+    context = _dashboard_context("contact-messages", "Contact Enquiry")
+    context.update({
+        "section_label": "Contact Enquiry",
+        "section_description": "Review the visitor's message, manage its lifecycle, and inspect Zoho notification delivery separately.",
+        "item": item,
+        "back_url": reverse("dashboard_collection_list", kwargs={"key": "contact-messages"}),
+    })
+    return render(request, "dashboard/contact_message_detail.html", context)
 
 
 @dashboard_required
