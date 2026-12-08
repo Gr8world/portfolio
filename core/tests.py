@@ -159,3 +159,20 @@ class WebsiteFormValidationTests(TestCase):
         })
         self.assertFalse(form.is_valid())
         self.assertIn("phone", form.errors)
+
+    def test_contact_form_normalizes_indian_number_with_country_selector(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"IN|91","phone":"9876543210","subject":"","message":"Please contact me about a project."})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["phone"], "+919876543210")
+
+    def test_contact_form_rejects_number_for_wrong_selected_country(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"US|1","phone":"9876543210","subject":"","message":"Please contact me about a project."})
+        self.assertFalse(form.is_valid())
+        self.assertIn("phone", form.errors)
+
+    def test_contact_form_allows_optional_blank_phone(self):
+        from .forms import ContactForm
+        form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"","phone":"","subject":"","message":"Please contact me about a project."})
+        self.assertTrue(form.is_valid(), form.errors)
