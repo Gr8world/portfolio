@@ -12,7 +12,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone\nfrom django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.db import models
 
 logger = logging.getLogger(__name__)
