@@ -1,4 +1,5 @@
-from django.db import models\nfrom django.conf import settings
+from django.db import models
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.utils.text import slugify
@@ -87,7 +88,8 @@ class Service(models.Model):
 
     @property
     def technologies_list(self):
-        return [item.strip() for item in self.technologies.replace("\\n", ",").split(",") if item.strip()]
+        return [item.strip() for item in self.technologies.replace("\
+", ",").split(",") if item.strip()]
 
     @property
     def faq_items(self):
