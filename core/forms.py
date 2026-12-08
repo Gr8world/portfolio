@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 import unicodedata
 
-from .models import Testimonial
+from .models import Testimonial, ContactFormValidationSettings
 from .services.validation import (
     validate_email_address, validate_phone_number, validate_safe_url,
     validate_image_upload, validate_resume_upload,
@@ -206,6 +206,29 @@ class ContactForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.validation_settings = ContactFormValidationSettings.load()
+        rules = self.validation_settings
+        self.fields["name"].required = rules.name_required
+        self.fields["name"].min_length = rules.name_min_length
+        self.fields["name"].max_length = rules.name_max_length
+        self.fields["email"].required = rules.email_required
+        self.fields["phone"].required = rules.phone_required
+        self.fields["subject"].required = rules.subject_required
+        self.fields["subject"].max_length = rules.subject_max_length
+        self.fields["message"].required = rules.message_required
+        self.fields["message"].min_length = rules.message_min_length
+        self.fields["message"].max_length = rules.message_max_length
+        for field_name in ("name", "email", "phone", "subject", "message"):
+            field = self.fields[field_name]
+            field.widget.attrs["data-live-validate"] = "true"
+            if field.required:
+                field.widget.attrs["required"] = "required"
+            else:
+                field.widget.attrs.pop("required", None)
+            if getattr(field, "min_length", None):
+                field.widget.attrs["minlength"] = field.min_length
+            if getattr(field, "max_length", None):
+                field.widget.attrs["maxlength"] = field.max_length
         import phonenumbers
         import pycountry
 
@@ -271,9 +294,20 @@ class ContactForm(forms.Form):
         return validate_email_address(self.cleaned_data["email"])
 
     def clean_name(self):
-        return _normalize_person_name(
-            self.cleaned_data["name"], "Please enter a valid name using letters only."
+        value = _normalize_person_name(
+            self.cleaned_data.get("name", ""),
+            "Please enter a valid name using letters only."
         )
+        rules = self.validation_settings
+        if len(value) < rules.name_min_length:
+            raise forms.ValidationError(
+                f"Name must contain at least {rules.name_min_length} characters."
+            )
+        if len(value) > rules.name_max_length:
+            raise forms.ValidationError(
+                f"Name cannot exceed {rules.name_max_length} characters."
+            )
+        return value
 
     def clean_phone(self):
         value = self.cleaned_data.get("phone", "")
@@ -288,9 +322,18 @@ class ContactForm(forms.Form):
         return " ".join(self.cleaned_data.get("subject", "").split())
 
     def clean_message(self):
-        value = self.cleaned_data["message"].strip()
-        if len(value) < 10:
-            raise forms.ValidationError("Message must contain at least 10 characters.")
+        value = self.cleaned_data.get("message", "").strip()
+        rules = self.validation_settings
+        if rules.message_required and not value:
+            raise forms.ValidationError("Please enter your message.")
+        if value and len(value) < rules.message_min_length:
+            raise forms.ValidationError(
+                f"Message must contain at least {rules.message_min_length} characters."
+            )
+        if len(value) > rules.message_max_length:
+            raise forms.ValidationError(
+                f"Message cannot exceed {rules.message_max_length} characters."
+            )
         return value
 
 
