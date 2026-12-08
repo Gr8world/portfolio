@@ -64,3 +64,85 @@ class ContactNotificationTrackingTests(TestCase):
         self.enquiry.refresh_from_db()
         self.assertEqual(self.enquiry.email_status, "sending")
         self.assertEqual(self.enquiry.email_attempts, 0)
+
+
+class WebsiteFormValidationTests(TestCase):
+    def test_contact_form_rejects_incomplete_email_domains(self):
+        from .forms import ContactForm
+
+        for email in ("visitor@gmail", "visitor@", "@gmail.com", "visitor@gmail.c"):
+            form = ContactForm(data={
+                "name": "Test Visitor",
+                "email": email,
+                "phone": "",
+                "subject": "Website enquiry",
+                "message": "Please contact me about a project.",
+            })
+            self.assertFalse(form.is_valid(), email)
+            self.assertIn("email", form.errors)
+
+    def test_contact_form_accepts_complete_email_and_valid_data(self):
+        from .forms import ContactForm
+
+        form = ContactForm(data={
+            "name": "Test Visitor",
+            "email": "visitor@gmail.com",
+            "phone": "+91 9876543210",
+            "subject": "Website enquiry",
+            "message": "Please contact me about a project.",
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_contact_post_does_not_save_invalid_email(self):
+        response = self.client.post("/contact/", {
+            "name": "Test Visitor",
+            "email": "visitor@gmail",
+            "phone": "",
+            "subject": "Test",
+            "message": "This message should not be saved.",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+    def test_testimonial_rejects_too_short_review(self):
+        from .forms import PublicTestimonialForm
+
+        form = PublicTestimonialForm(data={
+            "name": "Test Visitor",
+            "position": "Developer",
+            "company": "",
+            "message": "Short",
+            "rating": "5",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("message", form.errors)
+
+    def test_career_application_rejects_incomplete_email(self):
+        from .forms import CareerApplicationForm
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        form = CareerApplicationForm(data={
+            "full_name": "Test Candidate",
+            "email": "candidate@gmail",
+            "phone": "",
+            "cover_letter": "",
+        }, files={
+            "resume": SimpleUploadedFile("resume.pdf", b"%PDF-1.7 test content", content_type="application/pdf")
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
+
+    def test_career_application_rejects_fake_pdf_signature(self):
+        from .forms import CareerApplicationForm
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        form = CareerApplicationForm(data={
+            "full_name": "Test Candidate",
+            "email": "candidate@gmail.com",
+            "phone": "",
+            "cover_letter": "",
+        }, files={
+            "resume": SimpleUploadedFile("resume.pdf", b"this is not a PDF", content_type="application/pdf")
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("resume", form.errors)
