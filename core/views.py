@@ -243,12 +243,18 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
 def _send_contact_notification(contact_message):
     """Persist notification state independently from the enquiry lifecycle."""
     now = timezone.now()
-    ContactMessage.objects.filter(pk=contact_message.pk).update(
+    claimed = ContactMessage.objects.filter(
+        pk=contact_message.pk,
+        email_status__in=("pending", "failed"),
+    ).update(
         email_status="sending",
         email_attempts=models.F("email_attempts") + 1,
         last_email_attempt_at=now,
         email_error="",
     )
+    if not claimed:
+        # Prevent simultaneous admin retries from dispatching duplicate messages.
+        return False
     contact_message.refresh_from_db()
     recipients = [
         address.strip()
