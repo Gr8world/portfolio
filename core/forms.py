@@ -117,7 +117,31 @@ class PublicTestimonialForm(AdminValidationMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["rating"].help_text = "Choose a rating from 1 to 5."
         self.fields["photo"].required = False
+        self.fields["name"].min_length = 2
+        self.fields["position"].min_length = 2
+        self.fields["message"].min_length = 10
+        self.fields["message"].max_length = 3000
         _apply_form_styles(self)
+
+    def clean_name(self):
+        value = " ".join(self.cleaned_data["name"].split())
+        if len(value) < 2 or not any(character.isalpha() for character in value):
+            raise forms.ValidationError("Enter a valid name with at least 2 characters.")
+        return value
+
+    def clean_position(self):
+        value = " ".join(self.cleaned_data["position"].split())
+        if len(value) < 2:
+            raise forms.ValidationError("Position must contain at least 2 characters.")
+        return value
+
+    def clean_message(self):
+        value = self.cleaned_data["message"].strip()
+        if len(value) < 10:
+            raise forms.ValidationError("Review must contain at least 10 characters.")
+        if len(value) > 3000:
+            raise forms.ValidationError("Review cannot exceed 3000 characters.")
+        return value
 
 
 def build_styled_modelform(model, fields="__all__"):
@@ -196,6 +220,7 @@ class ContactForm(forms.Form):
     subject = forms.CharField(max_length=300, required=False, strip=True)
     message = forms.CharField(
         min_length=10,
+        max_length=10000,
         strip=True,
         error_messages={
             "required": "Please enter your message.",
