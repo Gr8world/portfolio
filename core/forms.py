@@ -328,7 +328,7 @@ class CareerApplicationForm(forms.Form):
         resume.seek(0)
         valid_pdf = signature.startswith(b"%PDF-")
         valid_doc = signature.startswith(bytes.fromhex("D0CF11E0A1B11AE1"))
-        valid_docx = signature.startswith(b"PK\\x03\\x04")
+        valid_docx = signature.startswith(b"PK\x03\x04")
         if not (valid_pdf or valid_doc or valid_docx):
             raise forms.ValidationError("The file content does not match a supported PDF, DOC or DOCX document.")
         if valid_docx:
