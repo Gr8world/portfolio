@@ -63,6 +63,7 @@
     function initForm(form) {
         if (form.dataset.liveValidationReady === "1") return;
         form.dataset.liveValidationReady = "1";
+        form.noValidate = true;
         form.querySelectorAll("input, textarea, select").forEach(field => {
             if (field.type === "hidden" || ["submit", "button", "reset"].includes(field.type)) return;
             field.addEventListener("input", () => { field.dataset.liveTouched = "1"; validate(field, false); });
