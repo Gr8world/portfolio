@@ -332,7 +332,7 @@ def _send_contact_notification(contact_message):
         f"New website enquiry: {contact_message.subject}"
         if contact_message.subject else f"New website enquiry from {contact_message.name}"
     )
-    message_text = html.escape(contact_message.message or "").replace("\\r\\n", "\\n").replace("\\r", "\\n").replace("\\n", "<br>")
+    message_text = html.escape(contact_message.message or "").replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>")
     details = [
         ("Name", contact_message.name),
         ("Email", contact_message.email),
@@ -345,7 +345,7 @@ def _send_contact_notification(contact_message):
         f'<td style="padding:10px 12px;color:#0f172a;font-size:14px;border-bottom:1px solid #e2e8f0;">{html.escape(str(value))}</td></tr>'
         for label, value in details
     )
-    body = f\'\'\'
+    body = f'''
     <div style="margin:0;padding:28px 12px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
       <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
         <div style="padding:24px 28px;background:#0f172a;color:#ffffff;">
@@ -362,7 +362,7 @@ def _send_contact_notification(contact_message):
         </div>
       </div>
     </div>
-    \'\'\'
+    '''
     try:
         _send_zoho_mail_api(subject, body, recipients)
     except Exception as exc:
