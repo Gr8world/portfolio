@@ -196,3 +196,31 @@ class WebsiteFormValidationTests(TestCase):
         form = ContactForm(data={"name":"Test Visitor","email":"visitor@gmail.com","phone_country":"IN|91","phone":"9876543210","subject":"","message":"Please contact me about a project."})
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["phone"], "+919876543210")
+
+
+class SharedBackendValidationServiceTests(TestCase):
+    def test_email_service_rejects_missing_domain_suffix(self):
+        from django.core.exceptions import ValidationError
+        from .services.validation import validate_email_address
+        with self.assertRaises(ValidationError):
+            validate_email_address("visitor@gmail")
+
+    def test_email_service_normalizes_valid_address(self):
+        from .services.validation import validate_email_address
+        self.assertEqual(validate_email_address(" Visitor@Gmail.com "), "visitor@gmail.com")
+
+    def test_indian_phone_service_requires_valid_mobile_prefix(self):
+        from django.core.exceptions import ValidationError
+        from .services.validation import validate_phone_number
+        with self.assertRaises(ValidationError):
+            validate_phone_number("5876543210", region="IN", calling_code="91")
+
+    def test_indian_phone_service_returns_e164(self):
+        from .services.validation import validate_phone_number
+        self.assertEqual(validate_phone_number("9876543210", region="IN", calling_code="91"), "+919876543210")
+
+    def test_generic_phone_service_rejects_more_than_15_digits(self):
+        from django.core.exceptions import ValidationError
+        from .services.validation import validate_phone_number
+        with self.assertRaises(ValidationError):
+            validate_phone_number("1234567890123456")
