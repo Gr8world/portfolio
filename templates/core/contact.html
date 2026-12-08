@@ -176,7 +176,7 @@
    if(!digits){setPhoneError("");phone.setCustomValidity("");return true;}
    if(!activeCountry){setPhoneError("Please select your country.");return false;}
    const region=activeCountry.dataset.region, lib=window.libphonenumber;
-   if(!lib || typeof lib.parsePhoneNumberFromString!=="function"){const msg="Live phone validation is temporarily unavailable. Please check the number and try again.";setPhoneError(msg);phone.setCustomValidity(msg);return false;}
+   if(!lib || typeof lib.parsePhoneNumberFromString!=="function"){setPhoneError("");phone.setCustomValidity("");if(hint)hint.textContent="Live phone checks are temporarily unavailable. The server will validate this number when you submit.";return true;}
    if(digits.length<4){const msg=showIncomplete?"Please enter the complete mobile number.":"";setPhoneError(msg);phone.setCustomValidity(msg);return !showIncomplete;}
    const parsed=lib.parsePhoneNumberFromString(digits,region);
    if(!parsed || !parsed.isValid()){const msg="This number is not valid for "+activeCountry.dataset.label.split("·").pop().trim()+". Check its length and starting digits.";setPhoneError(msg);phone.setCustomValidity(msg);return false;}
