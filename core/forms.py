@@ -39,8 +39,8 @@ class AdminValidationMixin:
                 except ValueError:
                     self.add_error(field_name, "Enter a valid http:// or https:// URL.")
             elif "phone" in field_name.lower() or "mobile" in field_name.lower():
-                digits = re.sub(r"\\D", "", str(value))
-                if (not re.fullmatch(r"[+0-9().\\-\\s]{7,50}", str(value))
+                digits = re.sub(r"\D", "", str(value))
+                if (not re.fullmatch(r"[+0-9().\-\s]{7,50}", str(value))
                         or not 7 <= len(digits) <= 15):
                     self.add_error(field_name, "Enter a valid phone number containing 7 to 15 digits.")
             if isinstance(field, forms.ImageField):
