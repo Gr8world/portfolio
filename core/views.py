@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone\nfrom django.utils.http import url_has_allowed_host_and_scheme
 from django.db import models
 
 logger = logging.getLogger(__name__)
@@ -434,7 +434,7 @@ def contact(request):
 
         next_url = request.POST.get("next", "").strip()
         messages.success(request, contact_page.success_message, extra_tags="contact")
-        if next_url.startswith("/") and not next_url.startswith("//"):
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
         return redirect(f"{reverse('contact')}#contact-form")
 
@@ -472,12 +472,11 @@ def submit_testimonial(request):
             extra_tags="testimonial",
         )
     else:
-        messages.error(
-            request,
-            "Please fill all required testimonial fields correctly.",
-            extra_tags="testimonial",
-        )
+        for field_name, field_errors in form.errors.items():
+            label = form.fields[field_name].label or field_name.replace("_", " ").title()
+            for error in field_errors:
+                messages.error(request, f"{label}: {error}", extra_tags="testimonial")
 
-    if next_url.startswith("/"):
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
     return redirect("home")
