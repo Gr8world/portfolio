@@ -186,3 +186,56 @@ class ContactForm(forms.Form):
         if len(value) < 10:
             raise forms.ValidationError("Message must contain at least 10 characters.")
         return value
+
+
+
+class CareerApplicationForm(forms.Form):
+    """Validate public job applications before any uploaded file is stored."""
+    full_name = forms.CharField(min_length=2, max_length=160, strip=True)
+    email = forms.EmailField(max_length=254, strip=True)
+    phone = forms.CharField(max_length=30, required=False, strip=True)
+    cover_letter = forms.CharField(max_length=5000, required=False, strip=True)
+    resume = forms.FileField()
+
+    def clean_full_name(self):
+        value = " ".join(self.cleaned_data["full_name"].split())
+        if not any(character.isalpha() for character in value):
+            raise forms.ValidationError("Please enter a valid full name.")
+        return value
+
+    def clean_email(self):
+        from django.core.exceptions import ValidationError
+        from django.core.validators import validate_email
+
+        value = self.cleaned_data["email"].strip().lower()
+        try:
+            validate_email(value)
+        except ValidationError:
+            raise forms.ValidationError("Enter a complete, valid email address.")
+        local_part, domain = value.rsplit("@", 1)
+        labels = domain.split(".")
+        if (not local_part or len(local_part) > 64 or len(labels) < 2
+                or any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in labels)
+                or len(labels[-1]) < 2 or not labels[-1].isalpha()):
+            raise forms.ValidationError("Enter a complete email address with a valid domain, such as name@gmail.com.")
+        return value
+
+    def clean_phone(self):
+        import re
+        value = self.cleaned_data.get("phone", "")
+        if value:
+            digits = re.sub(r"\\D", "", value)
+            if not re.fullmatch(r"[+0-9().\\-\\s]{7,30}", value) or not 7 <= len(digits) <= 15:
+                raise forms.ValidationError("Enter a valid phone number containing 7 to 15 digits.")
+        return value
+
+    def clean_resume(self):
+        resume = self.cleaned_data["resume"]
+        allowed_extensions = (".pdf", ".doc", ".docx")
+        if not resume.name.lower().endswith(allowed_extensions):
+            raise forms.ValidationError("Resume must be a PDF, DOC or DOCX file.")
+        if resume.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("Resume must be 5 MB or smaller.")
+        if resume.size == 0:
+            raise forms.ValidationError("The uploaded resume is empty.")
+        return resume
