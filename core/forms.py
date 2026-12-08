@@ -257,8 +257,9 @@ class ContactForm(forms.Form):
         value = self.cleaned_data.get("phone", "")
         if value:
             import re
-            if not re.fullmatch(r"[+0-9().\-\s]{7,20}", value) or len(re.sub(r"\D", "", value)) < 7:
-                raise forms.ValidationError("Please enter a valid phone number (at least 7 digits).")
+            digits = re.sub(r"\D", "", value)
+            if not re.fullmatch(r"[+0-9().\-\s]{7,20}", value) or not 7 <= len(digits) <= 15:
+                raise forms.ValidationError("Please enter a valid phone number containing 7 to 15 digits.")
         return value
 
     def clean_subject(self):
