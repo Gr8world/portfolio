@@ -260,6 +260,10 @@ class ContactForm(forms.Form):
         if parsed.country_code != int(calling_code) or not phonenumbers.is_valid_number_for_region(parsed, region):
             self.add_error("phone", "This number is not valid for the selected country.")
             return cleaned_data
+        number_type = phonenumbers.number_type(parsed)
+        if number_type not in (phonenumbers.PhoneNumberType.MOBILE, phonenumbers.PhoneNumberType.FIXED_LINE_OR_MOBILE):
+            self.add_error("phone", "Please enter a mobile number for the selected country, not a landline.")
+            return cleaned_data
         if region == "IN":
             national_number = str(parsed.national_number)
             if len(national_number) != 10 or national_number[0] not in "6789":
