@@ -112,7 +112,7 @@ if DATABASE_URL:
             "HOST": tmpPostgres.hostname,
             "PORT": tmpPostgres.port or "5432",
             "OPTIONS": {
-                "sslmode": "require",
+                "sslmode": os.getenv("DB_SSLMODE", "require"),
             },
         }
     }
