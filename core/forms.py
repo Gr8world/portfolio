@@ -6,18 +6,21 @@ from .models import Testimonial
 
 
 class AdminValidationMixin:
-    """Shared server-side checks for dynamically generated dashboard forms."""
+    """Shared server-side validation for dynamically generated dashboard forms."""
+    MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
     def clean(self):
         cleaned_data = super().clean()
         import re
+        from urllib.parse import urlsplit
+        from django.core.exceptions import ValidationError
+        from django.core.validators import validate_email
 
         for field_name, value in cleaned_data.items():
             if value in (None, ""):
                 continue
             field = self.fields.get(field_name)
             if isinstance(field, forms.EmailField):
-                from django.core.exceptions import ValidationError
-                from django.core.validators import validate_email
                 try:
                     validate_email(value)
                     local_part, domain = value.rsplit("@", 1)
@@ -28,11 +31,34 @@ class AdminValidationMixin:
                         raise ValidationError("Enter a complete email address with a valid domain.")
                 except (ValidationError, ValueError):
                     self.add_error(field_name, "Enter a complete, valid email address (e.g. name@gmail.com).")
+            elif isinstance(field, forms.URLField):
+                try:
+                    parsed = urlsplit(value)
+                    if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
+                        raise ValueError("Unsafe URL")
+                except ValueError:
+                    self.add_error(field_name, "Enter a valid http:// or https:// URL.")
             elif "phone" in field_name.lower() or "mobile" in field_name.lower():
-                digits = re.sub(r"\D", "", str(value))
-                if (not re.fullmatch(r"[+0-9().\-\s]{7,50}", str(value))
+                digits = re.sub(r"\\D", "", str(value))
+                if (not re.fullmatch(r"[+0-9().\\-\\s]{7,50}", str(value))
                         or not 7 <= len(digits) <= 15):
                     self.add_error(field_name, "Enter a valid phone number containing 7 to 15 digits.")
+            if isinstance(field, forms.ImageField):
+                if getattr(value, "size", 0) > self.MAX_IMAGE_SIZE:
+                    self.add_error(field_name, "Image must be 5 MB or smaller.")
+                elif getattr(value, "size", 0):
+                    try:
+                        from PIL import Image
+                        value.seek(0)
+                        with Image.open(value) as uploaded_image:
+                            uploaded_image.verify()
+                        value.seek(0)
+                    except Exception:
+                        self.add_error(field_name, "Upload a valid, uncorrupted image file.")
+                        try:
+                            value.seek(0)
+                        except Exception:
+                            pass
         return cleaned_data
 
 
@@ -63,7 +89,7 @@ class TestimonialDashboardForm(AdminValidationMixin, forms.ModelForm):
         _apply_form_styles(self)
 
 
-class PublicTestimonialForm(forms.ModelForm):
+class PublicTestimonialForm(AdminValidationMixin, forms.ModelForm):
     class Meta:
         model = Testimonial
         fields = ["name", "position", "company", "photo", "message", "rating"]
@@ -270,4 +296,26 @@ class CareerApplicationForm(forms.Form):
             raise forms.ValidationError("Resume must be 5 MB or smaller.")
         if resume.size == 0:
             raise forms.ValidationError("The uploaded resume is empty.")
+        if resume.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("Resume must be 5 MB or smaller.")
+
+        # Check the actual file signature; extensions alone can be spoofed.
+        import zipfile
+        resume.seek(0)
+        signature = resume.read(8)
+        resume.seek(0)
+        valid_pdf = signature.startswith(b"%PDF-")
+        valid_doc = signature.startswith(bytes.fromhex("D0CF11E0A1B11AE1"))
+        valid_docx = signature.startswith(b"PK\\x03\\x04")
+        if not (valid_pdf or valid_doc or valid_docx):
+            raise forms.ValidationError("The file content does not match a supported PDF, DOC or DOCX document.")
+        if valid_docx:
+            try:
+                with zipfile.ZipFile(resume) as archive:
+                    if "word/document.xml" not in archive.namelist():
+                        raise forms.ValidationError("Upload a valid DOCX document.")
+            except (zipfile.BadZipFile, OSError):
+                raise forms.ValidationError("Upload a valid DOCX document.")
+            finally:
+                resume.seek(0)
         return resume
