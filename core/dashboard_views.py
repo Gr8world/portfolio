@@ -6,7 +6,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone\nfrom datetime import timedelta
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
@@ -568,8 +568,14 @@ def contact_message_detail(request, pk):
         elif action == "retry_email":
             from .views import _send_contact_notification
             if item.email_status == "sending":
-                messages.warning(request, "A notification attempt is marked as Sending. Check logs before retrying.")
-            elif item.email_status == "sent":
+                stale_before = timezone.now() - timedelta(minutes=10)
+                if item.last_email_attempt_at and item.last_email_attempt_at < stale_before:
+                    ContactMessage.objects.filter(pk=item.pk, email_status="sending").update(email_status="failed", email_error="Previous attempt remained in Sending for over 10 minutes; retry was manually resumed.")
+                    item.refresh_from_db()
+                else:
+                    messages.warning(request, "A notification attempt is still in progress. Wait at least 10 minutes before retrying.")
+                    return redirect("dashboard_contact_message_detail", pk=pk)
+            if item.email_status == "sent":
                 messages.info(request, "Notification is already marked Sent; no duplicate email was sent.")
             else:
                 sent = _send_contact_notification(item)
