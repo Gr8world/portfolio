@@ -2,63 +2,32 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
 from .models import Testimonial
+from .services.validation import (
+    validate_email_address, validate_phone_number, validate_safe_url,
+    validate_image_upload, validate_resume_upload,
+)
 
 
 
 class AdminValidationMixin:
     """Shared server-side validation for dynamically generated dashboard forms."""
-    MAX_IMAGE_SIZE = 5 * 1024 * 1024
-
     def clean(self):
         cleaned_data = super().clean()
-        import re
-        from urllib.parse import urlsplit
-        from django.core.exceptions import ValidationError
-        from django.core.validators import validate_email
-
-        for field_name, value in cleaned_data.items():
+        for field_name, value in list(cleaned_data.items()):
             if value in (None, ""):
                 continue
             field = self.fields.get(field_name)
-            if isinstance(field, forms.EmailField):
-                try:
-                    validate_email(value)
-                    local_part, domain = value.rsplit("@", 1)
-                    labels = domain.split(".")
-                    if (not local_part or len(local_part) > 64 or len(labels) < 2
-                            or any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in labels)
-                            or len(labels[-1]) < 2 or not labels[-1].isalpha()):
-                        raise ValidationError("Enter a complete email address with a valid domain.")
-                except (ValidationError, ValueError):
-                    self.add_error(field_name, "Enter a complete, valid email address (e.g. name@gmail.com).")
-            elif isinstance(field, forms.URLField):
-                try:
-                    parsed = urlsplit(value)
-                    if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
-                        raise ValueError("Unsafe URL")
-                except ValueError:
-                    self.add_error(field_name, "Enter a valid http:// or https:// URL.")
-            elif "phone" in field_name.lower() or "mobile" in field_name.lower():
-                digits = re.sub(r"\D", "", str(value))
-                if (not re.fullmatch(r"[+0-9().\-\s]{7,50}", str(value))
-                        or not 7 <= len(digits) <= 15):
-                    self.add_error(field_name, "Enter a valid phone number containing 7 to 15 digits.")
-            if isinstance(field, forms.ImageField):
-                if getattr(value, "size", 0) > self.MAX_IMAGE_SIZE:
-                    self.add_error(field_name, "Image must be 5 MB or smaller.")
-                elif getattr(value, "size", 0):
-                    try:
-                        from PIL import Image
-                        value.seek(0)
-                        with Image.open(value) as uploaded_image:
-                            uploaded_image.verify()
-                        value.seek(0)
-                    except Exception:
-                        self.add_error(field_name, "Upload a valid, uncorrupted image file.")
-                        try:
-                            value.seek(0)
-                        except Exception:
-                            pass
+            try:
+                if isinstance(field, forms.EmailField):
+                    cleaned_data[field_name] = validate_email_address(value)
+                elif isinstance(field, forms.URLField):
+                    cleaned_data[field_name] = validate_safe_url(value)
+                elif "phone" in field_name.lower() or "mobile" in field_name.lower():
+                    cleaned_data[field_name] = validate_phone_number(value)
+                elif isinstance(field, forms.ImageField):
+                    cleaned_data[field_name] = validate_image_upload(value)
+            except forms.ValidationError as error:
+                self.add_error(field_name, error)
         return cleaned_data
 
 
@@ -245,32 +214,15 @@ class ContactForm(forms.Form):
         if not selected_country:
             self.add_error("phone_country", "Please select your country.")
             return cleaned_data
-
-        import re
-        import phonenumbers
         region, calling_code = selected_country.split("|", 1)
-        if not re.fullmatch(r"[0-9().\-\s]{5,25}", raw_phone):
-            self.add_error("phone", "Use digits only; spaces, brackets and hyphens are allowed.")
-            return cleaned_data
         try:
-            parsed = phonenumbers.parse(raw_phone, region)
-        except phonenumbers.NumberParseException:
-            self.add_error("phone", "Enter a valid phone number for the selected country.")
-            return cleaned_data
-        if parsed.country_code != int(calling_code) or not phonenumbers.is_valid_number_for_region(parsed, region):
-            self.add_error("phone", "This number is not valid for the selected country.")
-            return cleaned_data
-        number_type = phonenumbers.number_type(parsed)
-        if number_type not in (phonenumbers.PhoneNumberType.MOBILE, phonenumbers.PhoneNumberType.FIXED_LINE_OR_MOBILE):
-            self.add_error("phone", "Please enter a mobile number for the selected country, not a landline.")
-            return cleaned_data
-        if region == "IN":
-            national_number = str(parsed.national_number)
-            if len(national_number) != 10 or national_number[0] not in "6789":
-                self.add_error("phone", "Indian mobile numbers must be 10 digits and start with 6, 7, 8 or 9.")
-                return cleaned_data
-        cleaned_data["phone"] = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+            cleaned_data["phone"] = validate_phone_number(
+                raw_phone, region=region, calling_code=calling_code, mobile_only=True
+            )
+        except forms.ValidationError as error:
+            self.add_error("phone", error)
         return cleaned_data
+
     message = forms.CharField(
         min_length=10,
         max_length=10000,
@@ -282,23 +234,7 @@ class ContactForm(forms.Form):
     )
 
     def clean_email(self):
-        from django.core.validators import validate_email
-        from django.core.exceptions import ValidationError
-
-        value = self.cleaned_data['email'].strip().lower()
-        try:
-            validate_email(value)
-        except ValidationError:
-            raise forms.ValidationError('Enter a complete, valid email address.')
-        if '@' not in value:
-            raise forms.ValidationError('Enter a complete email address, such as name@gmail.com.')
-        local_part, domain = value.rsplit('@', 1)
-        labels = domain.split('.')
-        if (not local_part or len(local_part) > 64 or len(labels) < 2
-                or any(not label or len(label) > 63 or label.startswith('-') or label.endswith('-') for label in labels)
-                or len(labels[-1]) < 2 or not labels[-1].isalpha()):
-            raise forms.ValidationError('Enter a complete email address with a valid domain, such as name@gmail.com.')
-        return value
+        return validate_email_address(self.cleaned_data["email"])
 
     def clean_name(self):
         value = " ".join(self.cleaned_data["name"].split())
@@ -341,58 +277,10 @@ class CareerApplicationForm(forms.Form):
         return value
 
     def clean_email(self):
-        from django.core.exceptions import ValidationError
-        from django.core.validators import validate_email
-
-        value = self.cleaned_data["email"].strip().lower()
-        try:
-            validate_email(value)
-        except ValidationError:
-            raise forms.ValidationError("Enter a complete, valid email address.")
-        local_part, domain = value.rsplit("@", 1)
-        labels = domain.split(".")
-        if (not local_part or len(local_part) > 64 or len(labels) < 2
-                or any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in labels)
-                or len(labels[-1]) < 2 or not labels[-1].isalpha()):
-            raise forms.ValidationError("Enter a complete email address with a valid domain, such as name@gmail.com.")
-        return value
+        return validate_email_address(self.cleaned_data["email"])
 
     def clean_phone(self):
-        import re
-        value = self.cleaned_data.get("phone", "")
-        if value:
-            digits = re.sub(r"\D", "", value)
-            if not re.fullmatch(r"[+0-9().\-\s]{7,30}", value) or not 7 <= len(digits) <= 15:
-                raise forms.ValidationError("Enter a valid phone number containing 7 to 15 digits.")
-        return value
+        return validate_phone_number(self.cleaned_data.get("phone", ""))
 
     def clean_resume(self):
-        resume = self.cleaned_data["resume"]
-        allowed_extensions = (".pdf", ".doc", ".docx")
-        if not resume.name.lower().endswith(allowed_extensions):
-            raise forms.ValidationError("Resume must be a PDF, DOC or DOCX file.")
-        if resume.size == 0:
-            raise forms.ValidationError("The uploaded resume is empty.")
-        if resume.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Resume must be 5 MB or smaller.")
-
-        # Check the actual file signature; extensions alone can be spoofed.
-        import zipfile
-        resume.seek(0)
-        signature = resume.read(8)
-        resume.seek(0)
-        valid_pdf = signature.startswith(b"%PDF-")
-        valid_doc = signature.startswith(bytes.fromhex("D0CF11E0A1B11AE1"))
-        valid_docx = signature.startswith(b"PK\x03\x04")
-        if not (valid_pdf or valid_doc or valid_docx):
-            raise forms.ValidationError("The file content does not match a supported PDF, DOC or DOCX document.")
-        if valid_docx:
-            try:
-                with zipfile.ZipFile(resume) as archive:
-                    if "word/document.xml" not in archive.namelist():
-                        raise forms.ValidationError("Upload a valid DOCX document.")
-            except (zipfile.BadZipFile, OSError):
-                raise forms.ValidationError("Upload a valid DOCX document.")
-            finally:
-                resume.seek(0)
-        return resume
+        return validate_resume_upload(self.cleaned_data["resume"])
