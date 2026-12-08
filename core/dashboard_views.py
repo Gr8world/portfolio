@@ -23,6 +23,7 @@ from .models import (
     CompanyHighlight,
     ContactMessage,
     ContactPageContent,
+    ContactFormValidationSettings,
     HomePageContent,
     LegalPage,
     PortfolioPageContent,
@@ -80,6 +81,13 @@ SINGLETON_CONFIGS = {
         "model": PortfolioProfile,
         "form": build_styled_modelform(PortfolioProfile),
         "icon": "fas fa-id-badge",
+    },
+    "contact-form-validation": {
+        "label": "Contact Form Validation",
+        "description": "Control required fields and length limits. These rules apply to both live browser validation and Django backend validation.",
+        "model": ContactFormValidationSettings,
+        "form": build_styled_modelform(ContactFormValidationSettings),
+        "icon": "fas fa-shield-halved",
     },
     "contact-page": {
         "label": "Contact Page Content",
