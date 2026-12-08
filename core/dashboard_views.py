@@ -6,7 +6,9 @@ from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone\nfrom datetime import timedelta
+from datetime import timedelta
+
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
