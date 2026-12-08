@@ -109,6 +109,23 @@
     <script>
         (function () {
             const scrollKey = "arbeoxDashboardSidebarScroll";
+            const formScrollKey = "arbeoxDashboardPostScroll";
+
+            // Save the current position before a dashboard POST form navigates away.
+            document.addEventListener("submit", function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) ||
+                    (form.getAttribute("method") || "get").toLowerCase() !== "post" ||
+                    form.hasAttribute("data-no-submit-feedback")) {
+                    return;
+                }
+
+                try {
+                    sessionStorage.setItem(formScrollKey, String(window.scrollY));
+                } catch (error) {
+                    // Normal browser navigation remains available if storage is restricted.
+                }
+            }, true);
 
             document.addEventListener("click", function (event) {
                 const link = event.target.closest("a[data-preserve-dashboard-scroll]");
@@ -134,6 +151,17 @@
                         if (Number.isFinite(scrollY) && scrollY >= 0) {
                             requestAnimationFrame(function () {
                                 window.scrollTo(0, scrollY);
+                            });
+                        }
+                    }
+
+                    const savedFormScroll = sessionStorage.getItem(formScrollKey);
+                    if (savedFormScroll !== null) {
+                        sessionStorage.removeItem(formScrollKey);
+                        const formScrollY = Number.parseInt(savedFormScroll, 10);
+                        if (Number.isFinite(formScrollY) && formScrollY >= 0) {
+                            requestAnimationFrame(function () {
+                                window.scrollTo(0, formScrollY);
                             });
                         }
                     }
