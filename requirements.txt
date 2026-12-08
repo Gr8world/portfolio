@@ -10,3 +10,5 @@ django-anymail[brevo]
 cloudinary
 django-cloudinary-storage
 bleach>=6.2,<7.0
+phonenumberslite>=8.13.0
+pycountry>=24.6.1
