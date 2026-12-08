@@ -10,6 +10,22 @@ from .services.validation import (
 
 
 
+def _normalize_person_name(value, error_message):
+    """Accept Unicode names with spaces and common name punctuation."""
+    value = unicodedata.normalize("NFC", " ".join(value.split()))
+    allowed_punctuation = " .-'’"
+    letter_count = 0
+    for character in value:
+        category = unicodedata.category(character)
+        if category.startswith("L"):
+            letter_count += 1
+        elif not category.startswith("M") and character not in allowed_punctuation:
+            raise forms.ValidationError(error_message)
+    if letter_count < 2:
+        raise forms.ValidationError(error_message)
+    return value
+
+
 class AdminValidationMixin:
     """Shared server-side validation for dynamically generated dashboard forms."""
     def clean(self):
