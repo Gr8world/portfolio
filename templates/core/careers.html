@@ -1,9 +1,6 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}Careers | {{ site_config.site_name }}
-<script src="{% static 'core/js/phone-validation.js' %}" defer></script>
-
-{% endblock %}
+{% block title %}Careers | {{ site_config.site_name }}{% endblock %}
 {% block content %}
 <section class="inner-page-hero hero-gradient py-32"><div class="max-w-7xl mx-auto px-4 text-center"><p class="text-amber-300 uppercase tracking-widest font-bold">{{ career_page.hero_badge }}</p><h1 class="text-5xl font-extrabold text-white mt-4">{{ career_page.hero_title }}</h1><p class="text-white/80 mt-5 max-w-2xl mx-auto">{{ career_page.hero_description }}</p></div></section>
 <section class="py-16"><div class="max-w-5xl mx-auto px-4">
@@ -27,4 +24,7 @@
 <label class="text-sm font-semibold md:col-span-2">Cover letter<textarea name="cover_letter" rows="5" maxlength="5000" class="mt-2"></textarea></label>
 <button class="md:col-span-2 rounded-full px-7 py-3 font-bold bg-amber-600 text-white" type="submit">{{ career_page.submit_button_text }}</button>
 </form></div></div></section>
+{% block extra_js %}
+<script src="{% static 'core/js/phone-validation.js' %}" defer></script>
+{% endblock %}
 {% endblock %}
