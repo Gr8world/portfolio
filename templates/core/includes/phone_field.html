@@ -24,7 +24,7 @@
                 <p data-country-empty style="display:none;padding:12px;font-size:13px;color:#6b7280">No country found.</p>
             </div>
         </div>
-        <input name="phone" id="{{ phone_input_id }}" type="tel" autocomplete="tel-national" inputmode="numeric" aria-label="{{ phone_label|default:'Mobile number' }}" placeholder="Mobile number" value="{{ phone_form.phone.value|default_if_none:'' }}" {% if phone_required %}required{% endif %} data-phone-input class="min-w-0 flex-1 rounded-r-xl border-0 bg-transparent px-3 py-3 text-sm outline-none shadow-none ring-0 transition-colors focus:border-0 focus:outline-none focus:ring-0">
+        <input name="phone" id="{{ phone_input_id }}" type="tel" autocomplete="tel-national" inputmode="numeric" aria-label="{{ phone_label|default:'Mobile number' }}" placeholder="Mobile number" value="{{ phone_form.phone.value|default_if_none:'' }}" {% if phone_required %}required{% endif %} data-phone-input class="!min-w-0 !flex-1 !rounded-none !border-0 !bg-transparent px-3 py-3 text-sm !outline-none !shadow-none !ring-0 transition-colors" style="border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;">
     </div>
     {% for error in phone_form.phone.errors %}
     <p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>
