@@ -60,6 +60,7 @@ def home(request):
         "projects": projects,
         "testimonials": testimonials,
         "testimonial_form": PublicTestimonialForm(),
+        "contact_form": ContactForm(),
         "pricing_plans": pricing_plans,
         "why_highlights": CompanyHighlight.objects.filter(is_active=True).order_by("order"),
         "latest_blogs": BlogPost.objects.filter(status="published")[:3],
