@@ -4,10 +4,25 @@ import phonenumbers
 from django.test import TestCase
 from django.urls import reverse
 
-from .services.validation import validate_selected_phone_number
+from .services.validation import get_phone_country_data, validate_selected_phone_number
 
 
 class SharedPhoneValidationTests(TestCase):
+    def test_mobile_metadata_and_examples_cover_every_supported_country(self):
+        _, countries = get_phone_country_data()
+        self.assertGreater(len(countries), 200)
+        for country in countries:
+            with self.subTest(country=country["region"]):
+                self.assertGreaterEqual(country["max_length"], 1)
+                self.assertLessEqual(country["max_length"], 15)
+                self.assertTrue(country["allowed_lengths"])
+                self.assertLessEqual(len(country["example"]), country["max_length"])
+                normalized = validate_selected_phone_number(
+                    country["example"],
+                    country["value"],
+                )
+                self.assertTrue(normalized.startswith("+" + country["calling_code"]))
+
     def test_indian_mobile_is_normalized_to_e164(self):
         example = phonenumbers.example_number_for_type(
             "IN", phonenumbers.PhoneNumberType.MOBILE
