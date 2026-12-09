@@ -155,7 +155,7 @@ def get_phone_country_data(*, include_empty=False):
         # mobile example length rather than a broad general/landline length.
         if not lengths and example_number:
             lengths = [len(example_number)]
-        max_length = max(lengths) if lengths else 15
+        max_length = max(lengths) if lengths else (len(example_number) if example_number else 15)
         if region == "IN":
             rule_message = "For India (+91), mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
             max_length = 10
