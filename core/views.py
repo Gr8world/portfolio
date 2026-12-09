@@ -333,6 +333,61 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None, bcc_recipie
 
 
 
+def _send_brevo_contact_email(subject, content, recipients, reply_to, reply_name="", bcc_recipients=None):
+    """Send website enquiry notifications through Brevo with the visitor as Reply-To."""
+    api_key = getattr(settings, "BREVO_API_KEY", "")
+    sender_email = getattr(settings, "BREVO_SENDER_EMAIL", "") or settings.DEFAULT_FROM_EMAIL
+    sender_name = getattr(settings, "BREVO_SENDER_NAME", "ARBEOX")
+    if not api_key:
+        raise RuntimeError("Brevo is not configured: BREVO_API_KEY is missing.")
+    if not sender_email:
+        raise RuntimeError("Brevo is not configured: BREVO_SENDER_EMAIL is missing.")
+
+    payload = {
+        "sender": {"name": sender_name, "email": sender_email},
+        "to": [{"email": recipients[0]}],
+        "subject": subject,
+        "htmlContent": content,
+        "replyTo": {
+            "email": reply_to,
+            **({"name": reply_name} if reply_name else {}),
+        },
+    }
+    if bcc_recipients:
+        payload["bcc"] = [{"email": address} for address in bcc_recipients]
+
+    api_request = Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(api_request, timeout=15) as response:
+            response_body = response.read().decode("utf-8")
+            result = json.loads(response_body) if response_body else {}
+            if response.status not in (200, 201, 202):
+                raise RuntimeError(f"Brevo did not confirm email delivery (HTTP {response.status}).")
+            return result
+    except HTTPError as exc:
+        # Do not expose API keys or raw provider payloads in application logs.
+        try:
+            error_data = json.loads(exc.read().decode("utf-8"))
+            error_message = str(error_data.get("message", "Provider rejected the request"))[:240]
+        except Exception:
+            error_message = "Provider rejected the request"
+        logger.warning("Brevo contact notification returned HTTP %s: %s", exc.code, error_message)
+        raise RuntimeError(f"Brevo email API returned HTTP {exc.code}: {error_message}") from exc
+    except URLError as exc:
+        raise RuntimeError(f"Could not connect to Brevo email API: {exc.reason}") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise RuntimeError("Brevo email API returned an unreadable response.") from exc
+
+
 def _send_contact_notification(contact_message):
     """Persist notification state independently from the enquiry lifecycle."""
     now = timezone.now()
@@ -415,43 +470,26 @@ def _send_contact_notification(contact_message):
       </body>
     </html>
     '''
-    # Keep one internal mailbox in To and hide the remaining team recipients
-    # in BCC. Most importantly, set the visitor as Reply-To so a normal
-    # Reply in Zoho opens directly to the visitor.
+    # Only website contact notifications use Brevo. Other site email flows remain unchanged.
     primary_recipient = recipients[:1]
     hidden_recipients = recipients[1:]
     try:
-        try:
-            _send_zoho_mail_api(
-                subject,
-                body,
-                primary_recipient,
-                reply_to=contact_message.email,
-                bcc_recipients=hidden_recipients,
-            )
-        except RuntimeError as reply_to_error:
-            # Zoho only accepts verified Reply-To addresses. A visitor's
-            # arbitrary address is not verified under our sending account.
-            # Retry without dynamic Reply-To so the enquiry notification is
-            # still delivered; the email body includes a direct mailto link.
-            if "verify the ReplyTo address" not in str(reply_to_error):
-                raise
-            logger.warning(
-                "Zoho rejected visitor Reply-To for enquiry id=%s; retrying without Reply-To.",
-                contact_message.pk,
-            )
-            _send_zoho_mail_api(
-                subject,
-                body,
-                primary_recipient,
-                bcc_recipients=hidden_recipients,
-            )
+        _send_brevo_contact_email(
+            subject,
+            body,
+            primary_recipient,
+            reply_to=contact_message.email,
+            reply_name=contact_message.name,
+            bcc_recipients=hidden_recipients,
+        )
     except Exception as exc:
-        safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
+        safe_error = str(exc)
+        if getattr(settings, "BREVO_API_KEY", ""):
+            safe_error = safe_error.replace(settings.BREVO_API_KEY, "[redacted]")
         ContactMessage.objects.filter(pk=contact_message.pk).update(
             email_status="failed", email_error=safe_error[:1000]
         )
-        logger.warning("Zoho contact notification failed for enquiry id=%s: %s", contact_message.pk, safe_error[:300])
+        logger.warning("Brevo contact notification failed for enquiry id=%s: %s", contact_message.pk, safe_error[:300])
         return False
     ContactMessage.objects.filter(pk=contact_message.pk).update(
         email_status="sent", email_sent_at=timezone.now(), email_error=""
