@@ -169,7 +169,7 @@
   let touched=false;
   function closeMenu(){menu.style.display="none";toggle.setAttribute("aria-expanded","false");}
   function filterOptions(query){let count=0;const term=query.trim().toLowerCase();options.forEach(o=>{const match=(o.dataset.label+" "+o.dataset.value).toLowerCase().includes(term);o.parentElement.style.display=match?"block":"none";if(match)count++;});empty.style.display=count?"none":"block";}
-  function setPhoneError(message){phone.setCustomValidity(message||"");}
+  function setPhoneError(message){phone.setCustomValidity(message||"");if(message && document.activeElement===phone)phone.reportValidity();}
   function validatePhone(showIncomplete){
    const digits=phone.value.replace(/\D/g,"");
    if(!digits){setPhoneError("");phone.setCustomValidity("");return true;}
@@ -197,7 +197,7 @@
   applyCountry(activeCountry,false);
   toggle.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(menu.style.display==="block")closeMenu();else{menu.style.display="block";toggle.setAttribute("aria-expanded","true");search.value="";filterOptions("");search.focus();}});
   search.addEventListener("input",()=>filterOptions(search.value));
-  phone.addEventListener("input",()=>{phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,15);touched=true;validatePhone(false);});
+  phone.addEventListener("input",()=>{phone.value=phone.value.replace(/[^0-9]/g,"").slice(0,15);touched=true;validatePhone(true);});
   phone.addEventListener("blur",()=>{if(phone.value.trim()){touched=true;validatePhone(true);}});
   const form=phone.closest("form");if(form)form.addEventListener("submit",()=>validatePhone(true));
   document.addEventListener("click",e=>{if(!root.contains(e.target))closeMenu();});
