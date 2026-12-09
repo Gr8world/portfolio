@@ -23,11 +23,13 @@
         <h1 class="mt-3 text-center text-2xl font-extrabold">Resend email verification</h1>
         <p class="mt-3 text-center text-sm leading-6 text-slate-500">Enter your staff account email address. If it belongs to an active, unverified dashboard account, we will send a fresh verification link.</p>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+        <div class="mt-5 min-h-[3.5rem] space-y-2" aria-live="polite">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
         {% if form.non_field_errors %}
             <div class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors }}</div>
         {% endif %}
