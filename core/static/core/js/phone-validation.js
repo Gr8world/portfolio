@@ -32,7 +32,7 @@
             const term = query.trim().toLowerCase();
             let visible = 0;
             options.forEach(option => {
-                const matches = (option.dataset.label + " " + option.dataset.value).toLowerCase().includes(term);
+                const matches = (option.dataset.search + " " + option.dataset.label + " " + option.dataset.value).toLowerCase().includes(term);
                 option.parentElement.style.display = matches ? "block" : "none";
                 if (matches) visible += 1;
             });
