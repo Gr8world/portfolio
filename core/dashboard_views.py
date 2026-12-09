@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django.contrib import messages
+from django.db.models import Q
 from django.contrib.auth import login, logout
 from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
@@ -428,6 +429,9 @@ def dashboard_home(request):
             "singleton_sections": singleton_sections,
             "collection_sections": collection_sections,
             "stats": stats,
+            "leadership_members": TeamMember.objects.filter(is_active=True).filter(
+                Q(role__iexact="Founder") | Q(role__iexact="Co-Founder")
+            ).order_by("order", "name"),
         }
     )
     return render(request, "dashboard/home.html", context)
