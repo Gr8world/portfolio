@@ -257,6 +257,7 @@ COLLECTION_CONFIGS = {
         "columns": [
             {"field": "name", "label": "Name"},
             {"field": "role", "label": "Role"},
+            {"field": "show_on_dashboard", "label": "Dashboard Featured"},
             {"field": "order", "label": "Order"},
             {"field": "is_active", "label": "Active"},
         ],
