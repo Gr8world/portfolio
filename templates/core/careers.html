@@ -1,5 +1,61 @@
 {% extends 'core/base.html' %}
-{% block title %}Careers | {{ site_config.site_name }}{% endblock %}
+{% block title %}Careers | {{ site_config.site_name }}
+<script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js"></script>
+<script>
+(function () {
+  "use strict";
+  const phone = document.getElementById("career_phone");
+  const country = document.getElementById("career_phone_country");
+  if (!phone || !country) return;
+
+  function validateCareerPhone(showPopup) {
+    const digits = phone.value.replace(/\\D/g, "");
+    phone.setCustomValidity("");
+    if (!digits) return true;
+
+    const selected = country.value.split("|");
+    const region = selected[0];
+    const callingCode = selected[1];
+    const lib = window.libphonenumber;
+    if (!region || !callingCode) {
+      phone.setCustomValidity("Select your country calling code.");
+    } else if (!lib || typeof lib.parsePhoneNumberFromString !== "function") {
+      // Server-side phonenumbers validation remains authoritative if the CDN is unavailable.
+      return true;
+    } else {
+      const parsed = lib.parsePhoneNumberFromString(digits, region);
+      if (!parsed || !parsed.isValid() || String(parsed.countryCallingCode) !== callingCode) {
+        phone.setCustomValidity("Enter a valid mobile number for the selected country.");
+      } else {
+        const type = typeof parsed.getType === "function" ? parsed.getType() : null;
+        if (type && !["MOBILE", "FIXED_LINE_OR_MOBILE"].includes(type)) {
+          phone.setCustomValidity("Please enter a mobile number, not a landline.");
+        }
+      }
+    }
+    if (showPopup && phone.value && !phone.validity.valid) phone.reportValidity();
+    return phone.validity.valid;
+  }
+
+  phone.addEventListener("input", function () {
+    phone.value = phone.value.replace(/\\D/g, "").slice(0, 15);
+    validateCareerPhone(true);
+  });
+  phone.addEventListener("change", function () { validateCareerPhone(true); });
+  phone.addEventListener("blur", function () { validateCareerPhone(false); });
+  country.addEventListener("change", function () { validateCareerPhone(true); });
+  const form = phone.closest("form");
+  if (form) form.addEventListener("submit", function (event) {
+    if (!validateCareerPhone(false)) {
+      event.preventDefault();
+      phone.reportValidity();
+      phone.focus();
+    }
+  }, true);
+})();
+</script>
+
+{% endblock %}
 {% block content %}
 <section class="inner-page-hero hero-gradient py-32"><div class="max-w-7xl mx-auto px-4 text-center"><p class="text-amber-300 uppercase tracking-widest font-bold">{{ career_page.hero_badge }}</p><h1 class="text-5xl font-extrabold text-white mt-4">{{ career_page.hero_title }}</h1><p class="text-white/80 mt-5 max-w-2xl mx-auto">{{ career_page.hero_description }}</p></div></section>
 <section class="py-16"><div class="max-w-5xl mx-auto px-4">
@@ -18,8 +74,18 @@
 <input type="hidden" name="opening" value="">
 <label class="text-sm font-semibold">Full name *<input required name="full_name" type="text" minlength="2" maxlength="160" autocomplete="name" class="mt-2"></label>
 <label class="text-sm font-semibold">Email *<input required name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+" title="Enter a complete email address, e.g. name@gmail.com." class="mt-2"></label>
-<label class="text-sm font-semibold">Phone<input name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" pattern="[+0-9().\-\s]{7,30}" title="Enter a valid phone number with 7 to 15 digits." class="mt-2"></label>
-<label class="text-sm font-semibold">Resume *<input required name="resume" type="file" accept=".pdf,.doc,.docx" required class="mt-2"></label>
+<div class="text-sm font-semibold">
+<label for="career_phone" class="block">Mobile number</label>
+<div class="mt-2 flex min-w-0 gap-2">
+<select name="phone_country" id="career_phone_country" aria-label="Country calling code" class="w-[132px] shrink-0 rounded-xl border border-slate-200 bg-white px-2 py-3 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+{% for value, label in application_form.fields.phone_country.choices %}
+<option value="{{ value }}" {% if value == 'IN|91' %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+<input name="phone" id="career_phone" type="tel" maxlength="15" autocomplete="tel-national" inputmode="numeric" aria-label="Mobile number" placeholder="Mobile number" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+</div>
+</div>
+<label class="text-sm font-semibold">Resume *<input required name="resume" type="file" accept=".pdf,.doc,.docx" class="mt-2"></label>
 <label class="text-sm font-semibold md:col-span-2">Cover letter<textarea name="cover_letter" rows="5" maxlength="5000" class="mt-2"></textarea></label>
 <button class="md:col-span-2 rounded-full px-7 py-3 font-bold bg-amber-600 text-white" type="submit">{{ career_page.submit_button_text }}</button>
 </form></div></div></section>
