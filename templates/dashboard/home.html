@@ -70,27 +70,28 @@
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
             <h5 class="text-sm font-extrabold text-[#30343b]">Content distribution</h5>
             <p class="mt-1 text-xs text-[#85827a]">Records by website content collection</p>
-            <div class="relative mx-auto mt-4 h-64 max-w-sm"><canvas id="contentDistributionChart" aria-label="Content distribution doughnut chart" role="img"></canvas></div>
+            <div class="relative mx-auto mt-4 h-64 max-w-sm"><canvas id="contentDistributionChart" aria-label="Content distribution doughnut chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
         </article>
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
             <h5 class="text-sm font-extrabold text-[#30343b]">Contact enquiry status</h5>
             <p class="mt-1 text-xs text-[#85827a]">New, read, in progress, replied and closed</p>
-            <div class="relative mt-4 h-64"><canvas id="contactStatusChart" aria-label="Contact enquiry status bar chart" role="img"></canvas></div>
+            <div class="relative mt-4 h-64"><canvas id="contactStatusChart" aria-label="Contact enquiry status bar chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
         </article>
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
             <h5 class="text-sm font-extrabold text-[#30343b]">Enquiry & hiring activity</h5>
             <p class="mt-1 text-xs text-[#85827a]">Monthly contact messages compared with career applications · last six months</p>
-            <div class="relative mt-4 h-72"><canvas id="activityTrendChart" aria-label="Monthly enquiries and career applications line chart" role="img"></canvas></div>
+            <div class="relative mt-4 h-72"><canvas id="activityTrendChart" aria-label="Monthly enquiries and career applications line chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
         </article>
     </div>
 </section>
 {{ analytics_json|json_script:"dashboard-analytics-data" }}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 (function () {
     const dataNode = document.getElementById("dashboard-analytics-data");
-    if (!dataNode || !window.Chart) return;
+    if (!dataNode) return;
     const data = JSON.parse(dataNode.textContent);
+    function renderDashboardCharts() {
+        if (!window.Chart) return;
     const gold = "#b99452";
     const palette = ["#b99452", "#343b48", "#6f8f86", "#c58b68", "#8b83a8", "#9aabb9", "#d1bd91", "#687d99"];
     const commonOptions = {
@@ -119,6 +120,27 @@
         ] },
         options: { ...commonOptions, interaction: { mode: "index", intersect: false }, scales: { x: { ticks: { color: "#85827a" }, grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0, color: "#85827a" }, grid: { color: "#f0ede7" } } } }
     });
+    }
+    function loadFallbackChartLibrary() {
+        const fallback = document.createElement("script");
+        fallback.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.7/chart.umd.min.js";
+        fallback.onload = renderDashboardCharts;
+        fallback.onerror = function () {
+            document.querySelectorAll("[data-chart-fallback]").forEach(function (node) {
+                node.classList.remove("hidden");
+            });
+        };
+        document.head.appendChild(fallback);
+    }
+    if (window.Chart) {
+        renderDashboardCharts();
+    } else {
+        const primary = document.createElement("script");
+        primary.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+        primary.onload = renderDashboardCharts;
+        primary.onerror = loadFallbackChartLibrary;
+        document.head.appendChild(primary);
+    }
 })();
 </script>
 
@@ -169,6 +191,7 @@
 </div>
 
 
+{% if show_team %}
 <section class="mt-6 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-7">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -206,6 +229,7 @@
         {% endfor %}
     </div>
 </section>
+{% endif %}
 
 <section class="mt-6 rounded-2xl border border-[#2a2d33] bg-[#20232a] p-5 text-white shadow-sm sm:p-7">
     <div class="flex items-center gap-3">
