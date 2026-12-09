@@ -564,14 +564,12 @@ def dashboard_home(request):
     collection_sections = _collection_sections(active_key=None)
 
     stats = [
-        {"label": section["label"], "count": section["count"], "icon": section["icon"]}
+        {"key": section["key"], "label": section["label"], "count": section["count"], "icon": section["icon"]}
         for section in collection_sections
     ]
     # Keep website content separate from incoming business enquiries.
     operational_keys = {"contact-messages", "career-applications"}
-    content_stats = [item for item in stats if next(
-        (section["key"] for section in collection_sections if section["label"] == item["label"]), ""
-    ) not in operational_keys]
+    content_stats = [item for item in stats if item["key"] not in operational_keys]
     content_total = sum(item["count"] for item in content_stats)
 
     contact_statuses = [
