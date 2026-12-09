@@ -937,6 +937,7 @@ class DashboardUserProfile(models.Model):
         related_name="dashboard_profile",
     )
     phone = models.CharField(max_length=20, unique=True)
+    email_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
