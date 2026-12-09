@@ -1,5 +1,7 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.urls import reverse
+from django.utils.html import escape
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
@@ -50,6 +52,52 @@ class AdminValidationMixin:
             except forms.ValidationError as error:
                 self.add_error(field_name, error)
         return cleaned_data
+
+
+class BrevoPasswordResetForm(PasswordResetForm):
+    """Send Django's secure password-reset links through the configured Brevo API."""
+
+    def send_mail(
+        self, subject_template_name, email_template_name, context,
+        from_email, to_email, html_email_template_name=None,
+    ):
+        from django.conf import settings
+        from .views import _send_brevo_contact_email
+
+        protocol = context.get("protocol", "https")
+        domain = context.get("domain", "arbeox.in")
+        reset_path = reverse(
+            "password_reset_confirm",
+            kwargs={"uidb64": context["uid"], "token": context["token"]},
+        )
+        reset_url = f"{protocol}://{domain}{reset_path}"
+        subject = "Reset your ARBEOX dashboard password"
+        plain_message = (
+            "We received a request to reset the password for your ARBEOX dashboard account.\n\n"
+            f"Use this secure link to choose a new password:\n{reset_url}\n\n"
+            "If you did not request this change, you can safely ignore this email."
+        )
+        safe_url = escape(reset_url, quote=True)
+        safe_username = escape(context["user"].get_username())
+        html_message = f"""<!doctype html>
+<html lang="en"><body style="margin:0;padding:28px;background:#f6f3ec;color:#24231f;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+  <div style="max-width:560px;margin:0 auto;padding:30px;background:#fff;border:1px solid #e9e3d7;border-radius:16px;">
+    <p style="margin:0 0 8px;color:#9a7a3e;font-size:11px;font-weight:bold;letter-spacing:2px;">ARBEOX · ADMIN WORKSPACE</p>
+    <h2 style="margin:0 0 14px;font-size:23px;">Reset your password</h2>
+    <p>Hello {safe_username},</p>
+    <p>We received a request to reset the password for your ARBEOX dashboard account. Use the secure button below to set a new password.</p>
+    <p style="margin:26px 0;"><a href="{safe_url}" style="display:inline-block;padding:13px 22px;border-radius:9px;background:#211d18;color:#fff;text-decoration:none;font-weight:bold;">Reset password</a></p>
+    <p style="font-size:12px;color:#777;">If the button does not work, copy this link into your browser:<br><a href="{safe_url}" style="color:#8a6c35;word-break:break-all;">{safe_url}</a></p>
+    <p style="font-size:12px;color:#777;">If you did not request this change, you can safely ignore this email. Your password will not change unless you use the link.</p>
+  </div></body></html>"""
+        sender = getattr(settings, "BREVO_SENDER_EMAIL", "") or from_email or settings.DEFAULT_FROM_EMAIL
+        _send_brevo_contact_email(
+            subject,
+            html_message,
+            [to_email],
+            reply_to=sender,
+            reply_name=getattr(settings, "BREVO_SENDER_NAME", "ARBEOX"),
+        )
 
 
 class DashboardLoginForm(AuthenticationForm):
