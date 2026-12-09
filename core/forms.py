@@ -101,7 +101,7 @@ class BrevoPasswordResetForm(PasswordResetForm):
         )
         reset_url = f"{protocol}://{domain}{reset_path}"
         subject = "Reset your ARBEOX dashboard password"
-        safe_url = escape(reset_url, quote=True)
+        safe_url = escape(reset_url)
         safe_username = escape(context["user"].get_username())
         html_message = f"""<!doctype html>
 <html lang="en"><body style="margin:0;padding:28px;background:#f6f3ec;color:#24231f;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
