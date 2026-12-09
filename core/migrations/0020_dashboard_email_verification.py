@@ -5,7 +5,8 @@ def ensure_email_verified_column(apps, schema_editor):
     """
     The column may already exist on databases where an earlier deploy applied
     the schema change without recording this migration. Add it only when absent.
-    Existing staff accounts are grandfathered as verified.
+    When the column is missing, the database default preserves legacy access.
+    If it already exists, preserve every stored verification value unchanged.
     """
     Profile = apps.get_model("core", "DashboardUserProfile")
     connection = schema_editor.connection
@@ -24,13 +25,6 @@ def ensure_email_verified_column(apps, schema_editor):
         field.set_attributes_from_name("email_verified")
         field.model = Profile
         schema_editor.add_field(Profile, field)
-
-    table = connection.ops.quote_name(table_name)
-    column = connection.ops.quote_name("email_verified")
-    schema_editor.execute(
-        f"UPDATE {table} SET {column} = %s",
-        [True],
-    )
 
 
 class Migration(migrations.Migration):
