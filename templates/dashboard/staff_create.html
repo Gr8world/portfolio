@@ -1,3 +1,4 @@
+{% load static %}
 {% extends 'dashboard/base.html' %}
 
 {% block dashboard_content %}
@@ -76,4 +77,5 @@
         </div>
     </section>
 </div>
+<script src="{% static 'core/js/live-validation.js' %}" defer></script>
 {% endblock %}
