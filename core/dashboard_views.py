@@ -3,7 +3,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.views import redirect_to_login
-from django.http import Http404
+from django.http import Http404, PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from datetime import timedelta
@@ -11,7 +11,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import DashboardLoginForm, TestimonialDashboardForm, build_styled_modelform
+from .forms import DashboardLoginForm, DashboardStaffCreationForm, TestimonialDashboardForm, build_styled_modelform
 from .services.errors import run_with_messages
 from .models import (
     AboutPageContent,
@@ -392,6 +392,23 @@ def dashboard_login(request):
 def dashboard_logout(request):
     logout(request)
     return redirect("dashboard_login")
+
+
+@dashboard_required
+def dashboard_staff_create(request):
+    """Allow only superusers to provision staff accounts."""
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+    form = DashboardStaffCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        messages.success(request, f"Staff account '{user.get_username()}' was created.")
+        return redirect("dashboard_home")
+
+    context = _dashboard_context("staff-create", "Create Staff Account")
+    context["form"] = form
+    return render(request, "dashboard/staff_create.html", context)
 
 
 @dashboard_required
