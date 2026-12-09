@@ -13,8 +13,18 @@
         * { box-sizing: border-box; }
         body { font-family: 'Manrope', sans-serif; }
     </style>
+
+    <style id="stable-auth-viewport">
+        html { min-height: 100%; }
+        body { min-height: 100svh !important; }
+        .min-h-screen { min-height: 100svh !important; }
+        @supports not (min-height: 100svh) { body, .min-h-screen { min-height: 100vh !important; } }
+        @media (max-width: 767px) {
+            body { padding-top: max(14px, env(safe-area-inset-top)) !important; padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }
+        }
+    </style>
 </head>
-<body class="flex min-h-screen items-center justify-center bg-[#f4f0e7] px-4 py-6 text-slate-900">
+<body class="flex min-h-[100svh] items-center justify-center bg-[#f4f0e7] px-4 py-6 text-slate-900">
     <main class="w-full max-w-md rounded-3xl border border-[#e7dfd0] bg-white px-6 py-7 shadow-xl sm:px-8 sm:py-8">
         <div class="mb-4 flex min-h-10 items-center justify-center">
             {% if site_config.logo %}
