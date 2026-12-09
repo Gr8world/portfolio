@@ -174,12 +174,13 @@
         search.addEventListener("input", () => filterCountries(search.value));
         phoneInput.addEventListener("beforeinput", event => {
             if (!event.inputType || !event.inputType.startsWith("insert")) return;
-            const currentDigits = phoneInput.value.replace(/\\D/g, "");
-            const incomingDigits = (event.data || "").replace(/\\D/g, "");
+            const currentDigits = phoneInput.value.replace(/\D/g, "");
+            const insertedText = event.data || (event.dataTransfer && event.dataTransfer.getData("text")) || "";
+            const incomingDigits = insertedText.replace(/\D/g, "");
             const selectedDigits = phoneInput.value.slice(
                 phoneInput.selectionStart || 0,
                 phoneInput.selectionEnd || 0
-            ).replace(/\\D/g, "").length;
+            ).replace(/\D/g, "").length;
             const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
             if (currentDigits.length - selectedDigits + incomingDigits.length > maxLength) {
                 event.preventDefault();
