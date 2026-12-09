@@ -6,6 +6,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 import unicodedata
+from hashlib import sha256
+
+from django.core.cache import cache
 
 from .models import Testimonial, ContactFormValidationSettings, DashboardUserProfile
 from .services.validation import (
@@ -57,6 +60,12 @@ class AdminValidationMixin:
 class BrevoPasswordResetForm(PasswordResetForm):
     """Send Django's secure password-reset links through the configured Brevo API."""
 
+    def get_users(self, email):
+        """Only issue dashboard reset links to active staff accounts."""
+        for user in super().get_users(email):
+            if user.is_staff:
+                yield user
+
     def save(self, *args, **kwargs):
         # Use the host that received the request, not a stale Django Site domain.
         request = kwargs.get("request")
@@ -64,7 +73,18 @@ class BrevoPasswordResetForm(PasswordResetForm):
             host = request.get_host().split(":", 1)[0].lower()
             kwargs["domain_override"] = request.get_host()
             kwargs["use_https"] = request.is_secure() or host not in {"localhost", "127.0.0.1"}
-        return super().save(*args, **kwargs)
+
+        # Do not let repeated requests flood a staff mailbox. The response from
+        # PasswordResetView remains identical whether this cooldown is active or not.
+        email = self.cleaned_data["email"].strip().casefold()
+        throttle_key = "dashboard-password-reset:" + sha256(email.encode("utf-8")).hexdigest()
+        if not cache.add(throttle_key, True, timeout=60):
+            return
+        try:
+            return super().save(*args, **kwargs)
+        except Exception:
+            cache.delete(throttle_key)
+            raise
 
     def send_mail(
         self, subject_template_name, email_template_name, context,
@@ -81,11 +101,6 @@ class BrevoPasswordResetForm(PasswordResetForm):
         )
         reset_url = f"{protocol}://{domain}{reset_path}"
         subject = "Reset your ARBEOX dashboard password"
-        plain_message = (
-            "We received a request to reset the password for your ARBEOX dashboard account.\n\n"
-            f"Use this secure link to choose a new password:\n{reset_url}\n\n"
-            "If you did not request this change, you can safely ignore this email."
-        )
         safe_url = escape(reset_url, quote=True)
         safe_username = escape(context["user"].get_username())
         html_message = f"""<!doctype html>
