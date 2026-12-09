@@ -11,6 +11,10 @@ class SharedPhoneValidationTests(TestCase):
     def test_mobile_metadata_and_examples_cover_every_supported_country(self):
         _, countries = get_phone_country_data()
         self.assertGreater(len(countries), 200)
+        united_states = next((item for item in countries if item["region"] == "US"), None)
+        self.assertIsNotNone(united_states)
+        self.assertIn("USA", united_states["search_terms"])
+        self.assertIn("United States (USA)", united_states["label"])
         for country in countries:
             with self.subTest(country=country["region"]):
                 self.assertGreaterEqual(country["max_length"], 1)
