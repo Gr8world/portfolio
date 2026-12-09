@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    const DEBOUNCE_MS = 300;
+    const DEBOUNCE_MS = 80;
 
     function initPhoneField(root) {
         if (root.dataset.phoneReady === "1") return;
@@ -52,11 +52,7 @@
             });
             if (clearNumber) phoneInput.value = "";
             phoneInput.placeholder = option.dataset.example ? "e.g. " + option.dataset.example : "Mobile number";
-            const maxLength = Number(option.dataset.maxLength || 15);
-            phoneInput.maxLength = maxLength;
-            if (phoneInput.value.length > maxLength) {
-                phoneInput.value = phoneInput.value.slice(0, maxLength);
-            }
+            phoneInput.removeAttribute("maxlength");
             phoneInput.setCustomValidity("");
             closeMenu();
             validateOnServer(false);
@@ -108,11 +104,39 @@
         function scheduleValidation(showPopup) {
             window.clearTimeout(debounceId);
             if (requestController) requestController.abort();
-            if (!phoneInput.value.trim()) {
+
+            const digits = phoneInput.value.replace(/\\D/g, "");
+            if (!digits) {
                 requestVersion += 1;
                 phoneInput.setCustomValidity("");
                 return;
             }
+
+            const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
+            const region = (countryInput.value.split("|")[0] || "").toUpperCase();
+
+            // Fast client-side checks run on the very same keystroke.
+            if (digits.length > maxLength) {
+                phoneInput.setCustomValidity(activeCountry.dataset.ruleMessage ||
+                    "This mobile number is longer than allowed for the selected country.");
+                if (showPopup && document.activeElement === phoneInput) phoneInput.reportValidity();
+                return;
+            }
+
+            if (region === "IN" && !/^[6789]/.test(digits)) {
+                phoneInput.setCustomValidity(
+                    "For India (+91), mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
+                );
+                if (showPopup && document.activeElement === phoneInput) phoneInput.reportValidity();
+                return;
+            }
+
+            phoneInput.setCustomValidity("");
+            const allowedLengths = (activeCountry.dataset.allowedLengths || "")
+                .split(",").map(Number).filter(Boolean);
+            // Ask Django as soon as this country-specific number length is reached.
+            if (allowedLengths.length && !allowedLengths.includes(digits.length)) return;
+
             debounceId = window.setTimeout(() => validateOnServer(showPopup), DEBOUNCE_MS);
         }
 
@@ -140,8 +164,7 @@
         });
         search.addEventListener("input", () => filterCountries(search.value));
         phoneInput.addEventListener("input", () => {
-            const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
-            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "").slice(0, maxLength);
+            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "");
             scheduleValidation(true);
         });
         phoneInput.addEventListener("change", () => scheduleValidation(true));
