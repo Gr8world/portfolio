@@ -111,6 +111,16 @@ class DashboardAuthenticationSecurityTests(TestCase):
         self.assertNotIn(regular_user, list(form.get_users("staff@example.com")))
         self.assertIn(self.staff, list(form.get_users("staff@example.com")))
 
+    def test_password_reset_emails_are_rate_limited_per_address(self):
+        form = BrevoPasswordResetForm({"email": "staff@example.com"})
+        self.assertTrue(form.is_valid())
+
+        with patch.object(form, "send_mail") as send_email:
+            form.save(domain_override="arbeox.in", use_https=True)
+            form.save(domain_override="arbeox.in", use_https=True)
+
+        self.assertEqual(send_email.call_count, 1)
+
     @patch("core.dashboard_views._send_dashboard_verification_email")
     def test_resend_sends_only_for_unverified_staff_and_uses_cooldown(self, send_email):
         url = reverse("dashboard_resend_verification")
