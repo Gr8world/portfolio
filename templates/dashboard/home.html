@@ -70,17 +70,36 @@
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
             <h5 class="text-sm font-extrabold text-[#30343b]">Content distribution</h5>
             <p class="mt-1 text-xs text-[#85827a]">Records by website content collection</p>
-            <div class="relative mx-auto mt-4 h-64 max-w-sm"><canvas id="contentDistributionChart" aria-label="Content distribution doughnut chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
+            <div class="relative mx-auto mt-4 h-64 max-w-sm"><canvas id="contentDistributionChart" aria-label="Content distribution doughnut chart" role="img"></canvas></div>
+            <div class="mt-4 space-y-2 border-t border-[#f0ede7] pt-3">
+                {% for item in content_breakdown %}
+                <div class="flex items-center justify-between gap-3 text-xs"><span class="text-[#777b83]">{{ item.label }}</span><strong class="tabular-nums text-[#30343b]">{{ item.count }}</strong></div>
+                {% empty %}<p class="text-xs text-[#85827a]">No content collections are configured.</p>{% endfor %}
+            </div>
+            <p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Numeric database totals are shown above.</p>
         </article>
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
             <h5 class="text-sm font-extrabold text-[#30343b]">Contact enquiry status</h5>
             <p class="mt-1 text-xs text-[#85827a]">New, read, in progress, replied and closed</p>
-            <div class="relative mt-4 h-64"><canvas id="contactStatusChart" aria-label="Contact enquiry status bar chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
+            <div class="relative mt-4 h-64"><canvas id="contactStatusChart" aria-label="Contact enquiry status bar chart" role="img"></canvas></div>
+            <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#f0ede7] pt-3 sm:grid-cols-3">
+                {% for item in contact_statuses %}
+                <div class="flex items-center justify-between gap-2 text-xs"><span class="text-[#777b83]">{{ item.label }}</span><strong class="tabular-nums text-[#30343b]">{{ item.count }}</strong></div>
+                {% endfor %}
+            </div>
+            <p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Numeric database totals are shown above.</p>
         </article>
         <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
             <h5 class="text-sm font-extrabold text-[#30343b]">Enquiry & hiring activity</h5>
-            <p class="mt-1 text-xs text-[#85827a]">Monthly contact messages compared with career applications · last six months</p>
-            <div class="relative mt-4 h-72"><canvas id="activityTrendChart" aria-label="Monthly enquiries and career applications line chart" role="img"></canvas></div><p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Refresh the page or check the network connection.</p>
+            <p class="mt-1 text-xs text-[#85827a]">Monthly contact messages compared with career applications · last 12 months</p>
+            <div class="relative mt-4 h-72"><canvas id="activityTrendChart" aria-label="Monthly enquiries and career applications line chart" role="img"></canvas></div>
+            <div class="mt-4 overflow-x-auto border-t border-[#f0ede7] pt-3">
+                <table class="w-full min-w-[420px] text-left text-xs">
+                    <thead><tr class="text-[#85827a]"><th class="py-2 font-semibold">Month</th><th class="py-2 text-right font-semibold">Contacts</th><th class="py-2 text-right font-semibold">Applications</th><th class="py-2 text-right font-semibold">Total</th></tr></thead>
+                    <tbody>{% for item in monthly_activity %}<tr class="border-t border-[#f5f2ec]"><td class="py-2 text-[#777b83]">{{ item.label }}</td><td class="py-2 text-right tabular-nums">{{ item.contacts }}</td><td class="py-2 text-right tabular-nums">{{ item.applications }}</td><td class="py-2 text-right font-bold tabular-nums">{{ item.total }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            <p data-chart-fallback class="hidden mt-2 text-xs text-amber-700">Chart library could not load. Monthly database totals are shown above.</p>
         </article>
     </div>
 </section>
@@ -91,7 +110,7 @@
     if (!dataNode) return;
     const data = JSON.parse(dataNode.textContent);
     function renderDashboardCharts() {
-        if (!window.Chart) return;
+        if (!window.Chart) { document.querySelectorAll("[data-chart-fallback]").forEach(function (node) { node.classList.remove("hidden"); }); return; }
     const gold = "#b99452";
     const palette = ["#b99452", "#343b48", "#6f8f86", "#c58b68", "#8b83a8", "#9aabb9", "#d1bd91", "#687d99"];
     const commonOptions = {
@@ -100,19 +119,19 @@
         plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8, color: "#777b83", font: { family: "Manrope", size: 11 } } } }
     };
     const contentCanvas = document.getElementById("contentDistributionChart");
-    if (contentCanvas) new Chart(contentCanvas, {
+    if (contentCanvas && data.contentCounts.some(function (value) { return value > 0; })) new Chart(contentCanvas, {
         type: "doughnut",
         data: { labels: data.contentLabels, datasets: [{ data: data.contentCounts, backgroundColor: palette, borderColor: "#fff", borderWidth: 3, hoverOffset: 5 }] },
         options: { ...commonOptions, cutout: "68%", plugins: { ...commonOptions.plugins, legend: { position: "bottom", ...commonOptions.plugins.legend } } }
     });
     const statusCanvas = document.getElementById("contactStatusChart");
-    if (statusCanvas) new Chart(statusCanvas, {
+    if (statusCanvas && data.contactStatusCounts.some(function (value) { return value > 0; })) new Chart(statusCanvas, {
         type: "bar",
         data: { labels: data.contactStatusLabels, datasets: [{ label: "Messages", data: data.contactStatusCounts, backgroundColor: gold, borderRadius: 7, maxBarThickness: 34 }] },
         options: { ...commonOptions, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, color: "#85827a" }, grid: { color: "#f0ede7" } }, y: { ticks: { color: "#777b83" }, grid: { display: false } } } }
     });
     const trendCanvas = document.getElementById("activityTrendChart");
-    if (trendCanvas) new Chart(trendCanvas, {
+    if (trendCanvas && data.contactMonthly.concat(data.applicationMonthly).some(function (value) { return value > 0; })) new Chart(trendCanvas, {
         type: "line",
         data: { labels: data.monthLabels, datasets: [
             { label: "Contact messages", data: data.contactMonthly, borderColor: gold, backgroundColor: "rgba(185,148,82,.12)", fill: true, tension: .35, pointRadius: 3 },
