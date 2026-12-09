@@ -11,6 +11,8 @@ urlpatterns = [
     ),
     path("dashboard/", dashboard_views.dashboard_home, name="dashboard_home"),
     path("dashboard/accounts/create/", dashboard_views.dashboard_staff_create, name="dashboard_staff_create"),
+    path("dashboard/email/verify/<str:token>/", dashboard_views.dashboard_verify_email, name="dashboard_verify_email"),
+    path("dashboard/email/resend/", dashboard_views.dashboard_resend_verification, name="dashboard_resend_verification"),
     path(
         "dashboard/content/<slug:key>/",
         dashboard_views.singleton_edit,
