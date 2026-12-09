@@ -1,5 +1,9 @@
 from functools import wraps
 
+from django.conf import settings
+from django.core import signing
+from django.contrib.auth import get_user_model
+
 from django.contrib import messages
 from django.db.models import Q
 from django.contrib.auth import login, logout
@@ -13,7 +17,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import DashboardLoginForm, DashboardStaffCreationForm, TestimonialDashboardForm, build_styled_modelform
+from .forms import DashboardLoginForm, DashboardStaffCreationForm, DashboardResendVerificationForm, TestimonialDashboardForm, build_styled_modelform
 from .services.errors import run_with_messages
 from .models import (
     AboutPageContent,
@@ -26,6 +30,7 @@ from .models import (
     ContactMessage,
     ContactPageContent,
     ContactFormValidationSettings,
+    DashboardUserProfile,
     HomePageContent,
     LegalPage,
     PortfolioPageContent,
@@ -376,8 +381,15 @@ def dashboard_login(request):
         if not user.is_staff:
             form.add_error(None, "This account does not have dashboard access.")
         else:
-            login(request, user)
-            if next_url and url_has_allowed_host_and_scheme(
+            profile = getattr(user, "dashboard_profile", None)
+            if profile is not None and not profile.email_verified:
+                form.add_error(
+                    None,
+                    "Please verify your email address before signing in. Use the verification link sent to your inbox.",
+                )
+            else:
+                login(request, user)
+                if next_url and url_has_allowed_host_and_scheme(
                 next_url, allowed_hosts={request.get_host()}
             ):
                 return redirect(next_url)
@@ -391,6 +403,85 @@ def dashboard_login(request):
 
 
 @dashboard_required
+
+
+
+def _send_dashboard_verification_email(request, user):
+    from .views import _send_brevo_contact_email
+
+    token = signing.dumps(
+        {"user_id": user.pk, "email": user.email},
+        salt="arbeox-dashboard-email-verification",
+    )
+    verify_url = request.build_absolute_uri(
+        reverse("dashboard_verify_email", kwargs={"token": token})
+    )
+    safe_url = verify_url.replace("&", "&amp;").replace('"', "&quot;")
+    safe_name = user.get_username().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    sender = getattr(settings, "BREVO_SENDER_EMAIL", "") or settings.DEFAULT_FROM_EMAIL
+    body = f"""<!doctype html><html lang="en"><body style="margin:0;padding:28px;background:#f6f3ec;color:#24231f;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+<div style="max-width:560px;margin:auto;padding:30px;background:#fff;border:1px solid #e9e3d7;border-radius:16px;">
+<p style="margin:0 0 8px;color:#9a7a3e;font-size:11px;font-weight:bold;letter-spacing:2px;">ARBEOX · ADMIN WORKSPACE</p>
+<h2 style="margin:0 0 14px;">Verify your work email</h2>
+<p>Hello {safe_name},</p><p>Your ARBEOX dashboard staff account has been created. Verify this email address to activate dashboard sign-in.</p>
+<p style="margin:26px 0;"><a href="{safe_url}" style="display:inline-block;padding:13px 22px;border-radius:9px;background:#211d18;color:#fff;text-decoration:none;font-weight:bold;">Verify email address</a></p>
+<p style="font-size:12px;color:#777;">This verification link expires in 24 hours. If you did not expect this email, you can ignore it.</p>
+</div></body></html>"""
+    _send_brevo_contact_email(
+        "Verify your ARBEOX dashboard email",
+        body,
+        [user.email],
+        reply_to=sender,
+        reply_name=getattr(settings, "BREVO_SENDER_NAME", "ARBEOX"),
+    )
+
+
+def dashboard_verify_email(request, token):
+    try:
+        payload = signing.loads(
+            token,
+            salt="arbeox-dashboard-email-verification",
+            max_age=60 * 60 * 24,
+        )
+        user = get_user_model().objects.get(
+            pk=payload["user_id"],
+            email__iexact=payload["email"],
+            is_staff=True,
+        )
+        profile = user.dashboard_profile
+    except (signing.BadSignature, signing.SignatureExpired, KeyError, TypeError, ValueError, get_user_model().DoesNotExist, DashboardUserProfile.DoesNotExist):
+        messages.error(request, "This verification link is invalid or has expired. Request a new verification email.")
+        return redirect("dashboard_login")
+
+    if not profile.email_verified:
+        profile.email_verified = True
+        profile.save(update_fields=["email_verified"])
+    messages.success(request, "Email verified successfully. You can now sign in to the dashboard.")
+    return redirect("dashboard_login")
+
+
+def dashboard_resend_verification(request):
+    form = DashboardResendVerificationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = get_user_model().objects.filter(
+            email__iexact=form.cleaned_data["email"],
+            is_staff=True,
+            is_active=True,
+        ).first()
+        profile = getattr(user, "dashboard_profile", None) if user else None
+        if profile is not None and not profile.email_verified:
+            try:
+                _send_dashboard_verification_email(request, user)
+            except Exception:
+                logger.exception("Could not resend dashboard email verification.")
+        messages.success(
+            request,
+            "If an unverified staff account exists for that email, a verification link has been sent.",
+        )
+        return redirect("dashboard_resend_verification")
+    return render(request, "dashboard/resend_verification.html", {"form": form})
+
+
 def dashboard_logout(request):
     logout(request)
     return redirect("dashboard_login")
@@ -405,7 +496,18 @@ def dashboard_staff_create(request):
     form = DashboardStaffCreationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        messages.success(request, f"Staff account '{user.get_username()}' was created.")
+        try:
+            _send_dashboard_verification_email(request, user)
+            messages.success(
+                request,
+                f"Staff account '{user.get_username()}' was created. A verification link has been sent to {user.email}.",
+            )
+        except Exception:
+            logger.exception("Staff account created but verification email could not be sent.")
+            messages.warning(
+                request,
+                f"Staff account '{user.get_username()}' was created but remains unverified. Use Resend verification to send the email after checking Brevo configuration.",
+            )
         return redirect("dashboard_home")
 
     context = _dashboard_context("staff-create", "Create Staff Account")
