@@ -6,6 +6,7 @@ from .models import Testimonial, ContactFormValidationSettings
 from .services.validation import (
     validate_email_address, validate_phone_number, validate_safe_url,
     validate_image_upload, validate_resume_upload,
+    get_phone_country_data, validate_selected_phone_number,
 )
 
 
@@ -229,34 +230,7 @@ class ContactForm(forms.Form):
                 field.widget.attrs["minlength"] = field.min_length
             if getattr(field, "max_length", None):
                 field.widget.attrs["maxlength"] = field.max_length
-        import phonenumbers
-        import pycountry
-
-        choices = [("", "Select country")]
-        self.phone_country_data = []
-        for region in phonenumbers.SUPPORTED_REGIONS:
-            country = pycountry.countries.get(alpha_2=region)
-            calling_code = phonenumbers.country_code_for_region(region)
-            if country and calling_code:
-                flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
-                value = f"{region}|{calling_code}"
-                label = f"{flag} +{calling_code} · {country.name}"
-                choices.append((value, label))
-                example = phonenumbers.example_number_for_type(
-                    region, phonenumbers.PhoneNumberType.MOBILE
-                )
-                example_number = (
-                    phonenumbers.national_significant_number(example)
-                    if example else ""
-                )
-                self.phone_country_data.append({
-                    "value": value,
-                    "label": label,
-                    "example": example_number,
-                    "region": region,
-                })
-        choices[1:] = sorted(choices[1:], key=lambda item: item[1].casefold())
-        self.phone_country_data.sort(key=lambda item: item["label"].casefold())
+        choices, self.phone_country_data = get_phone_country_data(include_empty=True)
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
             self.initial.setdefault("phone_country", "IN|91")
@@ -271,10 +245,9 @@ class ContactForm(forms.Form):
         if not selected_country:
             self.add_error("phone_country", "Please select your country.")
             return cleaned_data
-        region, calling_code = selected_country.split("|", 1)
         try:
-            cleaned_data["phone"] = validate_phone_number(
-                raw_phone, region=region, calling_code=calling_code, mobile_only=True
+            cleaned_data["phone"] = validate_selected_phone_number(
+                raw_phone, selected_country
             )
         except forms.ValidationError as error:
             self.add_error("phone", error)
@@ -355,34 +328,7 @@ class CareerApplicationForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        import phonenumbers
-        import pycountry
-
-        choices = []
-        self.phone_country_data = []
-        for region in phonenumbers.SUPPORTED_REGIONS:
-            country = pycountry.countries.get(alpha_2=region)
-            calling_code = phonenumbers.country_code_for_region(region)
-            if not country or not calling_code:
-                continue
-            flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
-            value = f"{region}|{calling_code}"
-            label = f"{flag} +{calling_code} · {country.name}"
-            choices.append((value, label))
-            example = phonenumbers.example_number_for_type(
-                region, phonenumbers.PhoneNumberType.MOBILE
-            )
-            self.phone_country_data.append({
-                "value": value,
-                "label": label,
-                "region": region,
-                "calling_code": calling_code,
-                "example": (
-                    phonenumbers.national_significant_number(example) if example else ""
-                ),
-            })
-        choices.sort(key=lambda item: item[1].casefold())
-        self.phone_country_data.sort(key=lambda item: item["label"].casefold())
+        choices, self.phone_country_data = get_phone_country_data()
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
             self.initial.setdefault("phone_country", "IN|91")
@@ -403,11 +349,8 @@ class CareerApplicationForm(forms.Form):
             if not country:
                 self.add_error("phone_country", "Select the country code for your mobile number.")
             else:
-                region, calling_code = country.split("|", 1)
                 try:
-                    cleaned["phone"] = validate_phone_number(
-                        phone, region=region, calling_code=calling_code, mobile_only=True
-                    )
+                    cleaned["phone"] = validate_selected_phone_number(phone, country)
                 except forms.ValidationError as error:
                     self.add_error("phone", error)
         else:
