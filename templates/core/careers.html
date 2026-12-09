@@ -9,7 +9,7 @@
   if (!phone || !country) return;
 
   function validateCareerPhone(showPopup) {
-    const digits = phone.value.replace(/\\D/g, "");
+    const digits = phone.value.replace(/\D/g, "");
     phone.setCustomValidity("");
     if (!digits) return true;
 
@@ -38,7 +38,7 @@
   }
 
   phone.addEventListener("input", function () {
-    phone.value = phone.value.replace(/\\D/g, "").slice(0, 15);
+    phone.value = phone.value.replace(/\D/g, "").slice(0, 15);
     validateCareerPhone(true);
   });
   phone.addEventListener("change", function () { validateCareerPhone(true); });
