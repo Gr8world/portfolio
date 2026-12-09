@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core import signing
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from unittest.mock import patch
 
@@ -43,6 +43,29 @@ class DashboardAuthenticationSecurityTests(TestCase):
         self.profile.refresh_from_db()
         self.assertFalse(self.profile.email_verified)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_verification_confirmation_requires_csrf_protection(self):
+        client = Client(enforce_csrf_checks=True)
+        url = reverse("dashboard_verify_email", kwargs={"token": self.verification_token()})
+
+        response = client.get(url)
+        self.assertEqual(response.status_code, 200)
+        csrf_token = client.cookies["csrftoken"].value
+
+        response = client.post(url, HTTP_X_CSRFTOKEN=csrf_token)
+        self.assertRedirects(response, reverse("dashboard_login"))
+        self.profile.refresh_from_db()
+        self.assertTrue(self.profile.email_verified)
+        self.assertNotIn("_auth_user_id", client.session)
+
+    def test_verification_post_without_csrf_is_rejected(self):
+        client = Client(enforce_csrf_checks=True)
+        url = reverse("dashboard_verify_email", kwargs={"token": self.verification_token()})
+
+        response = client.post(url)
+        self.assertEqual(response.status_code, 403)
+        self.profile.refresh_from_db()
+        self.assertFalse(self.profile.email_verified)
 
     def test_explicit_post_verifies_email_but_does_not_log_in(self):
         response = self.client.post(
