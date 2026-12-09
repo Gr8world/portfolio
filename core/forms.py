@@ -130,6 +130,11 @@ class DashboardResendVerificationForm(forms.Form):
         widget=forms.EmailInput(attrs={
             "placeholder": "name@company.com",
             "autocomplete": "email",
+            "inputmode": "email",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+            "maxlength": "254",
+            "title": "Enter a complete email address, for example name@gmail.com.",
         }),
     )
 
