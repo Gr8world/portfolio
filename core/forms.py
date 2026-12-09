@@ -6,6 +6,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 import unicodedata
+from hashlib import sha256
+
+from django.core.cache import cache
 
 from .models import Testimonial, ContactFormValidationSettings, DashboardUserProfile
 from .services.validation import (
@@ -70,7 +73,18 @@ class BrevoPasswordResetForm(PasswordResetForm):
             host = request.get_host().split(":", 1)[0].lower()
             kwargs["domain_override"] = request.get_host()
             kwargs["use_https"] = request.is_secure() or host not in {"localhost", "127.0.0.1"}
-        return super().save(*args, **kwargs)
+
+        # Do not let repeated requests flood a staff mailbox. The response from
+        # PasswordResetView remains identical whether this cooldown is active or not.
+        email = self.cleaned_data["email"].strip().casefold()
+        throttle_key = "dashboard-password-reset:" + sha256(email.encode("utf-8")).hexdigest()
+        if not cache.add(throttle_key, True, timeout=60):
+            return
+        try:
+            return super().save(*args, **kwargs)
+        except Exception:
+            cache.delete(throttle_key)
+            raise
 
     def send_mail(
         self, subject_template_name, email_template_name, context,
