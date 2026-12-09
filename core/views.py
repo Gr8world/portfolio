@@ -133,7 +133,11 @@ def blog_detail(request, slug):
 
 def careers(request):
     openings = CareerOpening.objects.filter(is_active=True)
-    return render(request, "core/careers.html", {"openings": openings, "career_page": CareerPageContent.load()})
+    return render(request, "core/careers.html", {
+        "openings": openings,
+        "career_page": CareerPageContent.load(),
+        "application_form": CareerApplicationForm(),
+    })
 
 
 def career_apply(request):
