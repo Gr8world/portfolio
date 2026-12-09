@@ -57,6 +57,13 @@ class AdminValidationMixin:
 class BrevoPasswordResetForm(PasswordResetForm):
     """Send Django's secure password-reset links through the configured Brevo API."""
 
+    def save(self, *args, **kwargs):
+        # Use the host that received the request, not a stale Django Site domain.
+        request = kwargs.get("request")
+        if request is not None:
+            kwargs["domain_override"] = request.get_host()
+        return super().save(*args, **kwargs)
+
     def send_mail(
         self, subject_template_name, email_template_name, context,
         from_email, to_email, html_email_template_name=None,
