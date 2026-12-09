@@ -130,6 +130,11 @@ class DashboardResendVerificationForm(forms.Form):
         widget=forms.EmailInput(attrs={
             "placeholder": "name@company.com",
             "autocomplete": "email",
+            "inputmode": "email",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+            "maxlength": "254",
+            "title": "Enter a complete email address, for example name@gmail.com.",
         }),
     )
 
@@ -171,6 +176,14 @@ class DashboardStaffCreationForm(forms.Form):
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
             self.initial.setdefault("phone_country", "IN|91")
+        self.fields["email"].widget.attrs.update({
+            "autocomplete": "email",
+            "inputmode": "email",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+            "maxlength": "254",
+            "title": "Enter a complete email address, for example name@gmail.com.",
+        })
         _apply_form_styles(self)
 
     def clean_username(self):
