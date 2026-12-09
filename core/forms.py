@@ -183,6 +183,25 @@ class PublicTestimonialForm(AdminValidationMixin, forms.ModelForm):
         self.fields["position"].min_length = 2
         self.fields["message"].min_length = 10
         self.fields["message"].max_length = 3000
+        self.fields["name"].widget.attrs.update({
+            "required": "required", "minlength": "2", "maxlength": "200",
+            "data-testimonial-validate": "name",
+            "title": "Use letters, spaces, apostrophes or hyphens only.",
+        })
+        self.fields["position"].widget.attrs.update({
+            "required": "required", "minlength": "2", "maxlength": "200",
+            "data-testimonial-validate": "position",
+            "title": "Enter a role using letters, spaces and common punctuation; numbers are not allowed.",
+        })
+        self.fields["company"].widget.attrs.update({
+            "maxlength": "200", "data-testimonial-validate": "company",
+            "title": "Use a company name with letters; numbers and common company punctuation are allowed.",
+        })
+        self.fields["message"].widget.attrs.update({
+            "required": "required", "minlength": "10", "maxlength": "3000",
+            "data-testimonial-validate": "message",
+            "title": "Review must contain at least 10 characters.",
+        })
         _apply_form_styles(self)
 
     def clean_name(self):
@@ -192,9 +211,39 @@ class PublicTestimonialForm(AdminValidationMixin, forms.ModelForm):
         return _normalize_person_name(value, "Enter a valid name using letters only.")
 
     def clean_position(self):
-        value = " ".join(self.cleaned_data["position"].split())
+        value = unicodedata.normalize("NFC", " ".join(self.cleaned_data["position"].split()))
         if len(value) < 2:
             raise forms.ValidationError("Position must contain at least 2 characters.")
+        allowed_punctuation = " .-'’&/+,()"
+        letter_count = 0
+        for character in value:
+            category = unicodedata.category(character)
+            if category.startswith("L"):
+                letter_count += 1
+            elif not category.startswith("M") and character not in allowed_punctuation:
+                raise forms.ValidationError(
+                    "Position must use letters and common punctuation only; numbers are not allowed."
+                )
+        if letter_count < 2:
+            raise forms.ValidationError("Enter a meaningful job title or position.")
+        return value
+
+    def clean_company(self):
+        value = unicodedata.normalize("NFC", " ".join(self.cleaned_data.get("company", "").split()))
+        if not value:
+            return value
+        allowed_punctuation = " .-'’&/+,()"
+        letter_count = 0
+        for character in value:
+            category = unicodedata.category(character)
+            if category.startswith("L"):
+                letter_count += 1
+            elif category.startswith("N"):
+                continue
+            elif not category.startswith("M") and character not in allowed_punctuation:
+                raise forms.ValidationError("Enter a valid company name.")
+        if letter_count < 2:
+            raise forms.ValidationError("Company name must contain at least 2 letters.")
         return value
 
     def clean_message(self):
