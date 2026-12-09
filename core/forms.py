@@ -61,7 +61,9 @@ class BrevoPasswordResetForm(PasswordResetForm):
         # Use the host that received the request, not a stale Django Site domain.
         request = kwargs.get("request")
         if request is not None:
+            host = request.get_host().split(":", 1)[0].lower()
             kwargs["domain_override"] = request.get_host()
+            kwargs["use_https"] = request.is_secure() or host not in {"localhost", "127.0.0.1"}
         return super().save(*args, **kwargs)
 
     def send_mail(
