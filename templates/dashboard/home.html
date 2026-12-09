@@ -1,96 +1,111 @@
 {% extends 'dashboard/base.html' %}
 
 {% block dashboard_content %}
-<div class="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-    <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-start justify-between gap-4">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Quick Stats</p>
-                <h3 class="mt-2 text-2xl font-extrabold text-slate-950">Content inventory</h3>
-            </div>
-            <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600">{{ stats|length }} sections</span>
-        </div>
+<div class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">Your control centre</p>
+        <h3 class="mt-2 text-2xl font-extrabold tracking-tight text-[#20232a] sm:text-3xl">Welcome to your workspace</h3>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-[#777b83]">Manage your website content and business records from one organised place.</p>
+    </div>
+    <a href="{% url 'home' %}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#e3dccf] bg-white px-4 py-3 text-xs font-extrabold text-[#343840] shadow-sm transition hover:border-[#c6a45b] hover:text-[#9a793d] sm:self-auto">
+        <i class="fas fa-arrow-up-right-from-square"></i> Preview website
+    </a>
+</div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {% for stat in stats %}
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <div class="flex items-center justify-between">
-                    <span class="text-sm font-semibold text-slate-500">{{ stat.label }}</span>
-                    <i class="{{ stat.icon }} text-slate-400"></i>
-                </div>
-                <div class="mt-4 text-4xl font-extrabold text-slate-950">{{ stat.count }}</div>
+<section class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-7">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">At a glance</p>
+            <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Content inventory</h4>
+        </div>
+        <span class="inline-flex w-fit items-center rounded-full bg-[#f7f3e9] px-3 py-1.5 text-[10px] font-extrabold text-[#8e7444]">{{ stats|length }} content groups</span>
+    </div>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {% for stat in stats %}
+        <div class="group rounded-xl border border-[#eeeae2] bg-[#fcfbf8] p-4 transition hover:-translate-y-0.5 hover:border-[#d8c69e] hover:shadow-md">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-[#777b83]">{{ stat.label }}</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f2ead8] text-[#9c7b3f]"><i class="{{ stat.icon }}"></i></span>
             </div>
+            <div class="mt-4 flex items-end justify-between">
+                <span class="text-3xl font-extrabold tracking-tight text-[#252932]">{{ stat.count }}</span>
+                <span class="pb-1 text-[10px] font-bold uppercase tracking-wider text-[#a5a19a]">Records</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
+    <section class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-7">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">Website editors</p>
+                <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Page content</h4>
+                <p class="mt-1 text-xs text-[#85827a]">Edit the content displayed across your website.</p>
+            </div>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f3e9] text-[#9c7b3f]"><i class="fas fa-pen-to-square"></i></span>
+        </div>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            {% for section in singleton_sections %}
+            <a href="{{ section.url }}" class="group flex min-w-0 items-start gap-3 rounded-xl border border-[#eeeae2] bg-[#fcfbf8] p-4 transition hover:border-[#d8c69e] hover:bg-[#fffdf8]">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-sm text-[#9c7b3f] shadow-sm"><i class="{{ section.icon }}"></i></span>
+                <span class="min-w-0">
+                    <span class="block text-xs font-extrabold text-[#30343b] transition group-hover:text-[#98763c]">{{ section.label }}</span>
+                    <span class="mt-1 block text-[11px] leading-5 text-[#85827a]">{{ section.description }}</span>
+                </span>
+                <i class="fas fa-chevron-right ml-auto mt-1 text-[10px] text-[#b9b2a5] transition group-hover:translate-x-0.5"></i>
+            </a>
             {% endfor %}
         </div>
     </section>
 
-    <section class="rounded-3xl bg-slate-950 p-6 text-white shadow-sm">
-        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Flow</p>
-        <h3 class="mt-2 text-2xl font-extrabold">How to use this panel</h3>
-        <div class="mt-6 space-y-4 text-sm text-slate-300">
-            <div class="rounded-2xl bg-white/5 p-4">
-                <p class="font-semibold text-white">1. Update page copy</p>
-                <p class="mt-2">Use the Page Content section for hero text, section titles, CTA buttons, and contact labels.</p>
+    <section class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-7">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">Database collections</p>
+                <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Manage records</h4>
+                <p class="mt-1 text-xs text-[#85827a]">Manage repeatable website entries.</p>
             </div>
-            <div class="rounded-2xl bg-white/5 p-4">
-                <p class="font-semibold text-white">2. Manage lists</p>
-                <p class="mt-2">Use Collections for services, projects, categories, team members, testimonials, pricing, and contact messages.</p>
-            </div>
-            <div class="rounded-2xl bg-white/5 p-4">
-                <p class="font-semibold text-white">3. Preview changes</p>
-                <p class="mt-2">Click View Site from the sidebar any time to confirm the public pages look right.</p>
-            </div>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f3e9] text-[#9c7b3f]"><i class="fas fa-layer-group"></i></span>
+        </div>
+        <div class="mt-5 space-y-2.5">
+            {% for section in collection_sections %}
+            <a href="{{ section.url }}" class="group flex items-center gap-3 rounded-xl border border-[#eeeae2] px-3.5 py-3 transition hover:border-[#d8c69e] hover:bg-[#fcfbf8]">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f7f3e9] text-xs text-[#9c7b3f]"><i class="{{ section.icon }}"></i></span>
+                <span class="min-w-0 flex-1 truncate text-xs font-bold text-[#454951] group-hover:text-[#98763c]">{{ section.label }}</span>
+                <span class="rounded-full bg-[#f2efe8] px-2.5 py-1 text-[10px] font-extrabold text-[#77736b]">{{ section.count }}</span>
+                <i class="fas fa-chevron-right text-[9px] text-[#b9b2a5]"></i>
+            </a>
+            {% endfor %}
         </div>
     </section>
 </div>
 
-<section class="mt-6 grid gap-6 xl:grid-cols-2">
-    <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-center justify-between gap-4">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Page Content</p>
-                <h3 class="mt-2 text-2xl font-extrabold text-slate-950">Singleton editors</h3>
-            </div>
-        </div>
-        <div class="mt-6 space-y-4">
-            {% for section in singleton_sections %}
-            <a href="{{ section.url }}" class="block rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50">
-                <div class="flex items-start gap-4">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-800 shadow-sm">
-                        <i class="{{ section.icon }}"></i>
-                    </div>
-                    <div>
-                        <p class="font-bold text-slate-950">{{ section.label }}</p>
-                        <p class="mt-1 text-sm text-slate-600">{{ section.description }}</p>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
+<section class="mt-6 rounded-2xl border border-[#2a2d33] bg-[#20232a] p-5 text-white shadow-sm sm:p-7">
+    <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d6b66e]/15 text-[#d6b66e]"><i class="fas fa-compass"></i></span>
+        <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#d6b66e]">Quick guide</p>
+            <h4 class="mt-1 text-lg font-extrabold">A simple way to work</h4>
         </div>
     </div>
-
-    <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-center justify-between gap-4">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Collections</p>
-                <h3 class="mt-2 text-2xl font-extrabold text-slate-950">Repeatable content</h3>
-            </div>
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-white/10 bg-white/[.04] p-4">
+            <span class="text-xs font-extrabold text-[#d6b66e]">01</span>
+            <p class="mt-2 text-sm font-bold text-white">Update page content</p>
+            <p class="mt-1 text-xs leading-5 text-slate-400">Edit headings, page copy, images and calls to action from Website Content.</p>
         </div>
-        <div class="mt-6 space-y-4">
-            {% for section in collection_sections %}
-            <a href="{{ section.url }}" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-emerald-300 hover:bg-emerald-50">
-                <div class="flex items-start gap-4">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-800 shadow-sm">
-                        <i class="{{ section.icon }}"></i>
-                    </div>
-                    <div>
-                        <p class="font-bold text-slate-950">{{ section.label }}</p>
-                        <p class="mt-1 text-sm text-slate-600">{{ section.description }}</p>
-                    </div>
-                </div>
-                <span class="rounded-full bg-slate-900 px-3 py-1 text-sm font-bold text-white">{{ section.count }}</span>
-            </a>
-            {% endfor %}
+        <div class="rounded-xl border border-white/10 bg-white/[.04] p-4">
+            <span class="text-xs font-extrabold text-[#d6b66e]">02</span>
+            <p class="mt-2 text-sm font-bold text-white">Manage your records</p>
+            <p class="mt-1 text-xs leading-5 text-slate-400">Add, update and organise services, projects, team members and enquiries.</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[.04] p-4">
+            <span class="text-xs font-extrabold text-[#d6b66e]">03</span>
+            <p class="mt-2 text-sm font-bold text-white">Preview before sharing</p>
+            <p class="mt-1 text-xs leading-5 text-slate-400">Open the live website to confirm your published content looks right.</p>
         </div>
     </div>
 </section>
