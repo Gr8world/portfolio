@@ -1487,33 +1487,33 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
                     <form method="POST" action="{% url 'contact' %}" class="space-y-6">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="/#contact">
+                        {% if contact_form.non_field_errors %}<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ contact_form.non_field_errors }}</div>{% endif %}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label class="block text-gray-700 font-medium mb-2">Name *</label>
-                                <input type="text" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Your Name">
+                                <label class="block text-gray-700 font-medium mb-2" for="name">Name *</label>
+                                <input type="text" name="name" id="name" {% if contact_form.fields.name.required %}required{% endif %} minlength="{{ contact_form.fields.name.min_length }}" maxlength="{{ contact_form.fields.name.max_length }}" value="{{ contact_form.name.value|default_if_none:'' }}" autocomplete="name" title="Enter a valid full name using letters, spaces, apostrophes or hyphens." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Your Name">
+                                {% for error in contact_form.name.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
                             </div>
                             <div>
-                                <label class="block text-gray-700 font-medium mb-2">Email *</label>
-                                <input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="your@email.com">
+                                <label class="block text-gray-700 font-medium mb-2" for="email">Email *</label>
+                                <input type="email" name="email" id="email" {% if contact_form.fields.email.required %}required{% endif %} maxlength="254" value="{{ contact_form.email.value|default_if_none:'' }}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" title="Enter a complete email address, for example name@gmail.com." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="your@email.com">
+                                {% for error in contact_form.email.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
                             </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>{% include "core/includes/phone_field.html" with phone_form=contact_form phone_input_id="home-phone" phone_label="Phone" phone_required=contact_form.fields.phone.required %}</div>
                             <div>
-                                <label class="block text-gray-700 font-medium mb-2">Phone</label>
-                                <input type="tel" name="phone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="+1 (555) 000-0000">
-                            </div>
-                            <div>
-                                <label class="block text-gray-700 font-medium mb-2">Subject</label>
-                                <input type="text" name="subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Project Inquiry">
+                                <label class="block text-gray-700 font-medium mb-2" for="subject">Subject</label>
+                                <input type="text" name="subject" id="subject" maxlength="{{ contact_form.fields.subject.max_length }}" {% if contact_form.fields.subject.required %}required{% endif %} value="{{ contact_form.subject.value|default_if_none:'' }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Project Inquiry">
+                                {% for error in contact_form.subject.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
                             </div>
                         </div>
                         <div>
-                            <label class="block text-gray-700 font-medium mb-2">Message *</label>
-                            <textarea name="message" required rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Tell us about your project..."></textarea>
+                            <label class="block text-gray-700 font-medium mb-2" for="message">Message *</label>
+                            <textarea name="message" id="message" required rows="5" minlength="{{ contact_form.fields.message.min_length }}" maxlength="{{ contact_form.fields.message.max_length }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors" placeholder="Tell us about your project...">{{ contact_form.message.value|default_if_none:'' }}</textarea>
+                            {% for error in contact_form.message.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
                         </div>
-                        <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-lg font-semibold hover:opacity-90 transition-opacity">
-                            Send Message <i class="fas fa-paper-plane ml-2"></i>
-                        </button>
+                        <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-lg font-semibold hover:opacity-90 transition-opacity">Send Message <i class="fas fa-paper-plane ml-2"></i></button>
                     </form>
                 </div>
             </div>
@@ -1595,6 +1595,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'core/js/phone-validation.js' %}" defer></script>
 <script>
     const bindHorizontalSlider = ({ sliderId, prevId, nextId, slideSelector, gap = 32 }) => {
         const slider = document.getElementById(sliderId);
