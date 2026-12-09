@@ -57,7 +57,7 @@ urlpatterns = [
     ),
     path(
         "password-reset-confirm/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
+        views.DashboardPasswordResetConfirmView.as_view(
             template_name="dashboard/password_reset_confirm.html"
         ),
         name="password_reset_confirm",
