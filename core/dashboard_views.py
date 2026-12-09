@@ -15,7 +15,7 @@ from django.http import Http404
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from datetime import timedelta
+from datetime import date, timedelta
 import logging
 
 logger = logging.getLogger(__name__)
