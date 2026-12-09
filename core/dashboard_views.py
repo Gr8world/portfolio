@@ -624,8 +624,9 @@ def dashboard_home(request):
             "pending_applications": pending_applications,
             "contact_statuses": contact_statuses,
             "analytics_json": json.dumps(analytics),
-            "leadership_members": TeamMember.objects.filter(is_active=True, role__icontains="founder").order_by("order", "name"),
-            "show_team": AboutPageContent.load().show_team,
+            "leadership_members": TeamMember.objects.filter(
+                is_active=True, show_on_dashboard=True
+            ).order_by("order", "name"),
         }
     )
     return render(request, "dashboard/home.html", context)
