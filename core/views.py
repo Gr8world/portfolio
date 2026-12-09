@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.views import PasswordResetView
+from django.contrib.auth.views import PasswordResetView, PasswordResetConfirmView
 from django.conf import settings
 # SMTP import retained for the previous Zoho SMTP implementation.
 # from django.core.mail import EmailMessage
@@ -64,6 +64,19 @@ class DashboardPasswordResetView(PasswordResetView):
                 "We could not send the reset email right now. Please try again later or contact the site administrator.",
             )
             return self.form_invalid(form)
+
+
+class DashboardPasswordResetConfirmView(PasswordResetConfirmView):
+    """A successful mailbox password reset also verifies dashboard email."""
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = form.user
+        profile = getattr(user, "dashboard_profile", None)
+        if profile is not None and not profile.email_verified:
+            profile.email_verified = True
+            profile.save(update_fields=["email_verified"])
+        return response
 
 
 def home(request):
