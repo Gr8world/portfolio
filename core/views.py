@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.conf import settings
 # SMTP import retained for the previous Zoho SMTP implementation.
 # from django.core.mail import EmailMessage
+import base64
 import json
 import html
 import logging
@@ -169,7 +170,7 @@ def career_apply(request):
             return redirect("careers")
 
     cleaned = form.cleaned_data
-    saved, _ = run_with_messages(
+    saved, application = run_with_messages(
         request,
         lambda: CareerApplication.objects.create(
             opening=opening, full_name=cleaned["full_name"], email=cleaned["email"],
@@ -181,8 +182,90 @@ def career_apply(request):
     )
     if not saved:
         return redirect("careers")
-    return redirect("careers")
 
+    # Use the same Brevo sender and notification recipients as the Contact form.
+    recipients = [
+        address.strip()
+        for address in getattr(settings, "CONTACT_NOTIFICATION_EMAILS", "").split(",")
+        if address.strip()
+    ]
+    try:
+        if not recipients:
+            raise RuntimeError("No career notification recipients are configured.")
+
+        applicant_email = html.escape(application.email)
+        applicant_name = html.escape(application.full_name)
+        role_name = opening.title if opening else "General Application"
+        safe_role = html.escape(role_name)
+        cover_letter = html.escape(application.cover_letter or "Not provided").replace("\\r\\n", "\\n").replace("\\r", "\\n").replace("\\n", "<br>")
+        received = timezone.localtime(application.created_at).strftime("%d %b %Y, %I:%M %p")
+
+        # Attach the actual uploaded resume to the internal company notification.
+        resume_attachment = []
+        try:
+            with application.resume.open("rb") as resume_file:
+                resume_attachment.append({
+                    "name": os.path.basename(application.resume.name),
+                    "content": base64.b64encode(resume_file.read()).decode("ascii"),
+                })
+        except Exception:
+            logger.exception("Could not read resume attachment for career application id=%s.", application.pk)
+
+        company_body = f"""
+        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
+            <h2 style="margin-top:0;color:#8b6b32;">New Career Application – ARBEOX</h2>
+            <p>A new application has been submitted through the ARBEOX Careers page.</p>
+            <p><strong>Applicant:</strong> {applicant_name}<br>
+            <strong>Email:</strong> <a href="mailto:{applicant_email}">{applicant_email}</a><br>
+            <strong>Mobile:</strong> {html.escape(application.phone or "Not provided")}<br>
+            <strong>Position:</strong> {safe_role}<br>
+            <strong>Submitted:</strong> {html.escape(received)}</p>
+            <p><strong>Cover letter:</strong><br>{cover_letter}</p>
+            <p>The applicant's resume is attached to this email.</p>
+            <p>Regards,<br><strong>ARBEOX Website</strong></p>
+          </div>
+        </body></html>
+        """
+        _send_brevo_contact_email(
+            f"New career application: {role_name} – {application.full_name}",
+            company_body,
+            recipients[:1],
+            reply_to=application.email,
+            reply_name=application.full_name,
+            bcc_recipients=recipients[1:],
+            attachments=resume_attachment or None,
+        )
+        logger.info("Brevo career application notification sent for application id=%s.", application.pk)
+
+        # Send a separate acknowledgement to the applicant.
+        confirmation_body = f"""
+        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
+            <h2 style="margin-top:0;color:#8b6b32;">Application received</h2>
+            <p>Dear {applicant_name},</p>
+            <p>Thank you for your interest in joining ARBEOX. We have successfully received your application for <strong>{safe_role}</strong>.</p>
+            <p>Our team will review your profile and contact you if your experience matches our requirements.</p>
+            <p>Regards,<br><strong>ARBEOX Hiring Team</strong><br>ARBEOX</p>
+          </div>
+        </body></html>
+        """
+        _send_brevo_contact_email(
+            "Your application has been received – ARBEOX",
+            confirmation_body,
+            [application.email],
+            reply_to=recipients[0],
+            reply_name="ARBEOX Hiring Team",
+        )
+        logger.info("Career application confirmation sent for application id=%s.", application.pk)
+    except Exception as exc:
+        logger.warning(
+            "Career application email notification failed for application id=%s: %s",
+            application.pk,
+            str(exc)[:300],
+        )
+
+    return redirect("careers")
 
 def _zoho_http_error_summary(exc, secrets=()):
     """Extract useful, non-sensitive fields from a Zoho HTTP error response."""
@@ -333,7 +416,7 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None, bcc_recipie
 
 
 
-def _send_brevo_contact_email(subject, content, recipients, reply_to, reply_name="", bcc_recipients=None):
+def _send_brevo_contact_email(subject, content, recipients, reply_to, reply_name="", bcc_recipients=None, attachments=None):
     """Send website enquiry notifications through Brevo with the visitor as Reply-To."""
     api_key = getattr(settings, "BREVO_API_KEY", "")
     sender_email = getattr(settings, "BREVO_SENDER_EMAIL", "") or settings.DEFAULT_FROM_EMAIL
@@ -355,6 +438,8 @@ def _send_brevo_contact_email(subject, content, recipients, reply_to, reply_name
     }
     if bcc_recipients:
         payload["bcc"] = [{"email": address} for address in bcc_recipients]
+    if attachments:
+        payload["attachment"] = attachments
 
     api_request = Request(
         "https://api.brevo.com/v3/smtp/email",
