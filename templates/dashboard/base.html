@@ -44,6 +44,18 @@
         .dashboard-content table { border-collapse:separate; border-spacing:0; width:100%; }
         .dashboard-content thead th { background:#f7f5f0; white-space:nowrap; }
         .dashboard-content tbody tr:hover { background:#fbfaf7; }
+        .dashboard-table-scroll { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; border:1px solid #eeeae2; border-radius:14px; }
+        .dashboard-table-scroll table { min-width:680px; }
+        .dashboard-table-scroll:focus { outline:2px solid rgba(198,164,91,.55); outline-offset:2px; }
+        .dashboard-content form > div { min-width:0; }
+        .dashboard-content input[type=file] { max-width:100%; padding:10px; border:1px dashed #d6cdbd !important; background:#fbfaf7 !important; }
+        .dashboard-content textarea { min-height:120px; line-height:1.65; }
+        .dashboard-content button[type=submit], .dashboard-content a[href] { -webkit-tap-highlight-color:transparent; }
+        @media (max-width:640px) {
+            .dashboard-content section { padding:18px !important; }
+            .dashboard-table-scroll table { min-width:640px; }
+            .dashboard-content input:not([type=checkbox]):not([type=radio]):not([type=file]), .dashboard-content select, .dashboard-content textarea { font-size:16px !important; }
+        }
         @media (max-width:1023px) {
             .dashboard-sidebar { padding:18px 14px 16px; }
             .dashboard-brand { gap:7px; min-height:0; padding:3px 6px 14px; }

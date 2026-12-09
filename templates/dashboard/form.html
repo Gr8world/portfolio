@@ -18,7 +18,7 @@
     {% if homepage_sections %}
     <nav class="mt-6 -mx-1 flex gap-2 overflow-x-auto px-1 pb-3" aria-label="Homepage content sections">
         {% for item in homepage_sections %}
-        <a href="{{ item.url }}" data-preserve-dashboard-scroll class="shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition {% if item.active %}bg-blue-600 text-white shadow-sm{% else %}border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50{% endif %}">
+        <a href="{{ item.url }}" data-preserve-dashboard-scroll class="shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition {% if item.active %}bg-[#d6b66e] text-[#211d18] shadow-sm{% else %}border border-slate-200 bg-white text-slate-600 hover:border-[#c6a45b] hover:bg-[#fbf7ed]{% endif %}">
             {{ item.label }}
         </a>
         {% endfor %}
@@ -33,7 +33,7 @@
     </div>
     {% endif %}
 
-    <form method="post" class="mt-6 space-y-6" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+    <form method="post" class="dashboard-editor-form mt-6 space-y-6" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}
         {% if active_homepage_section %}<input type="hidden" name="homepage_section" value="{{ active_homepage_section }}">{% endif %}
         {% for field in form %}
@@ -50,7 +50,7 @@
                     <span class="rounded-full bg-slate-100 px-3 py-1">Lists & links</span>
                     <span class="rounded-full bg-slate-100 px-3 py-1">Quotes</span>
                 </div>
-                <div id="legal-rich-editor" class="min-h-[420px] rounded-2xl border border-slate-200 bg-white"></div>
+                <div id="legal-rich-editor" class="min-h-[320px] rounded-2xl border border-slate-200 bg-white sm:min-h-[420px]"></div>
                 <div class="hidden">{{ field }}</div>
             {% elif field.field.widget.input_type == 'checkbox' %}
             <label class="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
@@ -93,7 +93,8 @@
     <style>
         #legal-rich-editor .ql-toolbar.ql-snow { border:0; border-bottom:1px solid #e2e8f0; border-radius:16px 16px 0 0; background:#f8fafc; position:sticky; top:0; z-index:2; }
         #legal-rich-editor .ql-container.ql-snow { border:0; font-family:Inter,sans-serif; font-size:15px; }
-        #legal-rich-editor .ql-editor { min-height:360px; line-height:1.85; padding:24px; }
+        #legal-rich-editor .ql-editor { min-height:300px; line-height:1.85; padding:20px; }
+        @media (max-width:640px) { #legal-rich-editor .ql-toolbar.ql-snow { padding:8px 5px; } #legal-rich-editor .ql-editor { padding:14px; font-size:14px; } }
         #legal-rich-editor .ql-editor h2 { margin:1.5rem 0 .65rem; font-size:1.45rem; font-weight:750; }
         #legal-rich-editor .ql-editor h3 { margin:1.25rem 0 .5rem; font-size:1.15rem; font-weight:700; }
         .legal-richtext-field > label { color:#211d18; }

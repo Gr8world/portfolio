@@ -15,7 +15,8 @@
         {% endif %}
     </div>
 
-    <div class="mt-6 overflow-x-auto">
+    <p class="mt-5 mb-2 text-[11px] font-medium text-slate-500 sm:hidden"><i class="fas fa-arrows-left-right mr-1"></i> Swipe the table horizontally to view all columns.</p>
+    <div class="dashboard-table-scroll mt-2" role="region" aria-label="{{ section_label }} records table" tabindex="0">
         <table class="min-w-full divide-y divide-slate-200">
             <thead>
                 <tr class="text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">
@@ -44,11 +45,11 @@
                     <td class="px-4 py-4">
                         <div class="flex flex-wrap gap-2">
                             {% if key == "contact-messages" %}
-                            <a href="{% url 'dashboard_contact_message_detail' pk=item.pk %}" class="inline-flex items-center rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-50">
+                            <a href="{% url 'dashboard_contact_message_detail' pk=item.pk %}" class="inline-flex items-center rounded-xl border border-[#d9c69e] px-4 py-2 text-sm font-semibold text-[#80622f] transition hover:border-[#c6a45b] hover:bg-[#fbf7ed]">
                                 Open enquiry
                             </a>
                             {% else %}
-                            <a href="{% url 'dashboard_collection_edit' key=key pk=item.pk %}" class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+                            <a href="{% url 'dashboard_collection_edit' key=key pk=item.pk %}" class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-[#c6a45b] hover:text-[#80622f]">
                                 Edit
                             </a>
                             {% endif %}
