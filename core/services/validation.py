@@ -101,6 +101,56 @@ def validate_phone_number(
     return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
 
 
+
+def get_phone_country_data(*, include_empty=False):
+    """Build one consistent country picker dataset from the numbering metadata."""
+    import phonenumbers
+    import pycountry
+
+    choices = [("", "Select country")] if include_empty else []
+    countries = []
+    for region in phonenumbers.SUPPORTED_REGIONS:
+        country = pycountry.countries.get(alpha_2=region)
+        calling_code = phonenumbers.country_code_for_region(region)
+        if not country or not calling_code:
+            continue
+        flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
+        value = f"{region}|{calling_code}"
+        label = f"{flag} +{calling_code} · {country.name}"
+        example = phonenumbers.example_number_for_type(
+            region, phonenumbers.PhoneNumberType.MOBILE
+        )
+        countries.append({
+            "value": value,
+            "label": label,
+            "region": region,
+            "calling_code": str(calling_code),
+            "example": phonenumbers.national_significant_number(example) if example else "",
+        })
+    countries.sort(key=lambda item: item["label"].casefold())
+    choices.extend((item["value"], item["label"]) for item in countries)
+    return choices, countries
+
+
+def validate_selected_phone_number(value, country, *, allow_blank=True):
+    """Apply the shared country-aware mobile rule used by APIs and Django forms."""
+    value = (value or "").strip()
+    if not value and allow_blank:
+        return ""
+    if not country or "|" not in country:
+        raise ValidationError("Please select a country calling code.")
+    region, calling_code = country.split("|", 1)
+    import phonenumbers
+    if region not in phonenumbers.SUPPORTED_REGIONS:
+        raise ValidationError("Please select a valid country.")
+    expected_code = str(phonenumbers.country_code_for_region(region))
+    if calling_code != expected_code:
+        raise ValidationError("The selected country calling code is invalid.")
+    return validate_phone_number(
+        value, region=region, calling_code=calling_code, mobile_only=True,
+        allow_blank=allow_blank,
+    )
+
 def validate_safe_url(value):
     """Allow only absolute HTTP(S) URLs without embedded credentials."""
     try:
