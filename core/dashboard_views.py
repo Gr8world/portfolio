@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 
 from .forms import DashboardLoginForm, DashboardStaffCreationForm, DashboardResendVerificationForm, TestimonialDashboardForm, build_styled_modelform
 from .services.errors import run_with_messages
@@ -437,6 +438,7 @@ def _send_dashboard_verification_email(request, user):
     )
 
 
+@never_cache
 def dashboard_verify_email(request, token):
     """Confirm mailbox ownership; opening an email link never changes account state."""
     try:
