@@ -170,6 +170,13 @@ def career_apply(request):
             return redirect("careers")
 
     cleaned = form.cleaned_data
+    # Read the uploaded file while it is still available in the request; Cloudinary
+    # delivery URLs may require authentication and should not be used for email attachments.
+    uploaded_resume = cleaned["resume"]
+    uploaded_resume.seek(0)
+    resume_attachment_content = base64.b64encode(uploaded_resume.read()).decode("ascii")
+    uploaded_resume.seek(0)
+
     saved, application = run_with_messages(
         request,
         lambda: CareerApplication.objects.create(
@@ -200,16 +207,11 @@ def career_apply(request):
         cover_letter = html.escape(application.cover_letter or "Not provided").replace("\\r\\n", "\\n").replace("\\r", "\\n").replace("\\n", "<br>")
         received = timezone.localtime(application.created_at).strftime("%d %b %Y, %I:%M %p")
 
-        # Attach the actual uploaded resume to the internal company notification.
-        resume_attachment = []
-        try:
-            with application.resume.open("rb") as resume_file:
-                resume_attachment.append({
-                    "name": os.path.basename(application.resume.name),
-                    "content": base64.b64encode(resume_file.read()).decode("ascii"),
-                })
-        except Exception:
-            logger.exception("Could not read resume attachment for career application id=%s.", application.pk)
+        # Attach the original upload bytes; do not re-fetch from Cloudinary.
+        resume_attachment = [{
+            "name": os.path.basename(application.resume.name),
+            "content": resume_attachment_content,
+        }]
 
         company_body = f"""
         <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
