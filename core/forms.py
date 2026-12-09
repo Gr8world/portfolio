@@ -100,6 +100,20 @@ class BrevoPasswordResetForm(PasswordResetForm):
         )
 
 
+class DashboardResendVerificationForm(forms.Form):
+    email = forms.EmailField(
+        label="Work email address",
+        widget=forms.EmailInput(attrs={
+            "placeholder": "name@company.com",
+            "autocomplete": "email",
+        }),
+    )
+
+    def clean_email(self):
+        # Reuse the same normalization and validation used by the public contact form.
+        return validate_email_address(self.cleaned_data["email"])
+
+
 class DashboardLoginForm(AuthenticationForm):
     username = forms.CharField(
         widget=forms.TextInput(
