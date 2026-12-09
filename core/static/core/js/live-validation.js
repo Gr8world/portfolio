@@ -46,8 +46,14 @@
         if (form.dataset.nativeValidationReady === "1") return;
         form.dataset.nativeValidationReady = "1";
         form.querySelectorAll("input, textarea, select").forEach(field => {
-            field.addEventListener("input", () => updateValidity(field));
-            field.addEventListener("change", () => updateValidity(field));
+            field.addEventListener("input", () => {
+                updateValidity(field);
+                if (field.value && !field.validity.valid) field.reportValidity();
+            });
+            field.addEventListener("change", () => {
+                updateValidity(field);
+                if (field.value && !field.validity.valid) field.reportValidity();
+            });
             field.addEventListener("blur", () => updateValidity(field));
             updateValidity(field);
         });
