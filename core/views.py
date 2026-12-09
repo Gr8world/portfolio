@@ -148,7 +148,16 @@ def career_apply(request):
     if not form.is_valid():
         for error in collect_form_errors(form):
             messages.error(request, error)
-        return redirect("careers")
+        return render(
+            request,
+            "core/careers.html",
+            {
+                "openings": CareerOpening.objects.filter(is_active=True),
+                "career_page": CareerPageContent.load(),
+                "application_form": form,
+            },
+            status=400,
+        )
 
     opening_id = request.POST.get("opening", "").strip()
     opening = None
