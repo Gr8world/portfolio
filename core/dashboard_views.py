@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.contrib.auth import get_user_model
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.contrib.auth import login, logout
 from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
@@ -568,39 +568,53 @@ def dashboard_home(request):
         {"key": section["key"], "label": section["label"], "count": section["count"], "icon": section["icon"]}
         for section in collection_sections
     ]
-    # Keep website content separate from incoming business enquiries.
     operational_keys = {"contact-messages", "career-applications"}
     content_stats = [item for item in stats if item["key"] not in operational_keys]
     content_total = sum(item["count"] for item in content_stats)
 
+    status_totals = {
+        row["status"]: row["total"]
+        for row in ContactMessage.objects.values("status").annotate(total=Count("id"))
+    }
     contact_statuses = [
-        {"key": key, "label": label, "count": ContactMessage.objects.filter(status=key).count()}
+        {"key": key, "label": label, "count": status_totals.pop(key, 0)}
         for key, label in ContactMessage.ENQUIRY_STATUS_CHOICES
     ]
+    contact_statuses.extend(
+        {"key": key, "label": key.replace("_", " ").title(), "count": count}
+        for key, count in sorted(status_totals.items())
+    )
     contact_total = ContactMessage.objects.count()
     application_total = CareerApplication.objects.count()
     reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count()
     pending_applications = application_total - reviewed_total
 
-    # Six-month enquiry/application trend, grouped by calendar month in the active timezone.
     today = timezone.localdate()
     month_starts = []
     year, month = today.year, today.month
-    for _ in range(6):
+    for _ in range(12):
         month_starts.append((year, month))
         month -= 1
         if month == 0:
             month, year = 12, year - 1
     month_starts.reverse()
-    month_labels, contact_monthly, application_monthly = [], [], []
+
+    month_labels, contact_monthly, application_monthly, monthly_activity = [], [], [], []
     for month_year, month_number in month_starts:
-        month_labels.append(date(month_year, month_number, 1).strftime("%b %Y"))
-        contact_monthly.append(ContactMessage.objects.filter(
+        label = date(month_year, month_number, 1).strftime("%b %Y")
+        contacts = ContactMessage.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count())
-        application_monthly.append(CareerApplication.objects.filter(
+        ).count()
+        applications = CareerApplication.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count())
+        ).count()
+        month_labels.append(label)
+        contact_monthly.append(contacts)
+        application_monthly.append(applications)
+        monthly_activity.append({
+            "label": label, "contacts": contacts,
+            "applications": applications, "total": contacts + applications,
+        })
 
     analytics = {
         "contentLabels": [item["label"] for item in content_stats],
@@ -613,23 +627,23 @@ def dashboard_home(request):
     }
 
     context = _dashboard_context("dashboard", "Dashboard Overview")
-    context.update(
-        {
-            "singleton_sections": singleton_sections,
-            "collection_sections": collection_sections,
-            "stats": stats,
-            "content_total": content_total,
-            "contact_total": contact_total,
-            "application_total": application_total,
-            "reviewed_applications": reviewed_total,
-            "pending_applications": pending_applications,
-            "contact_statuses": contact_statuses,
-            "analytics_json": json.dumps(analytics),
-            "leadership_members": TeamMember.objects.filter(
-                is_active=True, show_on_dashboard=True
-            ).order_by("order", "name"),
-        }
-    )
+    context.update({
+        "singleton_sections": singleton_sections,
+        "collection_sections": collection_sections,
+        "stats": stats,
+        "content_total": content_total,
+        "content_breakdown": content_stats,
+        "contact_total": contact_total,
+        "application_total": application_total,
+        "reviewed_applications": reviewed_total,
+        "pending_applications": pending_applications,
+        "contact_statuses": contact_statuses,
+        "monthly_activity": monthly_activity,
+        "analytics_json": json.dumps(analytics),
+        "leadership_members": TeamMember.objects.filter(
+            is_active=True, show_on_dashboard=True
+        ).order_by("order", "name"),
+    })
     return render(request, "dashboard/home.html", context)
 
 
