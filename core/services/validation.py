@@ -134,11 +134,18 @@ def get_phone_country_data(*, include_empty=False):
     for region in phonenumbers.SUPPORTED_REGIONS:
         country = pycountry.countries.get(alpha_2=region)
         calling_code = phonenumbers.country_code_for_region(region)
-        if not country or not calling_code:
+        if not calling_code:
             continue
+        # Keep every numbering-plan region, even if pycountry lacks a display name.
+        country_name = country.name if country else region
+        if region == "US":
+            country_name = "United States (USA)"
         flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
         value = f"{region}|{calling_code}"
-        label = f"{flag} +{calling_code} · {country.name}"
+        label = f"{flag} +{calling_code} · {country_name}"
+        aliases = "USA United States America" if region == "US" else ""
+        aliases += " UK Britain Great Britain United Kingdom" if region == "GB" else ""
+        search_terms = f"{region} {calling_code} {country_name} {aliases}"
         metadata = phonenumbers.PhoneMetadata.metadata_for_region(region)
         mobile_desc = metadata.mobile if metadata else None
         # Only mobile-number metadata is authoritative here. General-number
@@ -161,12 +168,13 @@ def get_phone_country_data(*, include_empty=False):
             max_length = 10
         else:
             rule_message = (
-                f"For {country.name} (+{calling_code}), enter a valid mobile number"
+                f"For {country_name} (+{calling_code}), enter a valid mobile number"
                 + (f", for example {example_number}." if example_number else ".")
             )
         countries.append({
             "value": value,
             "label": label,
+            "search_terms": search_terms,
             "region": region,
             "calling_code": str(calling_code),
             "example": example_number,
