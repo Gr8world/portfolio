@@ -169,6 +169,7 @@ def get_phone_country_data(*, include_empty=False):
             "calling_code": str(calling_code),
             "example": example_number,
             "max_length": max_length,
+            "allowed_lengths": lengths,
             "rule_message": rule_message,
         })
     countries.sort(key=lambda item: item["label"].casefold())
