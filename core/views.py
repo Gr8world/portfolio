@@ -3,6 +3,7 @@ from django.conf import settings
 # SMTP import retained for the previous Zoho SMTP implementation.
 # from django.core.mail import EmailMessage
 import base64
+import threading
 import json
 import html
 import logging
@@ -142,6 +143,84 @@ def careers(request):
     })
 
 
+def _send_career_application_emails(application_id, resume_filename, resume_content):
+    """Send career emails outside the applicant's HTTP request."""
+    from django.db import close_old_connections
+
+    try:
+        close_old_connections()
+        application = CareerApplication.objects.select_related("opening").get(pk=application_id)
+        recipients = [
+            address.strip()
+            for address in getattr(settings, "CONTACT_NOTIFICATION_EMAILS", "").split(",")
+            if address.strip()
+        ]
+        if not recipients:
+            raise RuntimeError("No career notification recipients are configured.")
+
+        applicant_email = html.escape(application.email)
+        applicant_name = html.escape(application.full_name)
+        role_name = application.opening.title if application.opening else "General Application"
+        safe_role = html.escape(role_name)
+        cover_letter = html.escape(application.cover_letter or "Not provided").replace("\\r\\n", "\\n").replace("\\r", "\\n").replace("\\n", "<br>")
+        received = timezone.localtime(application.created_at).strftime("%d %b %Y, %I:%M %p")
+
+        company_body = f"""
+        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
+            <h2 style="margin-top:0;color:#8b6b32;">New Career Application – ARBEOX</h2>
+            <p>A new application has been submitted through the ARBEOX Careers page.</p>
+            <p><strong>Applicant:</strong> {applicant_name}<br>
+            <strong>Email:</strong> <a href="mailto:{applicant_email}">{applicant_email}</a><br>
+            <strong>Mobile:</strong> {html.escape(application.phone or "Not provided")}<br>
+            <strong>Position:</strong> {safe_role}<br>
+            <strong>Submitted:</strong> {html.escape(received)}</p>
+            <p><strong>Cover letter:</strong><br>{cover_letter}</p>
+            <p>The applicant's resume is attached to this email.</p>
+            <p>Regards,<br><strong>ARBEOX Website</strong></p>
+          </div>
+        </body></html>
+        """
+        _send_brevo_contact_email(
+            f"New career application: {role_name} – {application.full_name}",
+            company_body,
+            recipients[:1],
+            reply_to=application.email,
+            reply_name=application.full_name,
+            bcc_recipients=recipients[1:],
+            attachments=[{"name": resume_filename, "content": resume_content}],
+        )
+        logger.info("Brevo career application notification sent for application id=%s.", application.pk)
+
+        confirmation_body = f"""
+        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
+          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
+            <h2 style="margin-top:0;color:#8b6b32;">Application received</h2>
+            <p>Dear {applicant_name},</p>
+            <p>Thank you for your interest in joining ARBEOX. We have successfully received your application for <strong>{safe_role}</strong>.</p>
+            <p>Our team will review your profile and contact you if your experience matches our requirements.</p>
+            <p>Regards,<br><strong>ARBEOX Hiring Team</strong><br>ARBEOX</p>
+          </div>
+        </body></html>
+        """
+        _send_brevo_contact_email(
+            "Your application has been received – ARBEOX",
+            confirmation_body,
+            [application.email],
+            reply_to=recipients[0],
+            reply_name="ARBEOX Hiring Team",
+        )
+        logger.info("Career application confirmation sent for application id=%s.", application.pk)
+    except Exception as exc:
+        logger.exception(
+            "Career application email notification failed for application id=%s: %s",
+            application_id,
+            str(exc)[:300],
+        )
+    finally:
+        close_old_connections()
+
+
 def career_apply(request):
     if request.method != "POST":
         return redirect("careers")
@@ -170,18 +249,17 @@ def career_apply(request):
             return redirect("careers")
 
     cleaned = form.cleaned_data
-    # Read the uploaded file while it is still available in the request; Cloudinary
-    # delivery URLs may require authentication and should not be used for email attachments.
     uploaded_resume = cleaned["resume"]
+    resume_filename = os.path.basename(uploaded_resume.name)
     uploaded_resume.seek(0)
-    resume_attachment_content = base64.b64encode(uploaded_resume.read()).decode("ascii")
+    resume_content = base64.b64encode(uploaded_resume.read()).decode("ascii")
     uploaded_resume.seek(0)
 
     saved, application = run_with_messages(
         request,
         lambda: CareerApplication.objects.create(
             opening=opening, full_name=cleaned["full_name"], email=cleaned["email"],
-            phone=cleaned["phone"], cover_letter=cleaned["cover_letter"], resume=cleaned["resume"],
+            phone=cleaned["phone"], cover_letter=cleaned["cover_letter"], resume=uploaded_resume,
         ),
         action="save career application",
         success_message=CareerPageContent.load().success_message,
@@ -190,85 +268,15 @@ def career_apply(request):
     if not saved:
         return redirect("careers")
 
-    # Use the same Brevo sender and notification recipients as the Contact form.
-    recipients = [
-        address.strip()
-        for address in getattr(settings, "CONTACT_NOTIFICATION_EMAILS", "").split(",")
-        if address.strip()
-    ]
-    try:
-        if not recipients:
-            raise RuntimeError("No career notification recipients are configured.")
-
-        applicant_email = html.escape(application.email)
-        applicant_name = html.escape(application.full_name)
-        role_name = opening.title if opening else "General Application"
-        safe_role = html.escape(role_name)
-        cover_letter = html.escape(application.cover_letter or "Not provided").replace("\\r\\n", "\\n").replace("\\r", "\\n").replace("\\n", "<br>")
-        received = timezone.localtime(application.created_at).strftime("%d %b %Y, %I:%M %p")
-
-        # Attach the original upload bytes; do not re-fetch from Cloudinary.
-        # Cloudinary storage may strip the extension from the stored public ID.
-        # Brevo requires a filename with a supported extension, so use the original
-        # uploaded filename from the request (e.g. resume.pdf).
-        resume_attachment = [{
-            "name": os.path.basename(uploaded_resume.name),
-            "content": resume_attachment_content,
-        }]
-
-        company_body = f"""
-        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
-          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
-            <h2 style="margin-top:0;color:#8b6b32;">New Career Application – ARBEOX</h2>
-            <p>A new application has been submitted through the ARBEOX Careers page.</p>
-            <p><strong>Applicant:</strong> {applicant_name}<br>
-            <strong>Email:</strong> <a href="mailto:{applicant_email}">{applicant_email}</a><br>
-            <strong>Mobile:</strong> {html.escape(application.phone or "Not provided")}<br>
-            <strong>Position:</strong> {safe_role}<br>
-            <strong>Submitted:</strong> {html.escape(received)}</p>
-            <p><strong>Cover letter:</strong><br>{cover_letter}</p>
-            <p>The applicant's resume is attached to this email.</p>
-            <p>Regards,<br><strong>ARBEOX Website</strong></p>
-          </div>
-        </body></html>
-        """
-        _send_brevo_contact_email(
-            f"New career application: {role_name} – {application.full_name}",
-            company_body,
-            recipients[:1],
-            reply_to=application.email,
-            reply_name=application.full_name,
-            bcc_recipients=recipients[1:],
-            attachments=resume_attachment or None,
-        )
-        logger.info("Brevo career application notification sent for application id=%s.", application.pk)
-
-        # Send a separate acknowledgement to the applicant.
-        confirmation_body = f"""
-        <!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f7f5ef;color:#202b38;font-family:Arial,Helvetica,sans-serif;line-height:1.6;">
-          <div style="max-width:640px;margin:auto;padding:24px;background:#fff;border-radius:12px;">
-            <h2 style="margin-top:0;color:#8b6b32;">Application received</h2>
-            <p>Dear {applicant_name},</p>
-            <p>Thank you for your interest in joining ARBEOX. We have successfully received your application for <strong>{safe_role}</strong>.</p>
-            <p>Our team will review your profile and contact you if your experience matches our requirements.</p>
-            <p>Regards,<br><strong>ARBEOX Hiring Team</strong><br>ARBEOX</p>
-          </div>
-        </body></html>
-        """
-        _send_brevo_contact_email(
-            "Your application has been received – ARBEOX",
-            confirmation_body,
-            [application.email],
-            reply_to=recipients[0],
-            reply_name="ARBEOX Hiring Team",
-        )
-        logger.info("Career application confirmation sent for application id=%s.", application.pk)
-    except Exception as exc:
-        logger.warning(
-            "Career application email notification failed for application id=%s: %s",
-            application.pk,
-            str(exc)[:300],
-        )
+    # Send both Brevo emails in a background thread so the applicant does not
+    # wait for external email API calls before seeing the success page.
+    email_thread = threading.Thread(
+        target=_send_career_application_emails,
+        args=(application.pk, resume_filename, resume_content),
+        name=f"career-email-{application.pk}",
+        daemon=True,
+    )
+    email_thread.start()
 
     return redirect("careers")
 
