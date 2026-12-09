@@ -348,9 +348,44 @@ class CareerApplicationForm(forms.Form):
     """Validate public job applications before any uploaded file is stored."""
     full_name = forms.CharField(min_length=2, max_length=160, strip=True)
     email = forms.EmailField()
+    phone_country = forms.ChoiceField(choices=(), required=False, label="Country code")
     phone = forms.CharField(max_length=30, required=False, strip=True)
     cover_letter = forms.CharField(max_length=5000, required=False, strip=True)
     resume = forms.FileField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        import phonenumbers
+        import pycountry
+
+        choices = []
+        self.phone_country_data = []
+        for region in phonenumbers.SUPPORTED_REGIONS:
+            country = pycountry.countries.get(alpha_2=region)
+            calling_code = phonenumbers.country_code_for_region(region)
+            if not country or not calling_code:
+                continue
+            flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
+            value = f"{region}|{calling_code}"
+            label = f"{flag} +{calling_code} · {country.name}"
+            choices.append((value, label))
+            example = phonenumbers.example_number_for_type(
+                region, phonenumbers.PhoneNumberType.MOBILE
+            )
+            self.phone_country_data.append({
+                "value": value,
+                "label": label,
+                "region": region,
+                "calling_code": calling_code,
+                "example": (
+                    phonenumbers.national_significant_number(example) if example else ""
+                ),
+            })
+        choices.sort(key=lambda item: item[1].casefold())
+        self.phone_country_data.sort(key=lambda item: item["label"].casefold())
+        self.fields["phone_country"].choices = choices
+        if not self.is_bound:
+            self.initial.setdefault("phone_country", "IN|91")
 
     def clean_full_name(self):
         return _normalize_person_name(
@@ -360,8 +395,24 @@ class CareerApplicationForm(forms.Form):
     def clean_email(self):
         return validate_email_address(self.cleaned_data["email"])
 
-    def clean_phone(self):
-        return validate_phone_number(self.cleaned_data.get("phone", ""))
+    def clean(self):
+        cleaned = super().clean()
+        phone = cleaned.get("phone", "")
+        country = cleaned.get("phone_country", "")
+        if phone:
+            if not country:
+                self.add_error("phone_country", "Select the country code for your mobile number.")
+            else:
+                region, calling_code = country.split("|", 1)
+                try:
+                    cleaned["phone"] = validate_phone_number(
+                        phone, region=region, calling_code=calling_code, mobile_only=True
+                    )
+                except forms.ValidationError as error:
+                    self.add_error("phone", error)
+        else:
+            cleaned["phone"] = ""
+        return cleaned
 
     def clean_resume(self):
         return validate_resume_upload(self.cleaned_data["resume"])
