@@ -134,7 +134,16 @@
             phoneInput.setCustomValidity("");
             const allowedLengths = (activeCountry.dataset.allowedLengths || "")
                 .split(",").map(Number).filter(Boolean);
-            // Ask Django as soon as this country-specific number length is reached.
+            // Too many digits are always invalid, even for countries with
+            // multiple supported national-number lengths.
+            if (digits.length > maxLength) {
+                phoneInput.setCustomValidity(activeCountry.dataset.ruleMessage ||
+                    "This mobile number is too long for the selected country.");
+                if (showPopup && document.activeElement === phoneInput) phoneInput.reportValidity();
+                return;
+            }
+
+            // Validate with Django as soon as a supported complete length is reached.
             if (allowedLengths.length && !allowedLengths.includes(digits.length)) return;
 
             debounceId = window.setTimeout(() => validateOnServer(showPopup), DEBOUNCE_MS);
