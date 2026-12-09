@@ -9,6 +9,7 @@ urlpatterns = [
         "dashboard/logout/", dashboard_views.dashboard_logout, name="dashboard_logout"
     ),
     path("dashboard/", dashboard_views.dashboard_home, name="dashboard_home"),
+    path("dashboard/accounts/create/", dashboard_views.dashboard_staff_create, name="dashboard_staff_create"),
     path(
         "dashboard/content/<slug:key>/",
         dashboard_views.singleton_edit,
