@@ -141,19 +141,21 @@ def get_phone_country_data(*, include_empty=False):
         label = f"{flag} +{calling_code} · {country.name}"
         metadata = phonenumbers.PhoneMetadata.metadata_for_region(region)
         mobile_desc = metadata.mobile if metadata else None
+        # Only mobile-number metadata is authoritative here. General-number
+        # lengths also include landlines and can make the mobile limit too loose.
         lengths = sorted({
             n for n in (mobile_desc.possible_length if mobile_desc else ())
             if 1 <= n <= 15
         })
-        if not lengths and metadata and metadata.general_desc:
-            lengths = sorted({
-                n for n in metadata.general_desc.possible_length if 1 <= n <= 15
-            })
         example = phonenumbers.example_number_for_type(
             region, phonenumbers.PhoneNumberType.MOBILE
         )
         example_number = phonenumbers.national_significant_number(example) if example else ""
-        max_length = max(lengths) if lengths else (len(example_number) if example_number else 15)
+        # When a region has no explicit mobile length list, use its official
+        # mobile example length rather than a broad general/landline length.
+        if not lengths and example_number:
+            lengths = [len(example_number)]
+        max_length = max(lengths) if lengths else 15
         if region == "IN":
             rule_message = "For India (+91), mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
             max_length = 10
