@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 {% load static %}
-{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -12,101 +11,136 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            font-family: 'Manrope', sans-serif;
+        :root { --dash-ink:#171a20; --dash-gold:#d6b66e; --dash-paper:#f5f2ea; --dash-muted:#777b83; }
+        * { box-sizing:border-box; }
+        body { font-family:'Manrope',sans-serif; background:var(--dash-paper); color:#20232a; }
+        .dashboard-sidebar { position:fixed; inset:0 auto 0 0; z-index:60; width:284px; overflow-y:auto; background:var(--dash-ink); color:#fff; padding:25px 18px 22px; display:flex; flex-direction:column; transform:translateX(-100%); transition:transform .25s ease; }
+        .dashboard-sidebar.is-open { transform:translateX(0); }
+        .dashboard-main { min-height:100vh; min-width:0; padding:22px 18px 44px; }
+        .dashboard-overlay { position:fixed; inset:0; z-index:50; background:rgba(12,15,20,.55); opacity:0; visibility:hidden; transition:all .25s ease; }
+        .dashboard-overlay.is-open { opacity:1; visibility:visible; }
+        .dashboard-brand { display:flex; align-items:center; gap:12px; min-height:62px; padding:5px 8px 20px; border-bottom:1px solid rgba(255,255,255,.1); }
+        .dashboard-brand img { width:46px; height:46px; object-fit:contain; border-radius:13px; background:#fff; padding:5px; }
+        .dashboard-nav-label { margin:26px 10px 10px; color:#8f949e; font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+        .dashboard-nav-link { display:flex; align-items:center; gap:12px; min-height:45px; margin:4px 0; padding:10px 12px; border:1px solid transparent; border-radius:12px; color:#c7cbd2; text-decoration:none; font-size:12px; font-weight:700; line-height:1.45; transition:background .2s ease,color .2s ease,border-color .2s ease; }
+        .dashboard-nav-link > i { width:18px; flex:0 0 18px; text-align:center; color:#a5aab3; }
+        .dashboard-nav-link:hover { background:rgba(255,255,255,.07); color:#fff; }
+        .dashboard-nav-link.is-active { color:#f8e7bd; background:rgba(214,182,110,.13); border-color:rgba(214,182,110,.22); }
+        .dashboard-nav-link.is-active > i { color:var(--dash-gold); }
+        .dashboard-nav-description { display:block; margin-top:3px; color:#858b95; font-size:10px; font-weight:500; }
+        .dashboard-nav-count { margin-left:auto; min-width:26px; padding:3px 7px; border-radius:20px; background:rgba(255,255,255,.09); color:#d8dbe0; text-align:center; font-size:10px; }
+        .dashboard-sidebar-footer { margin-top:auto; padding-top:22px; }
+        .dashboard-user-card { display:flex; align-items:center; gap:11px; padding:13px; border:1px solid rgba(255,255,255,.1); border-radius:14px; background:rgba(255,255,255,.045); }
+        .dashboard-user-icon { display:flex; width:36px; height:36px; align-items:center; justify-content:center; border-radius:11px; background:rgba(214,182,110,.16); color:var(--dash-gold); }
+        .dashboard-topbar { display:flex; align-items:center; justify-content:space-between; gap:14px; max-width:1440px; margin:0 auto 25px; }
+        .dashboard-menu-button { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border:1px solid #e6e0d4; border-radius:12px; background:#fff; color:#252932; }
+        .dashboard-page-heading { color:#85827a; font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+        .dashboard-page-title { margin-top:5px; color:#20232a; font-size:clamp(22px,3vw,29px); font-weight:800; letter-spacing:-.04em; }
+        .dashboard-content { max-width:1440px; margin:0 auto; }
+        .dashboard-content section, .dashboard-content > div > section { border-radius:18px !important; box-shadow:0 8px 30px rgba(37,34,27,.045) !important; }
+        .dashboard-content input:not([type=checkbox]):not([type=radio]):not([type=file]), .dashboard-content select, .dashboard-content textarea { border-color:#dedbd3 !important; border-radius:10px !important; background:#fff !important; color:#292d35 !important; }
+        .dashboard-content input:focus, .dashboard-content select:focus, .dashboard-content textarea:focus { outline:none; border-color:#c6a45b !important; box-shadow:0 0 0 3px rgba(214,182,110,.18) !important; }
+        .dashboard-content table { border-collapse:separate; border-spacing:0; width:100%; }
+        .dashboard-content thead th { background:#f7f5f0; white-space:nowrap; }
+        .dashboard-content tbody tr:hover { background:#fbfaf7; }
+        @media (min-width:1024px) {
+            .dashboard-sidebar { transform:translateX(0); }
+            .dashboard-main { margin-left:284px; padding:30px clamp(24px,3vw,48px) 52px; }
+            .dashboard-menu-button { display:none; }
+        }
+        @media (max-width:640px) {
+            .dashboard-main { padding:16px 13px 32px; }
+            .dashboard-content { font-size:14px; }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-90">
-    <div class="min-h-screen lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside class="bg-slate-950 text-white px-6 py-8">
-            <div class="flex items-center justify-between gap-4">
-                <div>
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Custom CMS</p>
-                    <h1 class="mt-2 text-2xl font-extrabold">{{ site_config.site_name }}</h1>
-                </div>
-                <a href="{% url 'home' %}" class="rounded-full border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white">
-                    View Site
-                </a>
+<body>
+    <div id="dashboardOverlay" class="dashboard-overlay" aria-hidden="true"></div>
+    <aside id="dashboardSidebar" class="dashboard-sidebar" aria-label="Dashboard navigation">
+        <div class="dashboard-brand">
+            {% if site_config.logo %}
+            <img src="{{ site_config.logo.url }}" alt="{{ site_config.site_name }} logo">
+            {% else %}
+            <div class="dashboard-user-icon"><i class="fas fa-layer-group"></i></div>
+            {% endif %}
+            <div class="min-w-0">
+                <p class="text-[9px] font-extrabold uppercase tracking-[.2em] text-slate-400">Management Portal</p>
+                <h1 class="mt-1 truncate text-lg font-extrabold tracking-tight text-white">{{ site_config.site_name }}</h1>
             </div>
+            <button id="dashboardCloseMenu" type="button" class="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation"><i class="fas fa-xmark"></i></button>
+        </div>
 
-            <a href="{% url 'dashboard_home' %}" data-preserve-dashboard-scroll class="mt-8 flex items-center gap-3 rounded-2xl px-4 py-3 {% if active_key == 'dashboard' %}bg-white text-slate-950{% else %}bg-slate-900 text-slate-100 hover:bg-slate-800{% endif %}">
-                <i class="fas fa-grid-2"></i>
-                <span class="font-semibold">Overview</span>
+        <nav class="mt-3">
+            <a href="{% url 'dashboard_home' %}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if active_key == 'dashboard' %}is-active{% endif %}">
+                <i class="fas fa-gauge-high"></i><span>Dashboard Overview</span>
             </a>
 
-            <div class="mt-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Page Content</p>
-                <div class="mt-3 space-y-2">
-                    {% for section in dashboard_singletons %}
-                    <a href="{{ section.url }}" data-preserve-dashboard-scroll class="flex items-start gap-3 rounded-2xl px-4 py-3 transition {% if section.active %}bg-blue-500 text-white{% else %}bg-slate-900 text-slate-200 hover:bg-slate-800{% endif %}">
-                        <i class="{{ section.icon }} mt-1"></i>
-                        <span>
-                            <span class="block font-semibold">{{ section.label }}</span>
-                            <span class="block text-xs {% if section.active %}text-blue-50{% else %}text-slate-400{% endif %}">{{ section.description }}</span>
-                        </span>
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
+            <p class="dashboard-nav-label">Website content</p>
+            {% for section in dashboard_singletons %}
+            <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                <i class="{{ section.icon }}"></i>
+                <span class="min-w-0"><span>{{ section.label }}</span><span class="dashboard-nav-description">{{ section.description }}</span></span>
+            </a>
+            {% endfor %}
 
-            <div class="mt-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Collections</p>
-                <div class="mt-3 space-y-2">
-                    {% for section in dashboard_collections %}
-                    <a href="{{ section.url }}" data-preserve-dashboard-scroll class="flex items-center justify-between rounded-2xl px-4 py-3 transition {% if section.active %}bg-emerald-500 text-white{% else %}bg-slate-900 text-slate-200 hover:bg-slate-800{% endif %}">
-                        <span class="flex items-center gap-3">
-                            <i class="{{ section.icon }}"></i>
-                            <span class="font-semibold">{{ section.label }}</span>
-                        </span>
-                        <span class="rounded-full bg-black/20 px-3 py-1 text-xs font-bold">{{ section.count }}</span>
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
+            <p class="dashboard-nav-label">Manage records</p>
+            {% for section in dashboard_collections %}
+            <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                <i class="{{ section.icon }}"></i><span class="min-w-0">{{ section.label }}</span><span class="dashboard-nav-count">{{ section.count }}</span>
+            </a>
+            {% endfor %}
 
             {% if request.user.is_superuser %}
-            <a href="{% url 'dashboard_staff_create' %}" class="mt-6 flex items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-slate-200 transition hover:bg-slate-800">
-                <i class="fas fa-user-plus"></i>
-                <span class="font-semibold">Create Staff Account</span>
+            <p class="dashboard-nav-label">Access control</p>
+            <a href="{% url 'dashboard_staff_create' %}" class="dashboard-nav-link">
+                <i class="fas fa-user-plus"></i><span>Create Staff Account</span>
             </a>
             {% endif %}
+        </nav>
 
-            <div class="mt-8 rounded-2xl bg-slate-900 p-4 text-sm text-slate-300">
-                <p class="font-semibold text-white">{{ request.user.get_username }}</p>
-                <p class="mt-1 text-slate-400">Use this custom dashboard to manage all visible site content.</p>
-                <a href="{% url 'dashboard_logout' %}" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-red-300 transition hover:text-red-200">
-                    <i class="fas fa-right-from-bracket"></i>
-                    Log Out
-                </a>
+        <div class="dashboard-sidebar-footer">
+            <a href="{% url 'home' %}" class="mb-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-white/5 hover:text-white">
+                <i class="fas fa-arrow-up-right-from-square w-[18px] text-center"></i> View live website
+            </a>
+            <div class="dashboard-user-card">
+                <div class="dashboard-user-icon"><i class="fas fa-user"></i></div>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-extrabold text-white">{{ request.user.get_username }}</p>
+                    <p class="mt-1 text-[10px] text-slate-400">{% if request.user.is_superuser %}Superuser{% else %}Staff account{% endif %}</p>
+                </div>
+                <a href="{% url 'dashboard_logout' %}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-300 transition hover:bg-red-400/10 hover:text-red-200" title="Log out" aria-label="Log out"><i class="fas fa-right-from-bracket"></i></a>
             </div>
-        </aside>
+        </div>
+    </aside>
 
-        <main class="px-4 py-6 sm:px-8 lg:px-10">
-            <div class="mx-auto max-w-7xl">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Dashboard</p>
-                        <h2 class="mt-2 text-3xl font-extrabold text-slate-950">{{ page_title }}</h2>
-                    </div>
-                </div>
-
-                {% if messages %}
-                <div class="mt-6 space-y-3">
-                    {% for message in messages %}
-                    <div class="rounded-2xl border px-4 py-3 text-sm font-medium {% if 'error' in message.tags %}border-red-200 bg-red-50 text-red-700{% else %}border-emerald-200 bg-emerald-50 text-emerald-700{% endif %}">
-                        {{ message }}
-                    </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <div class="mt-8">
-                    {% block dashboard_content %}{% endblock %}
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="flex items-center gap-3">
+                <button id="dashboardOpenMenu" type="button" class="dashboard-menu-button" aria-label="Open navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                <div>
+                    <p class="dashboard-page-heading">ARBEOX / Admin workspace</p>
+                    <h2 class="dashboard-page-title">{{ page_title }}</h2>
                 </div>
             </div>
-        </main>
-    </div>
+            <div class="hidden items-center gap-2 rounded-full border border-[#e7e1d6] bg-white px-4 py-2 text-[11px] font-bold text-[#77736b] sm:flex">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Workspace
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="dashboard-content mb-6 space-y-3">
+            {% for message in messages %}
+            <div class="rounded-xl border px-4 py-3 text-sm font-semibold {% if 'error' in message.tags %}border-red-200 bg-red-50 text-red-700{% else %}border-emerald-200 bg-emerald-50 text-emerald-700{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="dashboard-content">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </main>
 
     <script src="{% static 'core/js/form-feedback.js' %}" defer></script>
     <script src="{% static 'core/js/phone-validation.js' %}" defer></script>
@@ -119,36 +153,39 @@
         (function () {
             const scrollKey = "arbeoxDashboardSidebarScroll";
             const formScrollKey = "arbeoxDashboardPostScroll";
+            const sidebar = document.getElementById("dashboardSidebar");
+            const overlay = document.getElementById("dashboardOverlay");
+            const openButton = document.getElementById("dashboardOpenMenu");
+            const closeButton = document.getElementById("dashboardCloseMenu");
 
-            // Save the current position before a dashboard POST form navigates away.
+            function setMenu(open) {
+                sidebar.classList.toggle("is-open", open);
+                overlay.classList.toggle("is-open", open);
+                if (openButton) openButton.setAttribute("aria-expanded", String(open));
+                document.body.style.overflow = open ? "hidden" : "";
+            }
+            if (openButton) openButton.addEventListener("click", function () { setMenu(true); });
+            if (closeButton) closeButton.addEventListener("click", function () { setMenu(false); });
+            if (overlay) overlay.addEventListener("click", function () { setMenu(false); });
+            document.addEventListener("keydown", function (event) { if (event.key === "Escape") setMenu(false); });
+            sidebar.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () { if (window.innerWidth < 1024) setMenu(false); });
+            });
+
             document.addEventListener("submit", function (event) {
                 const form = event.target;
                 if (!(form instanceof HTMLFormElement) ||
                     (form.getAttribute("method") || "get").toLowerCase() !== "post" ||
-                    form.hasAttribute("data-no-submit-feedback")) {
-                    return;
-                }
-
-                try {
-                    sessionStorage.setItem(formScrollKey, String(window.scrollY));
-                } catch (error) {
-                    // Normal browser navigation remains available if storage is restricted.
-                }
+                    form.hasAttribute("data-no-submit-feedback")) return;
+                try { sessionStorage.setItem(formScrollKey, String(window.scrollY)); } catch (error) {}
             }, true);
 
             document.addEventListener("click", function (event) {
                 const link = event.target.closest("a[data-preserve-dashboard-scroll]");
                 if (!link || event.defaultPrevented || event.button !== 0 ||
                     event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-                    link.target === "_blank") {
-                    return;
-                }
-
-                try {
-                    sessionStorage.setItem(scrollKey, String(window.scrollY));
-                } catch (error) {
-                    // Keep dashboard navigation working if browser storage is unavailable.
-                }
+                    link.target === "_blank") return;
+                try { sessionStorage.setItem(scrollKey, String(window.scrollY)); } catch (error) {}
             });
 
             window.addEventListener("pageshow", function () {
@@ -157,26 +194,15 @@
                     if (savedScroll !== null) {
                         sessionStorage.removeItem(scrollKey);
                         const scrollY = Number.parseInt(savedScroll, 10);
-                        if (Number.isFinite(scrollY) && scrollY >= 0) {
-                            requestAnimationFrame(function () {
-                                window.scrollTo(0, scrollY);
-                            });
-                        }
+                        if (Number.isFinite(scrollY) && scrollY >= 0) requestAnimationFrame(function () { window.scrollTo(0, scrollY); });
                     }
-
                     const savedFormScroll = sessionStorage.getItem(formScrollKey);
                     if (savedFormScroll !== null) {
                         sessionStorage.removeItem(formScrollKey);
                         const formScrollY = Number.parseInt(savedFormScroll, 10);
-                        if (Number.isFinite(formScrollY) && formScrollY >= 0) {
-                            requestAnimationFrame(function () {
-                                window.scrollTo(0, formScrollY);
-                            });
-                        }
+                        if (Number.isFinite(formScrollY) && formScrollY >= 0) requestAnimationFrame(function () { window.scrollTo(0, formScrollY); });
                     }
-                } catch (error) {
-                    // Ignore storage restrictions; normal browser scrolling remains available.
-                }
+                } catch (error) {}
             });
         })();
     </script>
