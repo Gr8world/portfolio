@@ -195,7 +195,7 @@ CONTACT_NOTIFICATION_EMAILS = os.getenv(
 # Brevo is used only for public website contact enquiry notifications.
 # The sender address must be a verified sender in the Brevo account.
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
-BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", DEFAULT_FROM_EMAIL)
+BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", "contact@arbeox.in")
 BREVO_SENDER_NAME = os.getenv("BREVO_SENDER_NAME", "ARBEOX")
 
 # Zoho India OAuth and Mail API endpoints.
