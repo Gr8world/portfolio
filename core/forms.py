@@ -85,6 +85,7 @@ class DashboardStaffCreationForm(forms.Form):
         self.fields["phone_country"].choices = choices
         if not self.is_bound:
             self.initial.setdefault("phone_country", "IN|91")
+        _apply_form_styles(self)
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
@@ -109,6 +110,8 @@ class DashboardStaffCreationForm(forms.Form):
                 cleaned["phone"] = validate_selected_phone_number(
                     phone, country, allow_blank=False
                 )
+                if DashboardUserProfile.objects.filter(phone=cleaned["phone"]).exists():
+                    self.add_error("phone", "This mobile number is already linked to a staff account.")
             except forms.ValidationError as error:
                 self.add_error("phone", error)
 
@@ -358,15 +361,6 @@ class ContactForm(forms.Form):
             raise forms.ValidationError(
                 f"Name cannot exceed {rules.name_max_length} characters."
             )
-        return value
-
-    def clean_phone(self):
-        value = self.cleaned_data.get("phone", "")
-        if value:
-            import re
-            digits = re.sub(r"\D", "", value)
-            if not re.fullmatch(r"[+0-9().\-\s]{7,20}", value) or not 7 <= len(digits) <= 15:
-                raise forms.ValidationError("Please enter a valid phone number containing 7 to 15 digits.")
         return value
 
     def clean_subject(self):
