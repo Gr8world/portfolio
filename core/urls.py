@@ -1,8 +1,9 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from . import dashboard_views, views
+from . import api_views, dashboard_views, views
 
 urlpatterns = [
+    path("api/validate/phone/", api_views.validate_phone_api, name="validate_phone_api"),
     path("admin/", dashboard_views.dashboard_login, name="dashboard_login"),
     path(
         "dashboard/logout/", dashboard_views.dashboard_logout, name="dashboard_logout"
