@@ -675,6 +675,7 @@ class AboutPageContent(SingletonModel):
             "digital transformation."
         )
     )
+    show_team = models.BooleanField(default=True, help_text="Show or hide the Team Members section on the public About page and dashboard founder overview.")
     team_title = models.CharField(max_length=100, default="Meet Our Team")
     team_description = models.TextField(
         default="Our talented team of experts is passionate about creating innovative solutions."
