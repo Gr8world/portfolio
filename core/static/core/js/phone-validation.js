@@ -52,7 +52,7 @@
             });
             if (clearNumber) phoneInput.value = "";
             phoneInput.placeholder = option.dataset.example ? "e.g. " + option.dataset.example : "Mobile number";
-            phoneInput.removeAttribute("maxlength");
+            phoneInput.maxLength = Number(option.dataset.maxLength || 15);
             phoneInput.setCustomValidity("");
             closeMenu();
             validateOnServer(false);
@@ -172,8 +172,26 @@
             search.focus();
         });
         search.addEventListener("input", () => filterCountries(search.value));
+        phoneInput.addEventListener("beforeinput", event => {
+            if (!event.inputType || !event.inputType.startsWith("insert")) return;
+            const currentDigits = phoneInput.value.replace(/\\D/g, "");
+            const incomingDigits = (event.data || "").replace(/\\D/g, "");
+            const selectedDigits = phoneInput.value.slice(
+                phoneInput.selectionStart || 0,
+                phoneInput.selectionEnd || 0
+            ).replace(/\\D/g, "").length;
+            const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
+            if (currentDigits.length - selectedDigits + incomingDigits.length > maxLength) {
+                event.preventDefault();
+                phoneInput.setCustomValidity(activeCountry.dataset.ruleMessage ||
+                    "This mobile number exceeds the allowed length for the selected country.");
+                if (document.activeElement === phoneInput) phoneInput.reportValidity();
+            }
+        });
+
         phoneInput.addEventListener("input", () => {
-            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "");
+            const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
+            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "").slice(0, maxLength);
             scheduleValidation(true);
         });
         phoneInput.addEventListener("change", () => scheduleValidation(true));
