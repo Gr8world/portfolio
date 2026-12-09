@@ -42,41 +42,44 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-center px-6 py-12">
-            <div class="flex min-h-[640px] w-full max-w-md flex-col justify-center rounded-3xl border border-slate-800 bg-slate-900 p-8 shadow-2xl shadow-black/30">
-                <p class="text-sm uppercase tracking-[0.35em] text-slate-500">Dashboard Access</p>
-                <h2 class="mt-3 text-3xl font-extrabold">Sign in</h2>
-                <p class="mt-3 text-sm text-slate-400">
+        <div class="flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+            <div class="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/30 sm:p-8">
+                <div class="mb-5 flex min-h-10 items-center">
+                    {% if site_config.logo %}
+                        <img src="{{ site_config.logo.url }}" alt="{{ site_config.site_name|default:'ARBEOX' }} logo" class="max-h-10 max-w-[170px] object-contain object-left">
+                    {% else %}
+                        <span class="text-xl font-extrabold tracking-[0.16em] text-white">{{ site_config.site_name|default:"ARBEOX" }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-xs font-bold uppercase tracking-[0.3em] text-slate-500">Dashboard Access</p>
+                <h2 class="mt-2 text-2xl font-extrabold">Sign in</h2>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400">
                     Use a staff or superuser account. This panel does not use Django's built-in admin UI.
                 </p>
 
-                <div class="mt-6 min-h-[3.5rem] space-y-2" aria-live="polite">
+                <div class="mt-4 min-h-7 space-y-1" aria-live="polite">
                     {% if messages %}
                         {% for message in messages %}
-                        <div class="rounded-2xl border px-4 py-3 text-sm {% if 'success' in message.tags %}border-emerald-400/30 bg-emerald-400/10 text-emerald-200{% elif 'warning' in message.tags %}border-amber-400/30 bg-amber-400/10 text-amber-200{% else %}border-red-400/30 bg-red-400/10 text-red-200{% endif %}">{{ message }}</div>
+                        <div class="rounded-xl border px-3 py-2 text-xs {% if 'success' in message.tags %}border-emerald-400/30 bg-emerald-400/10 text-emerald-200{% elif 'warning' in message.tags %}border-amber-400/30 bg-amber-400/10 text-amber-200{% else %}border-red-400/30 bg-red-400/10 text-red-200{% endif %}">{{ message }}</div>
                         {% endfor %}
                     {% endif %}
-                </div>
-
-                <div class="mt-2 min-h-[3.5rem]" aria-live="polite">
                     {% if form.non_field_errors %}
-                    <div class="rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
                         {% for error in form.non_field_errors %}
-                        <div>{{ error }}</div>
+                        <div class="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-200">{{ error }}</div>
                         {% endfor %}
-                    </div>
                     {% endif %}
                 </div>
 
-                <form method="post" class="mt-8 space-y-5">
+                <form method="post" class="mt-3 space-y-3">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next_url }}">
 
                     {% for field in form %}
                     <div>
-                        <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-200">{{ field.label }}</label>
+                        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-200">{{ field.label }}</label>
                         {{ field }}
-                        <div class="mt-2 min-h-5 text-sm text-red-300" aria-live="polite">
+                        <div class="mt-1 min-h-4 text-xs leading-4 text-red-300" aria-live="polite">
                             {% for error in field.errors %}
                             <div>{{ error }}</div>
                             {% endfor %}
@@ -84,18 +87,18 @@
                     </div>
                     {% endfor %}
 
-                    <button type="submit" class="w-full rounded-2xl bg-white px-4 py-3 font-bold text-slate-950 transition hover:bg-slate-200">
+                    <button type="submit" class="mt-1 w-full rounded-xl bg-white px-4 py-3 font-bold text-slate-950 transition hover:bg-slate-200">
                         Enter Dashboard
                     </button>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1 text-xs sm:text-sm">
                         <a href="{% url 'password_reset' %}" class="font-semibold text-slate-300 transition hover:text-white">Forgot Password?</a>
                         <a href="{% url 'dashboard_resend_verification' %}" class="font-semibold text-amber-300 transition hover:text-amber-200">Resend email verification</a>
                     </div>
                     <p class="text-xs leading-relaxed text-slate-500">Staff access is enabled after the account email address has been verified.</p>
                 </form>
 
-                <a href="{% url 'home' %}" class="mt-6 inline-flex items-center text-sm font-semibold text-slate-300 transition hover:text-white">
+                <a href="{% url 'home' %}" class="mt-4 inline-flex items-center text-sm font-semibold text-slate-300 transition hover:text-white">
                     Back to website
                 </a>
             </div>
