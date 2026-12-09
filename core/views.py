@@ -401,7 +401,8 @@ def _send_contact_notification(contact_message):
           <p style="margin:0 0 16px;">Hello,</p>
           <p style="margin:0 0 18px;">A new enquiry has been submitted through the ARBEOX website. The details are below.</p>
           <p style="margin:0 0 12px;">Name: <strong>{html.escape(contact_message.name)}</strong><br>
-          Email: <a href="mailto:{html.escape(contact_message.email, quote=True)}" style="color:#2457a7;">{html.escape(contact_message.email)}</a><br>
+          Email: <a href="mailto:{html.escape(contact_message.email, quote=True)}" style="color:#2457a7;">{html.escape(contact_message.email)}</a>
+          &nbsp; <a href="mailto:{html.escape(contact_message.email, quote=True)}?subject={quote('Re: ' + (contact_message.subject or 'Your ARBEOX enquiry'))}" style="color:#2457a7;font-weight:600;">Reply to visitor</a><br>
           Phone: {html.escape(contact_message.phone or "Not provided")}<br>
           Subject: {html.escape(contact_message.subject or "Not provided")}<br>
           Received: {html.escape(timezone.localtime(contact_message.created_at).strftime("%d %b %Y, %I:%M %p"))}</p>
@@ -420,13 +421,31 @@ def _send_contact_notification(contact_message):
     primary_recipient = recipients[:1]
     hidden_recipients = recipients[1:]
     try:
-        _send_zoho_mail_api(
-            subject,
-            body,
-            primary_recipient,
-            reply_to=contact_message.email,
-            bcc_recipients=hidden_recipients,
-        )
+        try:
+            _send_zoho_mail_api(
+                subject,
+                body,
+                primary_recipient,
+                reply_to=contact_message.email,
+                bcc_recipients=hidden_recipients,
+            )
+        except RuntimeError as reply_to_error:
+            # Zoho only accepts verified Reply-To addresses. A visitor's
+            # arbitrary address is not verified under our sending account.
+            # Retry without dynamic Reply-To so the enquiry notification is
+            # still delivered; the email body includes a direct mailto link.
+            if "verify the ReplyTo address" not in str(reply_to_error):
+                raise
+            logger.warning(
+                "Zoho rejected visitor Reply-To for enquiry id=%s; retrying without Reply-To.",
+                contact_message.pk,
+            )
+            _send_zoho_mail_api(
+                subject,
+                body,
+                primary_recipient,
+                bcc_recipients=hidden_recipients,
+            )
     except Exception as exc:
         safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
         ContactMessage.objects.filter(pk=contact_message.pk).update(
