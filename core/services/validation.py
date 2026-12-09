@@ -50,19 +50,14 @@ def validate_phone_number(
     mobile_only=True,
     allow_blank=True,
 ):
-    """Validate a phone number; optionally enforce a selected country's numbering plan.
-
-    Without a region this applies safe generic digit-count validation.
-    With a region it validates country-specific length/prefix/type using phonenumbers.
-    Returns E.164 for country-aware numbers, otherwise the trimmed original value.
-    """
+    """Validate a phone number against the selected region's libphonenumber metadata."""
     value = (value or "").strip()
     if not value:
         if allow_blank:
             return ""
         raise ValidationError("Please enter a phone number.")
 
-    if not re.fullmatch(r"[+0-9().\-\s]{7,50}", value):
+    if not re.fullmatch(r"[+0-9().\-\s]{1,50}", value):
         raise ValidationError("Use digits only; spaces, brackets and hyphens are allowed.")
     digits = re.sub(r"\D", "", value)
 
@@ -72,16 +67,49 @@ def validate_phone_number(
         return value
 
     import phonenumbers
+    import pycountry
 
     try:
         parsed = phonenumbers.parse(value, region)
     except phonenumbers.NumberParseException:
-        raise ValidationError("Enter a valid phone number for the selected country.")
+        raise ValidationError("Enter a valid mobile number for the selected country.")
 
     if calling_code and parsed.country_code != int(calling_code):
         raise ValidationError("The number's country code does not match the selected country.")
+
+    national_number = str(parsed.national_number)
+    if region == "IN":
+        if len(national_number) != 10:
+            raise ValidationError("For India (+91), mobile numbers must contain exactly 10 digits.")
+        if national_number[0] not in "6789":
+            raise ValidationError(
+                "For India (+91), mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
+            )
+
+    possible = phonenumbers.is_possible_number_with_reason(parsed)
+    if possible != phonenumbers.ValidationResult.IS_POSSIBLE:
+        country = pycountry.countries.get(alpha_2=region)
+        country_name = country.name if country else region
+        metadata = phonenumbers.PhoneMetadata.metadata_for_region(region)
+        desc = metadata.mobile if mobile_only and metadata else (metadata.general_desc if metadata else None)
+        lengths = sorted({n for n in (desc.possible_length if desc else ()) if 1 <= n <= 15})
+        if lengths:
+            if len(lengths) == 1:
+                length_text = f"must contain exactly {lengths[0]} digits"
+            else:
+                length_text = f"must contain {min(lengths)} to {max(lengths)} digits"
+            raise ValidationError(f"For {country_name} (+{calling_code or parsed.country_code}), mobile numbers {length_text}.")
+        raise ValidationError(f"Enter a valid {country_name} mobile number.")
+
     if not phonenumbers.is_valid_number_for_region(parsed, region):
-        raise ValidationError("This phone number is not valid for the selected country.")
+        country = pycountry.countries.get(alpha_2=region)
+        country_name = country.name if country else region
+        example = phonenumbers.example_number_for_type(region, phonenumbers.PhoneNumberType.MOBILE)
+        example_text = phonenumbers.national_significant_number(example) if example else ""
+        suffix = f" Example: {example_text}." if example_text else ""
+        raise ValidationError(
+            f"Enter a valid {country_name} (+{calling_code or parsed.country_code}) mobile number.{suffix}"
+        )
 
     if mobile_only:
         number_type = phonenumbers.number_type(parsed)
@@ -89,21 +117,15 @@ def validate_phone_number(
             phonenumbers.PhoneNumberType.MOBILE,
             phonenumbers.PhoneNumberType.FIXED_LINE_OR_MOBILE,
         ):
-            raise ValidationError("Please enter a mobile number, not a landline.")
-
-    if region == "IN":
-        national_number = str(parsed.national_number)
-        if len(national_number) != 10 or national_number[0] not in "6789":
-            raise ValidationError(
-                "Indian mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
-            )
+            country = pycountry.countries.get(alpha_2=region)
+            country_name = country.name if country else region
+            raise ValidationError(f"For {country_name}, enter a valid mobile number, not a landline.")
 
     return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
 
 
-
 def get_phone_country_data(*, include_empty=False):
-    """Build one consistent country picker dataset from the numbering metadata."""
+    """Build country picker rules from libphonenumber's numbering metadata."""
     import phonenumbers
     import pycountry
 
@@ -117,15 +139,37 @@ def get_phone_country_data(*, include_empty=False):
         flag = "".join(chr(0x1F1E6 + ord(char) - ord("A")) for char in region)
         value = f"{region}|{calling_code}"
         label = f"{flag} +{calling_code} · {country.name}"
+        metadata = phonenumbers.PhoneMetadata.metadata_for_region(region)
+        mobile_desc = metadata.mobile if metadata else None
+        lengths = sorted({
+            n for n in (mobile_desc.possible_length if mobile_desc else ())
+            if 1 <= n <= 15
+        })
+        if not lengths and metadata and metadata.general_desc:
+            lengths = sorted({
+                n for n in metadata.general_desc.possible_length if 1 <= n <= 15
+            })
         example = phonenumbers.example_number_for_type(
             region, phonenumbers.PhoneNumberType.MOBILE
         )
+        example_number = phonenumbers.national_significant_number(example) if example else ""
+        max_length = max(lengths) if lengths else (len(example_number) if example_number else 15)
+        if region == "IN":
+            rule_message = "For India (+91), mobile numbers must be 10 digits and start with 6, 7, 8 or 9."
+            max_length = 10
+        else:
+            rule_message = (
+                f"For {country.name} (+{calling_code}), enter a valid mobile number"
+                + (f", for example {example_number}." if example_number else ".")
+            )
         countries.append({
             "value": value,
             "label": label,
             "region": region,
             "calling_code": str(calling_code),
-            "example": phonenumbers.national_significant_number(example) if example else "",
+            "example": example_number,
+            "max_length": max_length,
+            "rule_message": rule_message,
         })
     countries.sort(key=lambda item: item["label"].casefold())
     choices.extend((item["value"], item["label"]) for item in countries)
