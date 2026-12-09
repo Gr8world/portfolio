@@ -1389,7 +1389,8 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
             <form method="POST"
                   action="{% url 'submit_testimonial' %}"
                   enctype="multipart/form-data"
-                  class="p-6 sm:p-8">
+                  class="p-6 sm:p-8"
+                  id="public-testimonial-form">
 
                 {% csrf_token %}
                 <input type="hidden" name="next" value="/#testimonials">
@@ -1596,6 +1597,7 @@ section:has(.pricing-card) .pricing-card.featured span.bg-gradient-to-r {
 
 {% block extra_js %}
 <script src="{% static 'core/js/phone-validation.js' %}" defer></script>
+<script src="{% static 'core/js/testimonial-validation.js' %}" defer></script>
 <script>
     const bindHorizontalSlider = ({ sliderId, prevId, nextId, slideSelector, gap = 32 }) => {
         const slider = document.getElementById(sliderId);
