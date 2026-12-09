@@ -57,6 +57,12 @@ class AdminValidationMixin:
 class BrevoPasswordResetForm(PasswordResetForm):
     """Send Django's secure password-reset links through the configured Brevo API."""
 
+    def get_users(self, email):
+        """Only issue dashboard reset links to active staff with a dashboard profile."""
+        for user in super().get_users(email):
+            if user.is_staff and hasattr(user, "dashboard_profile"):
+                yield user
+
     def save(self, *args, **kwargs):
         # Use the host that received the request, not a stale Django Site domain.
         request = kwargs.get("request")
@@ -81,11 +87,6 @@ class BrevoPasswordResetForm(PasswordResetForm):
         )
         reset_url = f"{protocol}://{domain}{reset_path}"
         subject = "Reset your ARBEOX dashboard password"
-        plain_message = (
-            "We received a request to reset the password for your ARBEOX dashboard account.\n\n"
-            f"Use this secure link to choose a new password:\n{reset_url}\n\n"
-            "If you did not request this change, you can safely ignore this email."
-        )
         safe_url = escape(reset_url, quote=True)
         safe_username = escape(context["user"].get_username())
         html_message = f"""<!doctype html>
