@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import api_views, dashboard_views, views
+from .forms import BrevoPasswordResetForm
 
 urlpatterns = [
     path("api/validate/phone/", api_views.validate_phone_api, name="validate_phone_api"),
@@ -40,7 +41,8 @@ urlpatterns = [
     path(
         "password-reset/",
         auth_views.PasswordResetView.as_view(
-            template_name="dashboard/password_reset.html"
+            template_name="dashboard/password_reset.html",
+            form_class=BrevoPasswordResetForm,
         ),
         name="password_reset",
     ),
