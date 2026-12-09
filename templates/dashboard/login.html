@@ -13,9 +13,19 @@
             font-family: 'Manrope', sans-serif;
         }
     </style>
+
+    <style id="stable-auth-viewport">
+        html { min-height: 100%; }
+        body { min-height: 100svh !important; }
+        .min-h-screen { min-height: 100svh !important; }
+        @supports not (min-height: 100svh) { body, .min-h-screen { min-height: 100vh !important; } }
+        @media (max-width: 767px) {
+            body { padding-top: max(14px, env(safe-area-inset-top)) !important; padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-white">
-    <div class="grid min-h-screen lg:grid-cols-2">
+<body class="min-h-[100svh] bg-slate-950 text-white">
+    <div class="grid min-h-[100svh] lg:grid-cols-2">
         <div class="relative hidden overflow-hidden lg:block">
             <div class="absolute inset-0 bg-gradient-to-br from-blue-500 via-cyan-400 to-emerald-400 opacity-80"></div>
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.35),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(15,23,42,0.4),_transparent_30%)]"></div>
