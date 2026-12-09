@@ -1,4 +1,5 @@
 from functools import wraps
+import json
 from hashlib import sha256
 
 from django.conf import settings
@@ -14,7 +15,7 @@ from django.http import Http404
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from datetime import timedelta
+from datetime import date, timedelta
 import logging
 
 logger = logging.getLogger(__name__)
@@ -563,9 +564,52 @@ def dashboard_home(request):
     collection_sections = _collection_sections(active_key=None)
 
     stats = [
-        {"label": section["label"], "count": section["count"], "icon": section["icon"]}
+        {"key": section["key"], "label": section["label"], "count": section["count"], "icon": section["icon"]}
         for section in collection_sections
     ]
+    # Keep website content separate from incoming business enquiries.
+    operational_keys = {"contact-messages", "career-applications"}
+    content_stats = [item for item in stats if item["key"] not in operational_keys]
+    content_total = sum(item["count"] for item in content_stats)
+
+    contact_statuses = [
+        {"key": key, "label": label, "count": ContactMessage.objects.filter(status=key).count()}
+        for key, label in ContactMessage.ENQUIRY_STATUS_CHOICES
+    ]
+    contact_total = ContactMessage.objects.count()
+    application_total = CareerApplication.objects.count()
+    reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count()
+    pending_applications = application_total - reviewed_total
+
+    # Six-month enquiry/application trend, grouped by calendar month in the active timezone.
+    today = timezone.localdate()
+    month_starts = []
+    year, month = today.year, today.month
+    for _ in range(6):
+        month_starts.append((year, month))
+        month -= 1
+        if month == 0:
+            month, year = 12, year - 1
+    month_starts.reverse()
+    month_labels, contact_monthly, application_monthly = [], [], []
+    for month_year, month_number in month_starts:
+        month_labels.append(date(month_year, month_number, 1).strftime("%b %Y"))
+        contact_monthly.append(ContactMessage.objects.filter(
+            created_at__year=month_year, created_at__month=month_number
+        ).count())
+        application_monthly.append(CareerApplication.objects.filter(
+            created_at__year=month_year, created_at__month=month_number
+        ).count())
+
+    analytics = {
+        "contentLabels": [item["label"] for item in content_stats],
+        "contentCounts": [item["count"] for item in content_stats],
+        "contactStatusLabels": [item["label"] for item in contact_statuses],
+        "contactStatusCounts": [item["count"] for item in contact_statuses],
+        "monthLabels": month_labels,
+        "contactMonthly": contact_monthly,
+        "applicationMonthly": application_monthly,
+    }
 
     context = _dashboard_context("dashboard", "Dashboard Overview")
     context.update(
@@ -573,6 +617,13 @@ def dashboard_home(request):
             "singleton_sections": singleton_sections,
             "collection_sections": collection_sections,
             "stats": stats,
+            "content_total": content_total,
+            "contact_total": contact_total,
+            "application_total": application_total,
+            "reviewed_applications": reviewed_total,
+            "pending_applications": pending_applications,
+            "contact_statuses": contact_statuses,
+            "analytics_json": json.dumps(analytics),
             "leadership_members": TeamMember.objects.filter(is_active=True).filter(
                 Q(role__iexact="Founder") | Q(role__iexact="Co-Founder")
             ).order_by("order", "name"),
