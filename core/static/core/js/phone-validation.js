@@ -105,7 +105,7 @@
             window.clearTimeout(debounceId);
             if (requestController) requestController.abort();
 
-            const digits = phoneInput.value.replace(/\\D/g, "");
+            const digits = phoneInput.value.replace(/\D/g, "");
             if (!digits) {
                 requestVersion += 1;
                 phoneInput.setCustomValidity("");
