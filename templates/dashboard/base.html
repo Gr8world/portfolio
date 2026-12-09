@@ -98,19 +98,42 @@
                 <i class="fas fa-gauge-high"></i><span>Dashboard Overview</span>
             </a>
 
-            <p class="dashboard-nav-label">Website content</p>
+            <p class="dashboard-nav-label">Page editors</p>
             {% for section in dashboard_singletons %}
-            <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
-                <i class="{{ section.icon }}"></i>
-                <span class="min-w-0"><span>{{ section.label }}</span><span class="dashboard-nav-description">{{ section.description }}</span></span>
-            </a>
+                {% if section.key != 'site-configuration' and section.key != 'contact-form-validation' %}
+                <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                    <i class="{{ section.icon }}"></i>
+                    <span class="min-w-0"><span>{{ section.label }}</span><span class="dashboard-nav-description">{{ section.description }}</span></span>
+                </a>
+                {% endif %}
             {% endfor %}
 
-            <p class="dashboard-nav-label">Manage records</p>
+            <p class="dashboard-nav-label">Content collections</p>
             {% for section in dashboard_collections %}
-            <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
-                <i class="{{ section.icon }}"></i><span class="min-w-0">{{ section.label }}</span><span class="dashboard-nav-count">{{ section.count }}</span>
-            </a>
+                {% if section.key != 'contact-messages' and section.key != 'career-applications' %}
+                <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                    <i class="{{ section.icon }}"></i><span class="min-w-0">{{ section.label }}</span><span class="dashboard-nav-count">{{ section.count }}</span>
+                </a>
+                {% endif %}
+            {% endfor %}
+
+            <p class="dashboard-nav-label">Enquiries & hiring</p>
+            {% for section in dashboard_collections %}
+                {% if section.key == 'contact-messages' or section.key == 'career-applications' %}
+                <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                    <i class="{{ section.icon }}"></i><span class="min-w-0">{{ section.label }}</span><span class="dashboard-nav-count">{{ section.count }}</span>
+                </a>
+                {% endif %}
+            {% endfor %}
+
+            <p class="dashboard-nav-label">Site settings</p>
+            {% for section in dashboard_singletons %}
+                {% if section.key == 'site-configuration' or section.key == 'contact-form-validation' %}
+                <a href="{{ section.url }}" data-preserve-dashboard-scroll class="dashboard-nav-link {% if section.active %}is-active{% endif %}">
+                    <i class="{{ section.icon }}"></i>
+                    <span class="min-w-0"><span>{{ section.label }}</span><span class="dashboard-nav-description">{{ section.description }}</span></span>
+                </a>
+                {% endif %}
             {% endfor %}
 
             {% if request.user.is_superuser %}
