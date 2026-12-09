@@ -76,7 +76,7 @@ class DashboardAuthenticationSecurityTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertContains(response, "verify your email address")
 
-    def test_password_reset_form_only_yields_staff_with_dashboard_profiles(self):
+    def test_password_reset_form_only_yields_staff_accounts(self):
         regular_user = User.objects.create_user(
             username="public-user",
             email="staff@example.com",
