@@ -195,7 +195,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">Leadership</p>
-            <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Meet the founders</h4>
+            <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Featured team members</h4>
             <p class="mt-1 text-xs text-[#85827a]">Choose exactly which team profiles appear here from each Team Member's admin form.</p>
         </div>
         <a href="{% url 'dashboard_collection_list' key='team-members' %}" class="inline-flex items-center gap-2 self-start rounded-xl border border-[#e7e1d6] px-3.5 py-2.5 text-[11px] font-extrabold text-[#6f5b36] transition hover:border-[#c6a45b] hover:bg-[#fcfaf5] sm:self-auto">
@@ -213,8 +213,7 @@
             </div>
             {% endif %}
             <div class="min-w-0">
-                <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a18a5b]">{{ member.role }}</p>
-                <h5 class="mt-1 break-words text-base font-extrabold text-[#292d35] sm:text-lg">{{ member.name }}</h5>
+                <h5 class="break-words text-base font-extrabold text-[#292d35] sm:text-lg">{{ member.name }}</h5>
                 <p class="mt-1 text-[11px] text-[#85827a]">{{ member.role }}</p>
             </div>
         </article>
@@ -227,7 +226,6 @@
         </div>
         {% endfor %}
     </div>
-</section>
 </section>
 
 <section class="mt-6 rounded-2xl border border-[#2a2d33] bg-[#20232a] p-5 text-white shadow-sm sm:p-7">
