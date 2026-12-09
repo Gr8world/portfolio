@@ -13,6 +13,9 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from datetime import timedelta
+import logging
+
+logger = logging.getLogger(__name__)
 
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -390,20 +393,16 @@ def dashboard_login(request):
             else:
                 login(request, user)
                 if next_url and url_has_allowed_host_and_scheme(
-                next_url, allowed_hosts={request.get_host()}
-            ):
-                return redirect(next_url)
-            return redirect("dashboard_home")
+                    next_url, allowed_hosts={request.get_host()}
+                ):
+                    return redirect(next_url)
+                return redirect("dashboard_home")
 
     return render(
         request,
         "dashboard/login.html",
         {"form": form, "next_url": next_url},
     )
-
-
-@dashboard_required
-
 
 
 def _send_dashboard_verification_email(request, user):
