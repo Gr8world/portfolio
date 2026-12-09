@@ -1,7 +1,9 @@
 from functools import wraps
+from hashlib import sha256
 
 from django.conf import settings
 from django.core import signing
+from django.core.cache import cache
 from django.contrib.auth import get_user_model
 
 from django.contrib import messages
@@ -436,6 +438,7 @@ def _send_dashboard_verification_email(request, user):
 
 
 def dashboard_verify_email(request, token):
+    """Confirm mailbox ownership; opening an email link never changes account state."""
     try:
         payload = signing.loads(
             token,
@@ -446,15 +449,46 @@ def dashboard_verify_email(request, token):
             pk=payload["user_id"],
             email__iexact=payload["email"],
             is_staff=True,
+            is_active=True,
         )
         profile = user.dashboard_profile
-    except (signing.BadSignature, signing.SignatureExpired, KeyError, TypeError, ValueError, get_user_model().DoesNotExist, DashboardUserProfile.DoesNotExist):
-        messages.error(request, "This verification link is invalid or has expired. Request a new verification email.")
+    except (
+        signing.BadSignature,
+        signing.SignatureExpired,
+        KeyError,
+        TypeError,
+        ValueError,
+        get_user_model().DoesNotExist,
+        DashboardUserProfile.DoesNotExist,
+    ):
+        messages.error(
+            request,
+            "This verification link is invalid or has expired. Request a new verification email.",
+        )
+        return redirect("dashboard_login")
+
+    if request.method == "GET":
+        if profile.email_verified:
+            messages.info(request, "This email address has already been verified. Please sign in.")
+            return redirect("dashboard_login")
+        # Email security scanners commonly open links automatically. Requiring a
+        # CSRF-protected POST prevents a GET/prefetch from verifying the account.
+        return render(
+            request,
+            "dashboard/verify_email_confirm.html",
+            {"username": user.get_username()},
+        )
+
+    if request.method != "POST":
         return redirect("dashboard_login")
 
     if not profile.email_verified:
-        profile.email_verified = True
-        profile.save(update_fields=["email_verified"])
+        DashboardUserProfile.objects.filter(
+            pk=profile.pk,
+            email_verified=False,
+        ).update(email_verified=True)
+
+    # Verification is not authentication: never create a login session here.
     messages.success(request, "Email verified successfully. You can now sign in to the dashboard.")
     return redirect("dashboard_login")
 
@@ -462,24 +496,31 @@ def dashboard_verify_email(request, token):
 def dashboard_resend_verification(request):
     form = DashboardResendVerificationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = get_user_model().objects.filter(
-            email__iexact=form.cleaned_data["email"],
-            is_staff=True,
-            is_active=True,
-        ).first()
-        profile = getattr(user, "dashboard_profile", None) if user else None
-        if profile is not None and not profile.email_verified:
-            try:
-                _send_dashboard_verification_email(request, user)
-            except Exception:
-                logger.exception("Could not resend dashboard email verification.")
+        email = form.cleaned_data["email"].strip().casefold()
+        throttle_key = "dashboard-verification-resend:" + sha256(email.encode("utf-8")).hexdigest()
+
+        # Apply the same response to known and unknown addresses to avoid account
+        # enumeration. A short per-address cooldown also limits email abuse.
+        if cache.add(throttle_key, True, timeout=60):
+            user = get_user_model().objects.filter(
+                email__iexact=email,
+                is_staff=True,
+                is_active=True,
+            ).first()
+            profile = getattr(user, "dashboard_profile", None) if user else None
+            if profile is not None and not profile.email_verified:
+                try:
+                    _send_dashboard_verification_email(request, user)
+                except Exception:
+                    cache.delete(throttle_key)
+                    logger.exception("Could not resend dashboard email verification.")
         messages.success(
             request,
-            "If an unverified staff account exists for that email, a verification link has been sent.",
+            "If an unverified staff account exists for that email, a verification link will be sent. "
+            "If you requested one recently, please wait a minute before trying again.",
         )
         return redirect("dashboard_resend_verification")
     return render(request, "dashboard/resend_verification.html", {"form": form})
-
 
 def dashboard_logout(request):
     logout(request)
