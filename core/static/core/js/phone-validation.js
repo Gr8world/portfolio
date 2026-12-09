@@ -52,6 +52,11 @@
             });
             if (clearNumber) phoneInput.value = "";
             phoneInput.placeholder = option.dataset.example ? "e.g. " + option.dataset.example : "Mobile number";
+            const maxLength = Number(option.dataset.maxLength || 15);
+            phoneInput.maxLength = maxLength;
+            if (phoneInput.value.length > maxLength) {
+                phoneInput.value = phoneInput.value.slice(0, maxLength);
+            }
             phoneInput.setCustomValidity("");
             closeMenu();
             validateOnServer(false);
@@ -135,7 +140,8 @@
         });
         search.addEventListener("input", () => filterCountries(search.value));
         phoneInput.addEventListener("input", () => {
-            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "").slice(0, 15);
+            const maxLength = Number(activeCountry && activeCountry.dataset.maxLength || 15);
+            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "").slice(0, maxLength);
             scheduleValidation(true);
         });
         phoneInput.addEventListener("change", () => scheduleValidation(true));
