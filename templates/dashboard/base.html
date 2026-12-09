@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 {% load static %}
+{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -64,6 +65,13 @@
                 </div>
             </div>
 
+            {% if request.user.is_superuser %}
+            <a href="{% url 'dashboard_staff_create' %}" class="mt-6 flex items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-slate-200 transition hover:bg-slate-800">
+                <i class="fas fa-user-plus"></i>
+                <span class="font-semibold">Create Staff Account</span>
+            </a>
+            {% endif %}
+
             <div class="mt-8 rounded-2xl bg-slate-900 p-4 text-sm text-slate-300">
                 <p class="font-semibold text-white">{{ request.user.get_username }}</p>
                 <p class="mt-1 text-slate-400">Use this custom dashboard to manage all visible site content.</p>
@@ -101,6 +109,7 @@
     </div>
 
     <script src="{% static 'core/js/form-feedback.js' %}" defer></script>
+    <script src="{% static 'core/js/phone-validation.js' %}" defer></script>
     <style>
         .form-submit-spinner { display:inline-block; width:1rem; height:1rem; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:form-submit-spin .7s linear infinite; }
         .form-is-submitting { opacity:.78; cursor:wait !important; }
