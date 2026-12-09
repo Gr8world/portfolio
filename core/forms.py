@@ -1,8 +1,11 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.db import transaction
 import unicodedata
 
-from .models import Testimonial, ContactFormValidationSettings
+from .models import Testimonial, ContactFormValidationSettings, DashboardUserProfile
 from .services.validation import (
     validate_email_address, validate_phone_number, validate_safe_url,
     validate_image_upload, validate_resume_upload,
@@ -64,6 +67,75 @@ class DashboardLoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _apply_form_styles(self)
+
+
+
+class DashboardStaffCreationForm(forms.Form):
+    """Create a staff account through a superuser-authorized dashboard workflow."""
+    username = forms.CharField(max_length=150)
+    email = forms.EmailField()
+    phone_country = forms.ChoiceField(choices=(), required=True)
+    phone = forms.CharField(max_length=30, required=True, strip=True)
+    password1 = forms.CharField(widget=forms.PasswordInput, strip=False)
+    password2 = forms.CharField(widget=forms.PasswordInput, strip=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices, self.phone_country_data = get_phone_country_data()
+        self.fields["phone_country"].choices = choices
+        if not self.is_bound:
+            self.initial.setdefault("phone_country", "IN|91")
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        user_model = get_user_model()
+        if user_model._default_manager.filter(username__iexact=username).exists():
+            raise forms.ValidationError("This username is already in use.")
+        return username
+
+    def clean_email(self):
+        email = validate_email_address(self.cleaned_data["email"])
+        user_model = get_user_model()
+        if user_model._default_manager.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        phone = cleaned.get("phone", "")
+        country = cleaned.get("phone_country", "")
+        if phone and country:
+            try:
+                cleaned["phone"] = validate_selected_phone_number(
+                    phone, country, allow_blank=False
+                )
+            except forms.ValidationError as error:
+                self.add_error("phone", error)
+
+        password1 = cleaned.get("password1")
+        password2 = cleaned.get("password2")
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", "The passwords do not match.")
+        if password1:
+            try:
+                validate_password(password1)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        return cleaned
+
+    @transaction.atomic
+    def save(self):
+        cleaned = self.cleaned_data
+        user_model = get_user_model()
+        user = user_model._default_manager.create_user(
+            username=cleaned["username"],
+            email=cleaned["email"],
+            password=cleaned["password1"],
+        )
+        user.is_staff = True
+        user.save(update_fields=["is_staff"])
+        DashboardUserProfile.objects.create(user=user, phone=cleaned["phone"])
+        return user
 
 
 class TestimonialDashboardForm(AdminValidationMixin, forms.ModelForm):
