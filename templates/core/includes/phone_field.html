@@ -15,7 +15,7 @@
                 <ul role="listbox" aria-label="Countries" data-country-options style="max-height:220px;overflow-y:auto;padding:4px 0">
                     {% for country in phone_form.phone_country_data %}
                     <li>
-                        <button type="button" role="option" data-country-option data-value="{{ country.value }}" data-label="{{ country.label|escape }}" data-example="{{ country.example }}" data-max-length="{{ country.max_length }}" data-allowed-lengths="{{ country.allowed_lengths|join:',' }}" data-rule-message="{{ country.rule_message|escape }}" style="display:flex;width:100%;padding:10px 12px;border:0;background:#fff;text-align:left;font-size:14px;cursor:pointer">
+                        <button type="button" role="option" data-country-option data-value="{{ country.value }}" data-label="{{ country.label|escape }}" data-search="{{ country.search_terms|escape }}" data-example="{{ country.example }}" data-max-length="{{ country.max_length }}" data-allowed-lengths="{{ country.allowed_lengths|join:',' }}" data-rule-message="{{ country.rule_message|escape }}" style="display:flex;width:100%;padding:10px 12px;border:0;background:#fff;text-align:left;font-size:14px;cursor:pointer">
                             <span class="min-w-0 truncate">{{ country.label }}</span>
                         </button>
                     </li>
