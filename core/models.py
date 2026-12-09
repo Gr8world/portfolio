@@ -283,6 +283,11 @@ class TeamMember(models.Model):
     photo = models.ImageField(upload_to="team/", blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+    show_on_dashboard = models.BooleanField(
+        "Show in dashboard leadership",
+        default=False,
+        help_text="Enable this only for people you want to feature in the dashboard leadership section. The role/title is displayed exactly as entered above.",
+    )
 
     class Meta:
         ordering = ["order", "name"]
