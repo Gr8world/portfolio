@@ -37,6 +37,91 @@
     </div>
 </section>
 
+<section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a18a5b]">Website content</p>
+        <p class="mt-2 text-3xl font-extrabold text-[#252932]">{{ content_total }}</p>
+        <p class="mt-1 text-xs text-[#85827a]">Content records, excluding enquiries</p>
+    </article>
+    <article class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a18a5b]">Contact enquiries</p>
+        <p class="mt-2 text-3xl font-extrabold text-[#252932]">{{ contact_total }}</p>
+        <p class="mt-1 text-xs text-[#85827a]">All received contact messages</p>
+    </article>
+    <article class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a18a5b]">Career applications</p>
+        <p class="mt-2 text-3xl font-extrabold text-[#252932]">{{ application_total }}</p>
+        <p class="mt-1 text-xs text-[#85827a]">{{ pending_applications }} awaiting review</p>
+    </article>
+    <article class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a18a5b]">Reviewed applications</p>
+        <p class="mt-2 text-3xl font-extrabold text-[#252932]">{{ reviewed_applications }}</p>
+        <p class="mt-1 text-xs text-[#85827a]">Marked reviewed by your team</p>
+    </article>
+</section>
+
+<section class="mt-6">
+    <div class="mb-4">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a18a5b]">Analytics</p>
+        <h4 class="mt-1 text-xl font-extrabold tracking-tight text-[#252932]">Content & business insights</h4>
+        <p class="mt-1 text-xs text-[#85827a]">Live database totals and activity trends. Charts update whenever this dashboard loads.</p>
+    </div>
+    <div class="grid gap-4 xl:grid-cols-2">
+        <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
+            <h5 class="text-sm font-extrabold text-[#30343b]">Content distribution</h5>
+            <p class="mt-1 text-xs text-[#85827a]">Records by website content collection</p>
+            <div class="relative mx-auto mt-4 h-64 max-w-sm"><canvas id="contentDistributionChart" aria-label="Content distribution doughnut chart" role="img"></canvas></div>
+        </article>
+        <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6">
+            <h5 class="text-sm font-extrabold text-[#30343b]">Contact enquiry status</h5>
+            <p class="mt-1 text-xs text-[#85827a]">New, read, in progress, replied and closed</p>
+            <div class="relative mt-4 h-64"><canvas id="contactStatusChart" aria-label="Contact enquiry status bar chart" role="img"></canvas></div>
+        </article>
+        <article class="min-w-0 rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+            <h5 class="text-sm font-extrabold text-[#30343b]">Enquiry & hiring activity</h5>
+            <p class="mt-1 text-xs text-[#85827a]">Monthly contact messages compared with career applications · last six months</p>
+            <div class="relative mt-4 h-72"><canvas id="activityTrendChart" aria-label="Monthly enquiries and career applications line chart" role="img"></canvas></div>
+        </article>
+    </div>
+</section>
+{{ analytics_json|json_script:"dashboard-analytics-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const dataNode = document.getElementById("dashboard-analytics-data");
+    if (!dataNode || !window.Chart) return;
+    const data = JSON.parse(dataNode.textContent);
+    const gold = "#b99452";
+    const palette = ["#b99452", "#343b48", "#6f8f86", "#c58b68", "#8b83a8", "#9aabb9", "#d1bd91", "#687d99"];
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8, color: "#777b83", font: { family: "Manrope", size: 11 } } } }
+    };
+    const contentCanvas = document.getElementById("contentDistributionChart");
+    if (contentCanvas) new Chart(contentCanvas, {
+        type: "doughnut",
+        data: { labels: data.contentLabels, datasets: [{ data: data.contentCounts, backgroundColor: palette, borderColor: "#fff", borderWidth: 3, hoverOffset: 5 }] },
+        options: { ...commonOptions, cutout: "68%", plugins: { ...commonOptions.plugins, legend: { position: "bottom", ...commonOptions.plugins.legend } } }
+    });
+    const statusCanvas = document.getElementById("contactStatusChart");
+    if (statusCanvas) new Chart(statusCanvas, {
+        type: "bar",
+        data: { labels: data.contactStatusLabels, datasets: [{ label: "Messages", data: data.contactStatusCounts, backgroundColor: gold, borderRadius: 7, maxBarThickness: 34 }] },
+        options: { ...commonOptions, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, color: "#85827a" }, grid: { color: "#f0ede7" } }, y: { ticks: { color: "#777b83" }, grid: { display: false } } } }
+    });
+    const trendCanvas = document.getElementById("activityTrendChart");
+    if (trendCanvas) new Chart(trendCanvas, {
+        type: "line",
+        data: { labels: data.monthLabels, datasets: [
+            { label: "Contact messages", data: data.contactMonthly, borderColor: gold, backgroundColor: "rgba(185,148,82,.12)", fill: true, tension: .35, pointRadius: 3 },
+            { label: "Career applications", data: data.applicationMonthly, borderColor: "#667f91", backgroundColor: "rgba(102,127,145,.08)", fill: true, tension: .35, pointRadius: 3 }
+        ] },
+        options: { ...commonOptions, interaction: { mode: "index", intersect: false }, scales: { x: { ticks: { color: "#85827a" }, grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0, color: "#85827a" }, grid: { color: "#f0ede7" } } } }
+    });
+})();
+</script>
+
 <div class="mt-6 grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
     <section class="rounded-2xl border border-[#e9e3d8] bg-white p-5 shadow-sm sm:p-7">
         <div class="flex items-center justify-between gap-4">
