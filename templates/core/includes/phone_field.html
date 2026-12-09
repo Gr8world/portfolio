@@ -26,4 +26,10 @@
         </div>
         <input name="phone" id="{{ phone_input_id }}" type="tel" maxlength="15" autocomplete="tel-national" inputmode="numeric" aria-label="{{ phone_label|default:'Mobile number' }}" placeholder="Mobile number" value="{{ phone_form.phone.value|default_if_none:'' }}" {% if phone_required %}required{% endif %} data-phone-input class="min-w-0 flex-1 rounded-r-lg bg-transparent px-3 py-3 text-sm outline-none transition-colors">
     </div>
+    {% for error in phone_form.phone.errors %}
+    <p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>
+    {% endfor %}
+    {% for error in phone_form.phone_country.errors %}
+    <p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>
+    {% endfor %}
 </div>
