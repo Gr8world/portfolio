@@ -208,8 +208,11 @@ def career_apply(request):
         received = timezone.localtime(application.created_at).strftime("%d %b %Y, %I:%M %p")
 
         # Attach the original upload bytes; do not re-fetch from Cloudinary.
+        # Cloudinary storage may strip the extension from the stored public ID.
+        # Brevo requires a filename with a supported extension, so use the original
+        # uploaded filename from the request (e.g. resume.pdf).
         resume_attachment = [{
-            "name": os.path.basename(application.resume.name),
+            "name": os.path.basename(uploaded_resume.name),
             "content": resume_attachment_content,
         }]
 
