@@ -95,10 +95,10 @@
 <label class="text-sm font-semibold">Email *<input required name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+" title="Enter a complete email address, e.g. name@gmail.com." class="mt-2"></label>
 <div class="min-w-0 text-sm font-semibold">
 <label for="career_phone" class="block">Mobile number</label>
-<div class="mt-2 flex w-full min-w-0 items-stretch gap-1.5">
-<div class="relative w-[104px] shrink-0" id="career-country-picker">
+<div class="mt-2 flex w-full min-w-0 items-stretch overflow-visible rounded-lg border border-gray-300 bg-white transition-colors focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-200">
+<div class="relative w-[112px] shrink-0 border-r border-gray-200" id="career-country-picker">
 <input type="hidden" name="phone_country" id="career_phone_country" value="{{ application_form.phone_country.value|default:'IN|91' }}">
-<button type="button" id="career-country-picker-toggle" aria-haspopup="listbox" aria-expanded="false" class="flex min-h-[46px] w-full items-center justify-between gap-1 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-800 hover:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+<button type="button" id="career-country-picker-toggle" aria-haspopup="listbox" aria-expanded="false" class="flex min-h-[46px] w-full items-center justify-between gap-1 rounded-l-lg bg-transparent px-2 text-sm text-gray-800 hover:bg-amber-50 focus:outline-none">
 <span id="career-country-picker-current" class="truncate">🇮🇳 +91</span>
 <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg>
 </button>
@@ -112,7 +112,7 @@
 <p id="career-country-picker-empty" style="display:none;padding:12px;font-size:13px;color:#6b7280">No country found.</p>
 </div>
 </div>
-<input name="phone" id="career_phone" type="tel" maxlength="15" autocomplete="tel-national" inputmode="numeric" aria-label="Mobile number" placeholder="Mobile number" value="{{ application_form.phone.value|default_if_none:'' }}" class="min-w-0 flex-1 w-full rounded-lg border border-gray-300 px-2.5 py-3 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 transition-colors">
+<input name="phone" id="career_phone" type="tel" maxlength="15" autocomplete="tel-national" inputmode="numeric" aria-label="Mobile number" placeholder="Mobile number" value="{{ application_form.phone.value|default_if_none:'' }}" class="min-w-0 flex-1 rounded-r-lg bg-transparent px-3 py-3 text-sm outline-none transition-colors">
 </div>
 </div>
 <label class="text-sm font-semibold">Resume *<input required name="resume" type="file" accept=".pdf,.doc,.docx" class="mt-2"></label>
