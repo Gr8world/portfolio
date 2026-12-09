@@ -229,7 +229,7 @@ def _zoho_http_error_summary(exc, secrets=()):
     return "; ".join(parts) if parts else "JSON error response contained no recognized diagnostic fields."
 
 
-def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
+def _send_zoho_mail_api(subject, content, recipients, reply_to=None, bcc_recipients=None):
     """Send an email through Zoho Mail API over HTTPS (port 443)."""
     required_settings = {
         "ZOHO_MAIL_CLIENT_ID": settings.ZOHO_MAIL_CLIENT_ID,
@@ -287,6 +287,8 @@ def _send_zoho_mail_api(subject, content, recipients, reply_to=None):
     }
     if reply_to:
         payload["replyTo"] = reply_to
+    if bcc_recipients:
+        payload["bccAddress"] = ",".join(bcc_recipients)
 
     api_url = (
         f"{settings.ZOHO_MAIL_API_BASE_URL}/accounts/"
@@ -412,8 +414,19 @@ def _send_contact_notification(contact_message):
       </body>
     </html>
     '''
+    # Keep one internal mailbox in To and hide the remaining team recipients
+    # in BCC. Most importantly, set the visitor as Reply-To so a normal
+    # Reply in Zoho opens directly to the visitor.
+    primary_recipient = recipients[:1]
+    hidden_recipients = recipients[1:]
     try:
-        _send_zoho_mail_api(subject, body, recipients)
+        _send_zoho_mail_api(
+            subject,
+            body,
+            primary_recipient,
+            reply_to=contact_message.email,
+            bcc_recipients=hidden_recipients,
+        )
     except Exception as exc:
         safe_error = str(exc).replace(settings.ZOHO_MAIL_CLIENT_SECRET, "[redacted]") if settings.ZOHO_MAIL_CLIENT_SECRET else str(exc)
         ContactMessage.objects.filter(pk=contact_message.pk).update(
