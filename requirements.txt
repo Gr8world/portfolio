@@ -6,7 +6,6 @@ whitenoise
 psycopg2-binary
 dj-database-url
 django-leaflet
-django-anymail[brevo]
 cloudinary
 django-cloudinary-storage
 bleach>=6.2,<7.0
