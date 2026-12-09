@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.views import PasswordResetView
 from django.conf import settings
 # SMTP import retained for the previous Zoho SMTP implementation.
 # from django.core.mail import EmailMessage
@@ -45,6 +46,24 @@ from .models import (
     TeamMember,
     Testimonial,
 )
+
+
+
+
+
+class DashboardPasswordResetView(PasswordResetView):
+    """Keep provider outages from surfacing as an unhandled 500 page."""
+
+    def form_valid(self, form):
+        try:
+            return super().form_valid(form)
+        except Exception:
+            logger.exception("Dashboard password reset email could not be sent.")
+            messages.error(
+                self.request,
+                "We could not send the reset email right now. Please try again later or contact the site administrator.",
+            )
+            return self.form_invalid(form)
 
 
 def home(request):
