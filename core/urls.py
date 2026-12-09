@@ -40,7 +40,7 @@ urlpatterns = [
     # Password Reset URLs
     path(
         "password-reset/",
-        auth_views.PasswordResetView.as_view(
+        views.DashboardPasswordResetView.as_view(
             template_name="dashboard/password_reset.html",
             form_class=BrevoPasswordResetForm,
         ),
