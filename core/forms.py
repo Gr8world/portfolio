@@ -58,9 +58,9 @@ class BrevoPasswordResetForm(PasswordResetForm):
     """Send Django's secure password-reset links through the configured Brevo API."""
 
     def get_users(self, email):
-        """Only issue dashboard reset links to active staff with a dashboard profile."""
+        """Only issue dashboard reset links to active staff accounts."""
         for user in super().get_users(email):
-            if user.is_staff and hasattr(user, "dashboard_profile"):
+            if user.is_staff:
                 yield user
 
     def save(self, *args, **kwargs):
