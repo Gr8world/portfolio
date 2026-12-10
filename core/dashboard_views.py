@@ -621,10 +621,15 @@ def dashboard_home(request):
         {"key": key, "label": key.replace("_", " ").title(), "count": count}
         for key, count in sorted(status_totals.items())
     )
-    contact_total = ContactMessage.objects.count()
-    application_total = CareerApplication.objects.count()
-    reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count()
+    current_role = _staff_role(request.user)
+    can_view_enquiries = current_role in {"super_admin", "enquiry_manager"}
+    can_view_hiring = current_role in {"super_admin", "hr_manager"}
+    contact_total = ContactMessage.objects.count() if can_view_enquiries else 0
+    application_total = CareerApplication.objects.count() if can_view_hiring else 0
+    reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count() if can_view_hiring else 0
     pending_applications = application_total - reviewed_total
+    if not can_view_enquiries:
+        contact_statuses = []
 
     today = timezone.localdate()
     month_starts = []
@@ -641,10 +646,10 @@ def dashboard_home(request):
         label = date(month_year, month_number, 1).strftime("%b %Y")
         contacts = ContactMessage.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count()
+        ).count() if can_view_enquiries else 0
         applications = CareerApplication.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count()
+        ).count() if can_view_hiring else 0
         month_labels.append(label)
         contact_monthly.append(contacts)
         application_monthly.append(applications)
