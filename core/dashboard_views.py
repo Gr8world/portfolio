@@ -360,6 +360,43 @@ COLLECTION_CONFIGS = {
 }
 
 
+ROLE_SINGLETON_ACCESS = {
+    "content_manager": {"home-page", "services-page", "about-page", "portfolio-page", "portfolio-profile", "contact-page", "blog-page", "career-page"},
+    "hr_manager": {"career-page"},
+    "enquiry_manager": set(),
+    "viewer": {"home-page", "services-page", "about-page", "portfolio-page", "portfolio-profile", "contact-page", "blog-page", "career-page"},
+}
+ROLE_COLLECTION_ACCESS = {
+    "content_manager": {"legal-pages", "services", "project-categories", "projects", "team-members", "highlights", "testimonials", "pricing-plans", "blogs"},
+    "hr_manager": {"career-openings", "career-applications"},
+    "enquiry_manager": {"contact-messages"},
+    "viewer": {"legal-pages", "services", "project-categories", "projects", "team-members", "highlights", "testimonials", "pricing-plans", "blogs"},
+}
+
+def _staff_role(user):
+    if user.is_superuser:
+        return "super_admin"
+    try:
+        return user.dashboard_profile.role
+    except DashboardUserProfile.DoesNotExist:
+        return "viewer"
+
+def _role_can_access(user, area, key=None, action="view"):
+    if user.is_superuser:
+        return True
+    role = _staff_role(user)
+    if role == "viewer" and action != "view":
+        return False
+    if area == "singleton":
+        return key in ROLE_SINGLETON_ACCESS.get(role, set())
+    if area == "collection":
+        return key in ROLE_COLLECTION_ACCESS.get(role, set())
+    return False
+
+def _require_role_access(request, area, key=None, action="view"):
+    if not _role_can_access(request.user, area, key, action):
+        raise PermissionDenied("Your staff role does not have permission to perform this action.")
+
 def dashboard_required(view_func):
     @wraps(view_func)
     def wrapped(request, *args, **kwargs):
@@ -649,6 +686,7 @@ def dashboard_home(request):
 
 @dashboard_required
 def singleton_edit(request, key):
+    _require_role_access(request, "singleton", key, "edit" if request.method == "POST" else "view")
     config = SINGLETON_CONFIGS.get(key)
     if not config:
         raise Http404("Unknown dashboard section.")
@@ -705,6 +743,7 @@ def singleton_edit(request, key):
 
 @dashboard_required
 def collection_list(request, key):
+    _require_role_access(request, "collection", key, "view")
     config = _get_collection_config(key)
     items = config["model"].objects.all()
 
@@ -725,6 +764,7 @@ def collection_list(request, key):
 
 @dashboard_required
 def collection_create(request, key):
+    _require_role_access(request, "collection", key, "create")
     config = _get_collection_config(key)
     if not config.get("allow_create", True):
         messages.error(request, f"You cannot create new {config['label'].lower()} here.")
@@ -755,6 +795,7 @@ def collection_create(request, key):
 
 @dashboard_required
 def collection_edit(request, key, pk):
+    _require_role_access(request, "collection", key, "edit")
     config = _get_collection_config(key)
     if key == "contact-messages":
         return redirect("dashboard_contact_message_detail", pk=pk)
@@ -787,6 +828,7 @@ def collection_edit(request, key, pk):
 
 @dashboard_required
 def contact_message_detail(request, pk):
+    _require_role_access(request, "collection", "contact-messages", "edit" if request.method == "POST" else "view")
     item = get_object_or_404(ContactMessage, pk=pk)
     if request.method == "POST":
         action = request.POST.get("action", "")
@@ -863,6 +905,7 @@ def contact_message_detail(request, pk):
 
 @dashboard_required
 def collection_delete(request, key, pk):
+    _require_role_access(request, "collection", key, "delete")
     config = _get_collection_config(key)
     if not config.get("allow_delete", True):
         messages.error(request, f"You cannot delete {config['label'].lower()} here.")
@@ -886,6 +929,7 @@ def collection_delete(request, key, pk):
 
 
 def _dashboard_context(active_key, page_title):
+    role = _staff_role_placeholder = None
     return {
         "page_title": page_title,
         "dashboard_singletons": _singleton_sections(active_key),
