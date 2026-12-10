@@ -591,15 +591,15 @@ def dashboard_staff_create(request):
             )
         return redirect("dashboard_home")
 
-    context = _dashboard_context("staff-create", "Create Staff Account")
+    context = _dashboard_context("staff-create", "Create Staff Account", request.user)
     context["form"] = form
     return render(request, "dashboard/staff_create.html", context)
 
 
 @dashboard_required
 def dashboard_home(request):
-    singleton_sections = _singleton_sections(active_key=None)
-    collection_sections = _collection_sections(active_key=None)
+    singleton_sections = _singleton_sections(active_key=None, user=request.user)
+    collection_sections = _collection_sections(active_key=None, user=request.user)
 
     stats = [
         {"key": section["key"], "label": section["label"], "count": section["count"], "icon": section["icon"]}
@@ -663,7 +663,7 @@ def dashboard_home(request):
         "applicationMonthly": application_monthly,
     }
 
-    context = _dashboard_context("dashboard", "Dashboard Overview")
+    context = _dashboard_context("dashboard", "Dashboard Overview", request.user)
     context.update({
         "singleton_sections": singleton_sections,
         "collection_sections": collection_sections,
@@ -726,7 +726,7 @@ def singleton_edit(request, key):
         if saved:
             return redirect("dashboard_singleton_edit", key=key)
 
-    context = _dashboard_context(key, f"Edit {config['label']}")
+    context = _dashboard_context(key, f"Edit {config['label']}", request.user)
     context.update(
         {
             "section_label": homepage_section["label"] if homepage_section else config["label"],
@@ -747,7 +747,7 @@ def collection_list(request, key):
     config = _get_collection_config(key)
     items = config["model"].objects.all()
 
-    context = _dashboard_context(key, config["label"])
+    context = _dashboard_context(key, config["label"], request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -780,7 +780,7 @@ def collection_create(request, key):
         if saved:
             return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Add {config['label']}")
+    context = _dashboard_context(key, f"Add {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -811,7 +811,7 @@ def collection_edit(request, key, pk):
         if saved:
             return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Edit {config['label']}")
+    context = _dashboard_context(key, f"Edit {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -893,7 +893,7 @@ def contact_message_detail(request, pk):
         item.read_by = request.user
         item.save(update_fields=["status", "is_read", "read_at", "read_by"])
 
-    context = _dashboard_context("contact-messages", "Contact Enquiry")
+    context = _dashboard_context("contact-messages", "Contact Enquiry", request.user)
     context.update({
         "section_label": "Contact Enquiry",
         "section_description": "Review the visitor's message, manage its lifecycle, and inspect Zoho notification delivery separately.",
@@ -917,7 +917,7 @@ def collection_delete(request, key, pk):
         messages.success(request, f"{config['singular_label']} deleted successfully.")
         return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Delete {config['label']}")
+    context = _dashboard_context(key, f"Delete {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -928,19 +928,21 @@ def collection_delete(request, key, pk):
     return render(request, "dashboard/confirm_delete.html", context)
 
 
-def _dashboard_context(active_key, page_title):
-    role = _staff_role_placeholder = None
+def _dashboard_context(active_key, page_title, user):
     return {
         "page_title": page_title,
-        "dashboard_singletons": _singleton_sections(active_key),
-        "dashboard_collections": _collection_sections(active_key),
+        "dashboard_singletons": _singleton_sections(active_key, user),
+        "dashboard_collections": _collection_sections(active_key, user),
         "active_key": active_key,
+        "dashboard_role": _staff_role(user),
     }
 
 
-def _singleton_sections(active_key):
+def _singleton_sections(active_key, user=None):
     sections = []
     for key, config in SINGLETON_CONFIGS.items():
+        if user is not None and not _role_can_access(user, "singleton", key, "view"):
+            continue
         sections.append(
             {
                 "key": key,
@@ -954,9 +956,11 @@ def _singleton_sections(active_key):
     return sections
 
 
-def _collection_sections(active_key):
+def _collection_sections(active_key, user=None):
     sections = []
     for key, config in COLLECTION_CONFIGS.items():
+        if user is not None and not _role_can_access(user, "collection", key, "view"):
+            continue
         sections.append(
             {
                 "key": key,
