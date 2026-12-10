@@ -19,8 +19,10 @@
         .dashboard-main { min-height:100vh; min-width:0; padding:22px 18px 44px; }
         .dashboard-overlay { position:fixed; inset:0; z-index:50; background:rgba(12,15,20,.55); opacity:0; visibility:hidden; transition:all .25s ease; }
         .dashboard-overlay.is-open { opacity:1; visibility:visible; }
-        .dashboard-brand { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:0; padding:2px 5px 9px; border-bottom:1px solid rgba(255,255,255,.1); }
-        .dashboard-brand img { display:block; width:100%; max-width:158px; height:52px; object-fit:contain; object-position:left center; border-radius:0; background:transparent; padding:0; }
+        .dashboard-brand { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:0; padding:4px 5px 16px; border-bottom:1px solid rgba(255,255,255,.1); }
+        .dashboard-brand img { display:block; width:100%; max-width:158px; height:60px; object-fit:contain; object-position:left center; border-radius:0; background:transparent; padding:0; }
+        .dashboard-sidebar > nav { margin-top:18px !important; }
+        .dashboard-overview-link { position:relative; z-index:1; margin-top:0; margin-bottom:12px; }
         .dashboard-brand > div { width:100%; }
         .dashboard-nav-label { margin:12px 7px 4px; color:#8f949e; font-size:8px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
         .dashboard-nav-link { display:flex; align-items:center; gap:7px; min-height:30px; margin:1px 0; padding:5px 7px; border:1px solid transparent; border-radius:9px; color:#c7cbd2; text-decoration:none; font-size:10px; font-weight:700; line-height:1.2; transition:background .2s ease,color .2s ease,border-color .2s ease; }
@@ -60,8 +62,9 @@
         }
         @media (max-width:1023px) {
             .dashboard-sidebar { padding:18px 14px 16px; }
-            .dashboard-brand { gap:7px; min-height:0; padding:3px 6px 14px; }
-            .dashboard-brand img { width:100%; max-width:158px; height:52px; }
+            .dashboard-brand { gap:7px; min-height:0; padding:4px 6px 16px; }
+            .dashboard-brand img { width:100%; max-width:158px; height:60px; }
+            .dashboard-sidebar > nav { margin-top:18px !important; }
             .dashboard-nav-label { margin:12px 7px 4px; font-size:8px; }
             .dashboard-nav-link { min-height:40px; margin:2px 0; padding:8px 9px; font-size:11px; }
             .dashboard-nav-description { display:none; }
