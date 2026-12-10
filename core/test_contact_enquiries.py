@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import ContactMessage
+from .models import ContactMessage, DashboardUserProfile
 
 
 class ContactMessageDashboardTests(TestCase):
@@ -12,6 +12,12 @@ class ContactMessageDashboardTests(TestCase):
             username="contact-admin",
             password="test-password",
             is_staff=True,
+        )
+        DashboardUserProfile.objects.create(
+            user=self.admin,
+            phone="+919876543210",
+            email_verified=True,
+            role=DashboardUserProfile.ROLE_ENQUIRY,
         )
         self.client.force_login(self.admin)
         self.message = ContactMessage.objects.create(
