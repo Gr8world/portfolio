@@ -387,6 +387,8 @@ def _role_can_access(user, area, key=None, action="view"):
     role = _staff_role(user)
     if role == "viewer" and action != "view":
         return False
+    if action == "delete" and role != "content_manager":
+        return False
     if area == "singleton":
         return key in ROLE_SINGLETON_ACCESS.get(role, set())
     if area == "collection":
