@@ -15,7 +15,7 @@ class DashboardRoleAccessTests(TestCase):
         )
         DashboardUserProfile.objects.create(
             user=user,
-            phone=f"+9198765{len(username):05d}",
+            phone=f"+9198765{get_user_model().objects.count():05d}",
             email_verified=True,
             role=role,
         )
