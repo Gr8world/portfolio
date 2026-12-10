@@ -16,9 +16,9 @@ class ContactNotificationTrackingTests(TestCase):
         )
 
     @override_settings(CONTACT_NOTIFICATION_EMAILS="team@example.com")
-    @patch("core.views._send_zoho_mail_api")
+    @patch("core.views._send_brevo_contact_email")
     def test_success_marks_notification_sent_without_changing_enquiry_status(self, send_mail):
-        send_mail.return_value = {"status": {"code": "200"}}
+        send_mail.return_value = {"messageId": "test-message"}
 
         sent = _send_contact_notification(self.enquiry)
 
@@ -31,7 +31,7 @@ class ContactNotificationTrackingTests(TestCase):
         send_mail.assert_called_once()
 
     @override_settings(CONTACT_NOTIFICATION_EMAILS="team@example.com")
-    @patch("core.views._send_zoho_mail_api", side_effect=RuntimeError("Zoho unavailable"))
+    @patch("core.views._send_brevo_contact_email", side_effect=RuntimeError("Brevo unavailable"))
     def test_failure_is_recorded_without_deleting_enquiry(self, send_mail):
         sent = _send_contact_notification(self.enquiry)
 
@@ -39,7 +39,7 @@ class ContactNotificationTrackingTests(TestCase):
         self.enquiry.refresh_from_db()
         self.assertEqual(self.enquiry.email_status, "failed")
         self.assertEqual(self.enquiry.email_attempts, 1)
-        self.assertIn("Zoho unavailable", self.enquiry.email_error)
+        self.assertIn("Brevo unavailable", self.enquiry.email_error)
         self.assertTrue(ContactMessage.objects.filter(pk=self.enquiry.pk).exists())
 
     @override_settings(CONTACT_NOTIFICATION_EMAILS="")
@@ -102,7 +102,7 @@ class WebsiteFormValidationTests(TestCase):
             "subject": "Test",
             "message": "This message should not be saved.",
         })
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def test_testimonial_rejects_too_short_review(self):

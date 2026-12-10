@@ -158,6 +158,10 @@ def get_phone_country_data(*, include_empty=False):
             region, phonenumbers.PhoneNumberType.MOBILE
         )
         example_number = phonenumbers.national_significant_number(example) if example else ""
+        # Exclude territories that have no mobile-number metadata/example;
+        # exposing them would create an unusable country-picker option.
+        if not lengths and not example_number:
+            continue
         # When a region has no explicit mobile length list, use its official
         # mobile example length rather than a broad general/landline length.
         if not lengths and example_number:

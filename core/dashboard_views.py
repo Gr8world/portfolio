@@ -360,6 +360,45 @@ COLLECTION_CONFIGS = {
 }
 
 
+ROLE_SINGLETON_ACCESS = {
+    "content_manager": {"home-page", "services-page", "about-page", "portfolio-page", "portfolio-profile", "contact-page", "blog-page", "career-page"},
+    "hr_manager": {"career-page"},
+    "enquiry_manager": set(),
+    "viewer": {"home-page", "services-page", "about-page", "portfolio-page", "portfolio-profile", "contact-page", "blog-page", "career-page"},
+}
+ROLE_COLLECTION_ACCESS = {
+    "content_manager": {"legal-pages", "services", "project-categories", "projects", "team-members", "highlights", "testimonials", "pricing-plans", "blogs"},
+    "hr_manager": {"career-openings", "career-applications"},
+    "enquiry_manager": {"contact-messages"},
+    "viewer": {"legal-pages", "services", "project-categories", "projects", "team-members", "highlights", "testimonials", "pricing-plans", "blogs"},
+}
+
+def _staff_role(user):
+    if user.is_superuser:
+        return "super_admin"
+    try:
+        return user.dashboard_profile.role
+    except DashboardUserProfile.DoesNotExist:
+        return "viewer"
+
+def _role_can_access(user, area, key=None, action="view"):
+    if user.is_superuser:
+        return True
+    role = _staff_role(user)
+    if role == "viewer" and action != "view":
+        return False
+    if action == "delete" and role != "content_manager":
+        return False
+    if area == "singleton":
+        return key in ROLE_SINGLETON_ACCESS.get(role, set())
+    if area == "collection":
+        return key in ROLE_COLLECTION_ACCESS.get(role, set())
+    return False
+
+def _require_role_access(request, area, key=None, action="view"):
+    if not _role_can_access(request.user, area, key, action):
+        raise PermissionDenied("Your staff role does not have permission to perform this action.")
+
 def dashboard_required(view_func):
     @wraps(view_func)
     def wrapped(request, *args, **kwargs):
@@ -554,15 +593,15 @@ def dashboard_staff_create(request):
             )
         return redirect("dashboard_home")
 
-    context = _dashboard_context("staff-create", "Create Staff Account")
+    context = _dashboard_context("staff-create", "Create Staff Account", request.user)
     context["form"] = form
     return render(request, "dashboard/staff_create.html", context)
 
 
 @dashboard_required
 def dashboard_home(request):
-    singleton_sections = _singleton_sections(active_key=None)
-    collection_sections = _collection_sections(active_key=None)
+    singleton_sections = _singleton_sections(active_key=None, user=request.user)
+    collection_sections = _collection_sections(active_key=None, user=request.user)
 
     stats = [
         {"key": section["key"], "label": section["label"], "count": section["count"], "icon": section["icon"]}
@@ -584,10 +623,15 @@ def dashboard_home(request):
         {"key": key, "label": key.replace("_", " ").title(), "count": count}
         for key, count in sorted(status_totals.items())
     )
-    contact_total = ContactMessage.objects.count()
-    application_total = CareerApplication.objects.count()
-    reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count()
+    current_role = _staff_role(request.user)
+    can_view_enquiries = current_role in {"super_admin", "enquiry_manager"}
+    can_view_hiring = current_role in {"super_admin", "hr_manager"}
+    contact_total = ContactMessage.objects.count() if can_view_enquiries else 0
+    application_total = CareerApplication.objects.count() if can_view_hiring else 0
+    reviewed_total = CareerApplication.objects.filter(is_reviewed=True).count() if can_view_hiring else 0
     pending_applications = application_total - reviewed_total
+    if not can_view_enquiries:
+        contact_statuses = []
 
     today = timezone.localdate()
     month_starts = []
@@ -604,10 +648,10 @@ def dashboard_home(request):
         label = date(month_year, month_number, 1).strftime("%b %Y")
         contacts = ContactMessage.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count()
+        ).count() if can_view_enquiries else 0
         applications = CareerApplication.objects.filter(
             created_at__year=month_year, created_at__month=month_number
-        ).count()
+        ).count() if can_view_hiring else 0
         month_labels.append(label)
         contact_monthly.append(contacts)
         application_monthly.append(applications)
@@ -626,7 +670,7 @@ def dashboard_home(request):
         "applicationMonthly": application_monthly,
     }
 
-    context = _dashboard_context("dashboard", "Dashboard Overview")
+    context = _dashboard_context("dashboard", "Dashboard Overview", request.user)
     context.update({
         "singleton_sections": singleton_sections,
         "collection_sections": collection_sections,
@@ -649,6 +693,7 @@ def dashboard_home(request):
 
 @dashboard_required
 def singleton_edit(request, key):
+    _require_role_access(request, "singleton", key, "edit" if request.method == "POST" else "view")
     config = SINGLETON_CONFIGS.get(key)
     if not config:
         raise Http404("Unknown dashboard section.")
@@ -688,7 +733,7 @@ def singleton_edit(request, key):
         if saved:
             return redirect("dashboard_singleton_edit", key=key)
 
-    context = _dashboard_context(key, f"Edit {config['label']}")
+    context = _dashboard_context(key, f"Edit {config['label']}", request.user)
     context.update(
         {
             "section_label": homepage_section["label"] if homepage_section else config["label"],
@@ -705,10 +750,11 @@ def singleton_edit(request, key):
 
 @dashboard_required
 def collection_list(request, key):
+    _require_role_access(request, "collection", key, "view")
     config = _get_collection_config(key)
     items = config["model"].objects.all()
 
-    context = _dashboard_context(key, config["label"])
+    context = _dashboard_context(key, config["label"], request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -725,6 +771,7 @@ def collection_list(request, key):
 
 @dashboard_required
 def collection_create(request, key):
+    _require_role_access(request, "collection", key, "create")
     config = _get_collection_config(key)
     if not config.get("allow_create", True):
         messages.error(request, f"You cannot create new {config['label'].lower()} here.")
@@ -740,7 +787,7 @@ def collection_create(request, key):
         if saved:
             return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Add {config['label']}")
+    context = _dashboard_context(key, f"Add {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -755,6 +802,7 @@ def collection_create(request, key):
 
 @dashboard_required
 def collection_edit(request, key, pk):
+    _require_role_access(request, "collection", key, "edit")
     config = _get_collection_config(key)
     if key == "contact-messages":
         return redirect("dashboard_contact_message_detail", pk=pk)
@@ -770,7 +818,7 @@ def collection_edit(request, key, pk):
         if saved:
             return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Edit {config['label']}")
+    context = _dashboard_context(key, f"Edit {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -787,6 +835,7 @@ def collection_edit(request, key, pk):
 
 @dashboard_required
 def contact_message_detail(request, pk):
+    _require_role_access(request, "collection", "contact-messages", "edit" if request.method == "POST" else "view")
     item = get_object_or_404(ContactMessage, pk=pk)
     if request.method == "POST":
         action = request.POST.get("action", "")
@@ -851,7 +900,7 @@ def contact_message_detail(request, pk):
         item.read_by = request.user
         item.save(update_fields=["status", "is_read", "read_at", "read_by"])
 
-    context = _dashboard_context("contact-messages", "Contact Enquiry")
+    context = _dashboard_context("contact-messages", "Contact Enquiry", request.user)
     context.update({
         "section_label": "Contact Enquiry",
         "section_description": "Review the visitor's message, manage its lifecycle, and inspect Zoho notification delivery separately.",
@@ -863,6 +912,7 @@ def contact_message_detail(request, pk):
 
 @dashboard_required
 def collection_delete(request, key, pk):
+    _require_role_access(request, "collection", key, "delete")
     config = _get_collection_config(key)
     if not config.get("allow_delete", True):
         messages.error(request, f"You cannot delete {config['label'].lower()} here.")
@@ -874,7 +924,7 @@ def collection_delete(request, key, pk):
         messages.success(request, f"{config['singular_label']} deleted successfully.")
         return redirect("dashboard_collection_list", key=key)
 
-    context = _dashboard_context(key, f"Delete {config['label']}")
+    context = _dashboard_context(key, f"Delete {config['label']}", request.user)
     context.update(
         {
             "section_label": config["label"],
@@ -885,18 +935,21 @@ def collection_delete(request, key, pk):
     return render(request, "dashboard/confirm_delete.html", context)
 
 
-def _dashboard_context(active_key, page_title):
+def _dashboard_context(active_key, page_title, user):
     return {
         "page_title": page_title,
-        "dashboard_singletons": _singleton_sections(active_key),
-        "dashboard_collections": _collection_sections(active_key),
+        "dashboard_singletons": _singleton_sections(active_key, user),
+        "dashboard_collections": _collection_sections(active_key, user),
         "active_key": active_key,
+        "dashboard_role": _staff_role(user),
     }
 
 
-def _singleton_sections(active_key):
+def _singleton_sections(active_key, user=None):
     sections = []
     for key, config in SINGLETON_CONFIGS.items():
+        if user is not None and not _role_can_access(user, "singleton", key, "view"):
+            continue
         sections.append(
             {
                 "key": key,
@@ -910,9 +963,11 @@ def _singleton_sections(active_key):
     return sections
 
 
-def _collection_sections(active_key):
+def _collection_sections(active_key, user=None):
     sections = []
     for key, config in COLLECTION_CONFIGS.items():
+        if user is not None and not _role_can_access(user, "collection", key, "view"):
+            continue
         sections.append(
             {
                 "key": key,

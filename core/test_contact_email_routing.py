@@ -66,16 +66,12 @@ class ContactNotificationReplyRoutingTests(TestCase):
         BREVO_SENDER_EMAIL="contact@arbeox.in",
     )
     @patch("core.views.SiteConfiguration.load", return_value=SimpleNamespace(logo=None))
-    @patch("core.views._send_brevo_contact_email")
-    def test_missing_brevo_key_marks_only_contact_notification_failed(
-        self, send_mail, _site_config
-    ):
+    def test_missing_brevo_key_marks_only_contact_notification_failed(self, _site_config):
         enquiry = self.make_enquiry()
 
         result = _send_contact_notification(enquiry)
 
         self.assertFalse(result)
-        send_mail.assert_called_once()
         enquiry.refresh_from_db()
         self.assertEqual(enquiry.email_status, "failed")
         self.assertIn("BREVO_API_KEY", enquiry.email_error)

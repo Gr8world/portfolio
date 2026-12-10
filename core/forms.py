@@ -163,6 +163,11 @@ class DashboardLoginForm(AuthenticationForm):
 
 class DashboardStaffCreationForm(forms.Form):
     """Create a staff account through a superuser-authorized dashboard workflow."""
+    role = forms.ChoiceField(
+        label="Dashboard role",
+        choices=DashboardUserProfile.ROLE_CHOICES,
+        help_text="Access is restricted by role on both the dashboard menu and backend URLs.",
+    )
     username = forms.CharField(max_length=150)
     email = forms.EmailField()
     phone_country = forms.ChoiceField(choices=(), required=True)
@@ -236,7 +241,11 @@ class DashboardStaffCreationForm(forms.Form):
         )
         user.is_staff = True
         user.save(update_fields=["is_staff"])
-        DashboardUserProfile.objects.create(user=user, phone=cleaned["phone"])
+        DashboardUserProfile.objects.create(
+            user=user,
+            phone=cleaned["phone"],
+            role=cleaned["role"],
+        )
         return user
 
 

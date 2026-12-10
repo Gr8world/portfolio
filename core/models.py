@@ -936,7 +936,18 @@ class CareerApplication(models.Model):
         return f"{self.full_name} - {self.opening or 'General application'}"
 
 class DashboardUserProfile(models.Model):
-    """Stores validated contact details for staff accounts in the custom dashboard."""
+    """Stores validated contact details and least-privilege role for dashboard staff."""
+    ROLE_CONTENT = "content_manager"
+    ROLE_HR = "hr_manager"
+    ROLE_ENQUIRY = "enquiry_manager"
+    ROLE_VIEWER = "viewer"
+    ROLE_CHOICES = [
+        (ROLE_CONTENT, "Content Manager"),
+        (ROLE_HR, "HR Manager"),
+        (ROLE_ENQUIRY, "Enquiry Manager"),
+        (ROLE_VIEWER, "Viewer (read only)"),
+    ]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -944,6 +955,7 @@ class DashboardUserProfile(models.Model):
     )
     phone = models.CharField(max_length=20, unique=True)
     email_verified = models.BooleanField(default=False)
+    role = models.CharField(max_length=24, choices=ROLE_CHOICES, default=ROLE_VIEWER)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
