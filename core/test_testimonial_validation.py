@@ -8,7 +8,7 @@ class PublicTestimonialValidationTests(SimpleTestCase):
         data = {
             "name": "Aisha Khan",
             "position": "Senior Engineer",
-            "company": "3M",
+            "company": "3M Company",
             "message": "Great service and support.",
             "rating": "5",
         }
